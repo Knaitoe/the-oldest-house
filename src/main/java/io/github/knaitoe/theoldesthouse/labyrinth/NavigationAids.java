@@ -27,6 +27,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -55,6 +58,22 @@ public final class NavigationAids {
         connections(level,pos);
         for(Direction direction:Direction.Plane.HORIZONTAL)connections(level,pos.relative(direction));
         return true;
+    }
+    /**
+     * 0.4.852: nothing stands in this cell but what a reader may have left there. Nobody can take up a string, and a mark is only rubbed out by whoever drew it: so neither keeps anything of the House's from coming where it has to, and it is
+     * gone once that is there.
+     */
+    static boolean isClear(BlockState state){return state.isAir()||isLeft(state);}
+    /** A string or a chalk mark. */
+    static boolean isLeft(BlockState state){return state.is(HouseBlocks.TRAIL_LINE.get())||state.is(HouseBlocks.CHALK_MARK.get());}
+    /** 0.4.852: what stood here has gone, and nothing of what readers had drawn on it or strung over it is left hanging in the air. */
+    static void wipe(ServerLevel level,BlockPos gone) {
+        for(Direction side:Direction.values()) {
+            BlockPos at=gone.relative(side);BlockState is=level.getBlockState(at);
+            if(is.is(HouseBlocks.CHALK_MARK.get())?is.getValue(ChalkMarkBlock.FACE)!=side:side!=Direction.UP||!is.is(HouseBlocks.TRAIL_LINE.get()))continue;
+            level.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);
+            for(Direction direction:Direction.Plane.HORIZONTAL)connections(level,at.relative(direction));
+        }
     }
     private static void connections(ServerLevel level,BlockPos pos) {
         BlockState state=level.getBlockState(pos);
@@ -140,7 +159,7 @@ public final class NavigationAids {
         double reach=player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
         if(player.getEyePosition().distanceToSqr(event.getHitVec().getLocation())>reach*reach)return;
         if(frame(player,event)){event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);return;}
-        if(!held.is(LabyrinthRegistry.CHALK.get())&&!held.is(LabyrinthRegistry.TRAIL_SPOOL.get()))return;
+        if(!held.is(LabyrinthRegistry.CHALK.get())&&!held.is(LabyrinthRegistry.TRAIL_SPOOL.get())){handOn(player,event);return;}
         // Marking a handle must not also send the player through it.
         event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
         if(held.is(LabyrinthRegistry.TRAIL_SPOOL.get())){toggle(player);return;}
@@ -153,6 +172,46 @@ public final class NavigationAids {
             remember(player.serverLevel(),floor,player.getUUID(),true);
             held.hurtAndBreak(1,player,event.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
         }else ExpeditionRhythm.refuse(player,floor,"chalk_surface","There is no clear floor for the mark. Try the wall beside the door.");
+    }
+    /** What a string lies on or a mark is drawn on. Null for anything else, and in a reader's own world, where both can be knocked off. */
+    private static BlockHitResult under(ServerPlayer player,BlockPos at,Vec3 where) {
+        BlockState is=player.serverLevel().getBlockState(at);if(!isLeft(is)||HouseDimensions.ownWorld(player.level()))return null;
+        Direction face=is.is(HouseBlocks.CHALK_MARK.get())?is.getValue(ChalkMarkBlock.FACE):Direction.UP;
+        return new BlockHitResult(where,face,at.relative(face.getOpposite()),false);
+    }
+    /** The block a click is being handed on to, while it is, and whether somebody has taken the click there. */
+    private static BlockPos handed;private static boolean taken;
+    /**
+     * 0.4.852: a string, or a mark somebody else has drawn, is no more in the way of a hand than of a foot. The hand is on what is under it, and only where nothing answers there was the mark itself meant. Whoever tried a loose board with the
+     * chalk still in their hand had drawn on it, and nobody else could ever have it up after that; a string laid over it kept it from everybody.
+     */
+    private static void handOn(ServerPlayer player,PlayerInteractEvent.RightClickBlock event) {
+        BlockHitResult under=under(player,event.getPos(),event.getHitVec().getLocation());if(under==null||owns(player,event.getPos()))return;
+        handed=under.getBlockPos();taken=false;InteractionResult answer;
+        try{answer=player.gameMode.useItemOn(player,player.serverLevel(),event.getItemStack(),event.getHand(),under);}finally{handed=null;}
+        if(answer==InteractionResult.PASS&&!taken)return;
+        event.setCanceled(true);event.setCancellationResult(answer);
+    }
+    /** The last to hear of a click: many a story takes one without giving an answer. */
+    public static void onClickTaken(PlayerInteractEvent.RightClickBlock event){if(event.isCanceled()&&event.getPos().equals(handed))taken=true;}
+    /** And a blow is a blow on what is under it. What this reader may break there comes free of the mark first. */
+    public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
+        if(event.isCanceled()||event.getAction()!=PlayerInteractEvent.LeftClickBlock.Action.START||!(event.getEntity() instanceof ServerPlayer player)||!allowed(player))return;
+        BlockPos at=event.getPos();BlockHitResult under=under(player,at,at.getCenter());if(under==null)return;
+        if(NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickBlock(player,under.getBlockPos(),under.getDirection(),event.getAction())).isCanceled())event.setCanceled(true);
+        else if(!LabyrinthDoors.mayBreak(player.serverLevel(),at,player)&&LabyrinthDoors.mayBreak(player.serverLevel(),under.getBlockPos(),player))player.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);
+    }
+    /** Whether a blow here has been handed on to the wall behind a mark: one blow is one knock. */
+    public static boolean handsOn(ServerPlayer player,BlockPos at){return under(player,at,at.getCenter())!=null;}
+    /** Whether this reader drew the mark that is here. */
+    private static boolean owns(ServerPlayer player,BlockPos pos) {
+        if(!player.serverLevel().getBlockState(pos).is(HouseBlocks.CHALK_MARK.get()))return false;
+        ListTag marks=LabyrinthData.get(player.server).state(STATE).getList("Marks",Tag.TAG_COMPOUND);
+        for(int i=0;i<marks.size();i++) {
+            CompoundTag mark=marks.getCompound(i);
+            if(mark.getLong("Pos")==pos.asLong()&&sameDimension(mark,player.serverLevel())&&mark.hasUUID("Owner")&&player.getUUID().equals(mark.getUUID("Owner")))return true;
+        }
+        return false;
     }
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if(!(event.getEntity() instanceof ServerPlayer player)||player.serverLevel().getGameTime()%5!=0)return;

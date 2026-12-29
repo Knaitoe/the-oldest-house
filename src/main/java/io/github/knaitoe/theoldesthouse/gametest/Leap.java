@@ -55,6 +55,8 @@ final class Leap {
     }
     /** Fails the case if the way ended before its end. */
     void came(String what){if(stuck!=null)throw new GameTestAssertException(what+": "+stuck);}
+    /** One tick of the game's own movement with these keys held, their eyes that way (0 is south, 90 west): for a body that only stands somewhere, or goes one way until something stops it. */
+    static void keys(ServerPlayer p,float yaw,boolean ahead,boolean jump){p.setNoGravity(false);p.setYRot(yaw);p.setYHeadRot(yaw);p.setXRot(0);p.setSprinting(false);p.setShiftKeyDown(false);p.zza=ahead?1:0;p.xxa=0;p.setJumping(jump);p.doTick();}
     /** One tick of the way; true once it has ended, wherever. */
     boolean go(){
         if(stuck!=null||way.isEmpty())return true;

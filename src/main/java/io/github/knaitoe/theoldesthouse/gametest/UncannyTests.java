@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import io.github.knaitoe.theoldesthouse.network.UncannyCameraPayload;
 import java.util.*;
@@ -107,6 +108,20 @@ public final class UncannyTests {
             .thenExecute(()->{f.arrive(late,place);h.assertTrue(UncannyFleshBlock.is(l.getBlockState(b.offset(cut)))&&l.getBlockState(stood).isAir()&&l.isEmptyBlock(b.offset(UncannyRooms.KEY_CAVITY)),"departure preserves the existing tissue and open key cavity without rebuilding the body");h.assertTrue(l.isEmptyBlock(refuge)&&animal[0].isAlive()&&!l.getBlockCollisions(animal[0],animal[0].getBoundingBox()).iterator().hasNext(),"growth and re-entry leave a living animal's actual recess open: block="+l.getBlockState(refuge)+" alive="+animal[0].isAlive()+" body="+animal[0].getBoundingBox()+" colliders="+java.util.stream.StreamSupport.stream(l.getBlockCollisions(animal[0],animal[0].getBoundingBox()).spliterator(),false).map(Object::toString).toList());f.source(late,place);})
             .thenSucceed();
     }
+    /** 0.4.852: chalk draws on the tissue as on any wall, and a mark covers the whole face of a cell. The blade of anybody but whoever drew it only ever met the mark there. */
+    @GameTest(template="empty",batch="uncanny_marked",timeoutTicks=2400) public static void aMarkOnTheTissueComesOffUnderTheBlade(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var draws=f.player("mark_draws",place);var cuts=f.player("mark_cuts",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));
+        var l=f.level(place);var b=f.base(place);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"cellar loaded")).thenExecute(()->{
+            var tissue=b.offset(0,-4,-17);while(!UncannyFleshBlock.is(l.getBlockState(tissue))&&tissue.getZ()>b.getZ()-24)tissue=tissue.north();var mark=tissue.south();
+            f.at(cuts,place,2.5,-5,-14.5);f.at(draws,place,.5,-5,-16.5);draws.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));Hand.on(h,draws,tissue,look->true,hit->hit.getDirection()==Direction.SOUTH,"the tissue before them");
+            h.assertTrue(l.getBlockState(mark).is(HouseBlocks.CHALK_MARK.get()),"one reader draws on the tissue, not "+l.getBlockState(mark)+" at "+mark.subtract(b));
+            f.at(draws,place,2.5,-5,-14.5);f.at(cuts,place,.5,-5,-16.5);cuts.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(UncannyRegistry.CLEAVER.get()));
+            cuts.gameMode.handleBlockBreakAction(mark,net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,Direction.SOUTH,l.getMaxBuildHeight(),1);
+            h.assertTrue(l.getBlockState(mark).isAir()&&UncannyFleshBlock.is(l.getBlockState(tissue)),"another's first blow has the mark off it, and the tissue is there to cut: "+l.getBlockState(mark)+" before "+l.getBlockState(tissue));
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="uncanny_marked") public static void markedDone(ServerLevel l){close();}
     @AfterBatch(batch="uncanny_folds") public static void foldsDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="uncanny_giant_walk",timeoutTicks=2400) public static void theFoldedOriginalWalksTheRealTunnelAndStopsAtEveryGreen(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.TUNNEL_PERIPHERY;var p=f.player("signal_walker",place);f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));boolean[] begun={false},froze={false};UUID[] id={null};Vec3[] last={null};

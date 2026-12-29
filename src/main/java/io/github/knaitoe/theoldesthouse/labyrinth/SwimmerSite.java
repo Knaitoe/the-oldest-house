@@ -92,6 +92,8 @@ public final class SwimmerSite {
     /** The pool's floor under a row: two deep at the shallow end, four at the deep. */
     public static int floor(int z){return z>=-20?-3:z>=-28?-4:-5;}
     public static boolean inPool(BlockPos rel){return rel.getX()>=POOL_X0&&rel.getX()<=POOL_X1&&rel.getZ()>=POOL_NORTH&&rel.getZ()<=POOL_SOUTH;}
+    /** In the pool's water, under the cover or not: not on the cover, which is a floor. */
+    public static boolean inWater(Vec3 r){return inPool(BlockPos.containing(r))&&r.y<-.1;}
     public static boolean inHall(Vec3 r){return r.x>=-HALL_X&&r.x<HALL_X+1&&r.z>=HALL_NORTH&&r.z<HALL_SOUTH+1&&r.y>=-6&&r.y<HALL_HIGH;}
     public static boolean inside(Vec3 r){return r.x>=-HALL_X&&r.x<HALL_X+1&&r.z>=HALL_NORTH&&r.z<1&&r.y>=-6&&r.y<HALL_HIGH;}
     /** The deck at the pool's south end, where the reader hauls the cover. */

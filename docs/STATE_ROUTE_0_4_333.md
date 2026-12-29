@@ -33,7 +33,7 @@ The first reader to drop into the median brings a convoy: a semi down each lane 
 
 ## Beat 3: the crawl and the crowd
 
-A hand on the mailbox brings the flag down and gives the key. The note wrapped round it is the owner's found text, as written; it is the source. Then every vehicle on the road drops to a crawl, for everyone on it: bumper to bumper at ten miles an hour in all four lanes, a car's gap between bumpers, engines ticking in the rain. Bumpers only nudge a reader along.
+A hand on the mailbox brings the flag down and gives the key. The note wrapped round it is the owner's found text, as written; it is the source. Then every vehicle on the road drops to a crawl, for everyone on it: bumper to bumper at ten miles an hour in all four lanes, a car's gap between bumpers, engines ticking in the rain. Bumpers only nudge a reader along, and let go of them a block before the hedge ([0.4.852](LEFT_BEHIND_0_4_852.md)).
 
 - **The empty cars.** Every cabin is drawn hollow behind see-through glass, so every car can be seen to be empty.
 - **The wagon.** One station wagon with wood along its sides comes along the third lane, every seat full of dark, still people whose heads turn to watch the reader.

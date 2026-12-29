@@ -45,6 +45,8 @@ public final class LastSwimmer {
     public static final int LENGTH_TICKS=300;
     /** Between hauls; after the cover closes, the quiet, then the lights, then the steps. */
     public static final int HAUL_GAP=12,QUIET=60,LIGHTS_EVERY=20,STEPS_AFTER=150,STEP_EVERY=14,EMPTY_RESET=100;
+    /** 0.4.852: how long the last haul waits for a reader who is in the water, from the first time they are told. */
+    public static final int OUT_WAIT=200;
     /** 0.4.581: how long a foot stays down after the next has landed, and how long the last one down stays when no more come. */
     public static final int FOOT_LIFT=3,FOOT_STAYS=STEP_EVERY+6;
     /** The lamps left on near the fire door. */
@@ -76,7 +78,7 @@ public final class LastSwimmer {
 
     /** One pool's closing. */
     static final class Pool {
-        final BlockPos base;long tick;int hauls,lane=3,lastHaul=-100,closedAt=-1,lightsOut,empty;
+        final BlockPos base;long tick;int hauls,lane=3,lastHaul=-100,closedAt=-1,lightsOut,empty;long told=-1;
         @Nullable UUID attendant,swimmer;@Nullable BlockPos pressed,stepAt;int pressedUntil,lastStep,radio=-1;boolean held,cuedLane;
         /** 0.4.581: the foot before the one now down, and when it lifts; which foot comes next; the way it walks. */
         @Nullable BlockPos lifted;int liftAt;boolean right;Direction way=Direction.SOUTH;
@@ -185,6 +187,14 @@ public final class LastSwimmer {
         if(pool==null||pool.closed()){cue(p,"The cover is on.");return true;}
         if(!SwimmerSite.southDeck(rel(p.position(),b))){cue(p,"Pull from the shallow end. The attendant has the other end.");return true;}
         if(pool.tick-pool.lastHaul<HAUL_GAP)return true;
+        // 0.4.852: the last of it waits for any reader who is in the water, but not for good: after that it goes on, and they come up at its edge (up). Whoever is swimming lengths is nobody the attendant waits for.
+        if(pool.hauls+1>=SwimmerSite.COLUMNS){
+            var in=readers(p.serverLevel(),b);in.removeIf(r->!SwimmerSite.inWater(rel(r.position(),b)));
+            if(!in.isEmpty()){
+                if(pool.told<0||pool.tick-pool.told>2*OUT_WAIT)pool.told=pool.tick;
+                if(pool.tick-pool.told<OUT_WAIT){for(var r:in)cue(r,SwimmerTexts.OUT_FIRST);cue(p,SwimmerTexts.stillIn(in.get(0).getGameProfile().getName()));return true;}
+            }
+        }
         pool.lastHaul=(int)pool.tick;pool.hauls++;pool.crew.merge(p.getUUID(),1,Integer::sum);own.putInt("Hauled227",own.getInt("Hauled227")+1);
         var l=p.serverLevel();SwimmerSite.cover(l,b,pool.hauls);
         l.playSound(null,b.offset(SwimmerSite.REEL_SOUTH),SwimmerRegistry.HAUL.get(),SoundSource.BLOCKS,1F,.9F+l.random.nextFloat()*.2F);
@@ -201,6 +211,13 @@ public final class LastSwimmer {
         var s=swimmerActor(l,pool);if(s!=null)s.discard();pool.swimmer=null;
         hauled.putBoolean("Covered227",true);
         for(var r:readers(l,pool.base)){cue(r,"The cover's on. The splashing stops.");if(r==hauler)continue;var own=own(r);own.putBoolean("Covered227",true);own.putBoolean(SwimmerTexts.OTHER_HAND,true);save(r,own);}
+    }
+
+    /** 0.4.852: whoever is under the cover once it is on from wall to wall (they would not come out, or are back in the game there, or there as the pool is laid out the way they left it) comes up at its edge: it leaves no water to come up in. */
+    static void up(ServerPlayer p,BlockPos b){
+        var r=rel(p.position(),b);if(!SwimmerSite.inWater(r))return;var l=p.serverLevel();int z=(int)Math.floor(r.z);
+        if(!SwimmerBlock.is(l.getBlockState(b.offset(SwimmerSite.POOL_X0,SwimmerSite.SURFACE,z)),SwimmerBlock.Kind.COVER))return;
+        var to=at(b,SwimmerSite.POOL_X0-1.5,0,z+.5);p.teleportTo(l,to.x,to.y,to.z,p.getYRot(),p.getXRot());cue(p,SwimmerTexts.AT_THE_EDGE);
     }
 
     // ------------------------------------------------------------------------------------------------ the pool's clock
@@ -268,6 +285,7 @@ public final class LastSwimmer {
         for(var p:server.getPlayerList().getPlayers()){
             if(p.isSpectator()||!p.isAlive()||LiteraryVignettes.current(p)!=PLACE)continue;
             var b=LiteraryVignettes.base(p,PLACE);if(b==null||!SwimmerSite.inside(rel(p.position(),b)))continue;
+            up(p,b);
             var own=own(p);if(own.getBoolean("Completed")){finished.computeIfAbsent(b.asLong(),k->new ArrayList<>()).add(p);continue;}
             var pool=POOLS.computeIfAbsent(b.asLong(),k->new Pool(b));
             if(seen.add(b.asLong()))step(p.serverLevel(),pool);

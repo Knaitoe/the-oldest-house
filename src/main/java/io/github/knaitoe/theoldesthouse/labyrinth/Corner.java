@@ -279,7 +279,17 @@ public final class Corner {
             CornerSite.path(l,d.base,true);
             for(var r:readers(l,d.base))if(!CornerSite.inHall(rel(r.position(),d.base)))cue(r,"Somewhere deep in the house, a door shuts.");
             next(d,GONE);
+            for(var r:readers(l,d.base))inFront(r,d.base,d);
         }
+    }
+    /**
+     * 0.4.852: nobody is left behind a door that stays shut to them. The last door closes behind her and opens after that on each reader's own screen alone; the back door stays shut all night once the three days are over. Whoever is behind one of them, at her heels as it closes or
+     * back in the game where they had left it, is in front of it again, their eyes where they were.
+     */
+    static void inFront(ServerPlayer p,BlockPos b,@Nullable Day d){
+        var l=p.serverLevel();var r=rel(p.position(),b);if(!CornerSite.behindBackDoor(r))return;
+        var to=d==null||!d.backOpen?BY_BACK:CornerSite.behindLastDoor(r)&&!CornerSite.doorOpen(l,b,CornerSite.LAST_DOOR)?LAST_FRONT:null;if(to==null)return;
+        var at=world(b,to);p.teleportTo(l,at.x,at.y,at.z,p.getYRot(),p.getXRot());
     }
     /** She has gone in. Each reader opens the last door, or waits outside until the front door opens; then her brother goes home. */
     static void gone(ServerLevel l,Day d,List<ServerPlayer> here,int t){
@@ -292,7 +302,7 @@ public final class Corner {
     // ------------------------------------------------------------------------------------------------ each reader
     /** Every five ticks, for each reader on the street. */
     public static void reader(ServerPlayer p,BlockPos b,CompoundTag held){
-        save(p,held);var own=own(p);var d=day(b);var l=p.serverLevel();
+        save(p,held);var own=own(p);var d=day(b);var l=p.serverLevel();inFront(p,b,d);
         long hour=d!=null&&d.day==AFTER&&!d.fresh?18000L:-1L;var sent=SENT.get(p.getUUID());
         if(sent==null||sent!=hour||l.getGameTime()%100==0){SENT.put(p.getUUID(),hour);HousePackets.send(p,new CornerPayload(hour));}
         if(d==null){refresh(held,own);return;}

@@ -286,6 +286,19 @@ public final class FeetUp {
         return false;
     }
     /**
+     * 0.4.852: where a reader who gets up from this seat stands while the game is on for them: on top of it, where they had climbed to. Beside it is the floor, which they never set a foot on. Null for everybody else, and where there is no room for them on it.
+     */
+    public static @Nullable Vec3 up(LivingEntity who,BlockPos seat){
+        if(who instanceof ServerPlayer p)for(var place:HOUSES.keySet())if(LiteraryVignettes.inside(p,place)){
+            var own=own(p,place);if(!own.getBoolean(STARTED)||done(own))return null;
+            // At the height of the seat itself, not of its back, and as far from the back as a body needs.
+            var l=p.serverLevel();double top=l.getBlockState(seat).getCollisionShape(l,seat).max(Direction.Axis.Y,.5,.5);if(top<0)return null;
+            for(double off=0;off<.35;off+=.1)for(var way:Direction.Plane.HORIZONTAL){
+                var at=new Vec3(seat.getX()+.5+way.getStepX()*off,seat.getY()+top,seat.getZ()+.5+way.getStepZ()*off);if(l.noCollision(p,p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(at)))return at;}
+            return null;}
+        return null;
+    }
+    /**
      * 0.4.383: the dark under the house later is deep, and nothing climbs out of it. A reader who goes into it while the game is
      * not on for them (before they started, or after they finished) is let go at the front door, on the doormat.
      */
@@ -380,7 +393,7 @@ public final class FeetUp {
         if(stood!=null&&l.getBlockState(from)!=before||!now.equals(stood)&&!free(l.getBlockState(at)))return false;
         for(var cell:List.of(at,from))if(seen(l,Vec3.atCenterOf(cell))||!l.getEntitiesOfClass(LivingEntity.class,new AABB(cell).inflate(.05).expandTowards(0,1.5,0)).isEmpty())return false;
         l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(at,piece,F);
-        // What somebody has drawn on it goes with it.
+        // What somebody has drawn on it is wiped off.
         for(var side:Direction.values()){var on=from.relative(side);var mark=l.getBlockState(on);if(mark.is(HouseBlocks.CHALK_MARK.get())&&mark.getValue(ChalkMarkBlock.FACE)==side)l.setBlock(on,Blocks.AIR.defaultBlockState(),F);}
         return true;
     }

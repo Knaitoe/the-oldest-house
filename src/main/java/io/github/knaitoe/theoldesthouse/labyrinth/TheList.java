@@ -170,7 +170,7 @@ public final class TheList {
             // 0.4.702: whoever's place has loaded since is put there. 0.4.849: and the catwalk has its rail on the right side.
             if(s.tick%100==50){TheListSite.railed(l,s.base);TheListPeople.ensure(l,s.base);}
             // 0.4.706: the town's night, while someone is in it.
-            TheListNight.tick(l,s.base,here);
+            TheListNight.tick(l,s.base,here);TheListNight.out(l,s.base,here);
             // 0.4.708: the hunt, while one is on.
             TheListHunt.tick(l,s.base,here);
             // 0.4.713: the sprinkler line, while its valve is open.

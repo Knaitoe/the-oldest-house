@@ -320,6 +320,7 @@ public final class TellTaleFloorboards {
             return false;
         }
         level.setBlock(board, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        NavigationAids.wipe(level, board);
         level.playSound(null, board, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.7F, 1.4F);
         axe.hurtAndBreak(1, player, hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
         heat = 0; nextBeat = 0;

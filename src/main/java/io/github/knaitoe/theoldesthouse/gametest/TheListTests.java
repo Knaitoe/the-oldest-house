@@ -748,6 +748,47 @@ public final class TheListTests {
         for(int x=TheListNight.DOOR_X-1;x<=TheListNight.DOOR_X+1;x++)for(int y=0;y<=2;y++)if(!fitting(l,b,new BlockPos(x,y,TheListSite.SEED_S),Kind.SEED,y==2?5:4))return false;
         return true;
     }
+    /**
+     * 0.4.852: the door Deek rolls shut shuts one in, never two. Whoever stood in the doorway as it began to roll was not counted as inside, and went on in behind the one he had picked; after the cut nothing opened that door again for them, on this night or any later one. The
+     * doorway counts now, for everybody but the one who is to go in, and whoever is quicker than the door is out in front of it again as it is shut. Asked with bodies moved by their own steps, a friend some ticks behind through either half of the doorway, who never stops; and
+     * with one who stays in there and will not come out, whom nobody waits for longer than ten seconds.
+     */
+    @GameTest(template="empty",batch="the_list_seed_friend",timeoutTicks=8000)
+    public static void theSeedHousesDoorShutsNobodyInBehindTheOneItIsFor(GameTestHelper h){
+        var f=place(h);var p=f.player("list_picked",P);var q=f.player("list_behind",P);var l=f.level(P);var b=f.base(P);var s=l.getServer();var tank=TheListSite.TANK_AT;
+        java.util.function.Function<ServerPlayer,Vec3> at=x->x.position().subtract(Vec3.atLowerCornerOf(b));int[] n={0,0};
+        hold(f,b,tank,TheListNight.PROPS[4],TheListNight.AT_GIN[0],new BlockPos(TheListSite.TOWER_X,0,TheListSite.TOWER_Z),new BlockPos(TheListSite.SEED_W,0,TheListSite.SEED_N));
+        var seq=h.startSequence().thenExecute(()->{f.at(p,P,tank.getX()+2.5,0,tank.getZ()-14.5);f.at(q,P,tank.getX()-1.5,0,tank.getZ()-9.5);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&l.isLoaded(b.offset(tank))&&l.isLoaded(b.offset(TheListNight.AT_TANK[3])),"waiting for the tank"))
+            .thenExecute(()->h.assertTrue(TheListNight.begin(p,b),"night one begins"))
+            .thenWaitUntil(()->{for(int i=0;i<TheListNight.FIVE.length;i++){var a=TheListPeople.find(l,b,TheListNight.FIVE[i]);h.assertTrue(a!=null&&a.blockPosition().equals(b.offset(TheListNight.AT_TANK[i])),"waiting for the five at the tank");}})
+            .thenExecute(()->{f.at(q,P,TheListNight.AT_TANK[0].getX()-1.5,0,TheListNight.AT_TANK[0].getZ()+.5);f.at(p,P,TheListNight.AT_TANK[0].getX()+.5,0,TheListNight.AT_TANK[0].getZ()-1.5);})
+            .thenIdle(3).thenExecute(()->LiteraryVignettes.talk(p,TheListPeople.find(l,b,TheListPeople.DEEK)))
+            .thenWaitUntil(()->h.assertTrue(TheListNight.phase(s,b)==TheListNight.SEED,"waiting for the ride"));
+        // How many ticks behind the friend sets off, and which half of the doorway they make for.
+        int[] behind={4,1,0,6};double[] half={80.3,78.7,80.3,80.3};
+        for(int g=0;g<behind.length;g++){final int wait=behind[g];final double side=half[g];
+            seq=seq.thenExecute(()->{f.at(p,P,79.5,0,-72.5);f.at(q,P,82.5,0,-72.5);})
+                .thenWaitUntil(()->h.assertTrue(TheListNight.phase(s,b)==TheListNight.SEED&&doorOpen(l,b)&&TheListNight.since(s,b)>TheListNight.TOLD+2,"waiting to be sent in"))
+                .thenExecute(()->{n[0]=0;n[1]=0;})
+                .thenExecuteFor(90,()->{n[0]++;if(TheListNight.phase(s,b)==TheListNight.SHUT)n[1]++;
+                    if(n[1]==0)Leap.keys(p,180,at.apply(p).z>-78.5,false);
+                    if(n[0]>wait&&at.apply(q).z>-77.5&&n[1]<13)Leap.keys(q,at.apply(q).x>side?90:180,true,false);})
+                .thenExecute(()->{h.assertTrue(!doorShut(l,b)||!TheListNight.inSeedHouse(at.apply(q)),"a friend "+wait+" ticks behind is not shut in with them: the friend at "+at.apply(q)+", the one he picked at "+at.apply(p));
+                    TheListNight.jump(l,b,TheListNight.SEED);});}
+        seq.thenExecute(()->{f.at(q,P,82.5,0,-71.5);f.at(p,P,79.5,0,-72.5);})
+            .thenWaitUntil(()->h.assertTrue(doorOpen(l,b)&&TheListNight.since(s,b)>TheListNight.TOLD+2,"waiting to be sent in"))
+            // A friend who stays in there: he tells them, and waits, and then no longer.
+            .thenExecute(()->{f.at(p,P,79.5,0,-78.5);f.at(q,P,81.5,0,-80.5);n[0]=0;})
+            .thenExecuteFor(TheListNight.CROWD-20,()->n[0]++).thenExecute(()->h.assertTrue(TheListNight.phase(s,b)==TheListNight.SEED&&doorOpen(l,b),"he waits for them to come out"))
+            .thenWaitUntil(()->{n[0]++;h.assertTrue(TheListNight.phase(s,b)==TheListNight.SHUT&&doorShut(l,b),"then the door is shut on the one he picked");}).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(n[0]<TheListNight.CROWD+20,"not much more than ten seconds later: "+n[0]);
+                h.assertTrue(TheListNight.phase(s,b)==TheListNight.SHUT&&TheListNight.inSeedHouse(at.apply(p)),"the one he picked is in there until the cut: "+at.apply(p));h.assertTrue(at.apply(q).z>TheListSite.SEED_S+1&&l.noCollision(q),"the friend is out in front of the door: "+at.apply(q));})
+            .thenWaitUntil(()->h.assertTrue(TheListNight.phase(s,b)==TheListNight.AFTER,"waiting for the cut"))
+            .thenExecute(()->{TheListNight.end(l,b);TheListBody.end(p);f.at(q,P,79.5,0,-76.5);}).thenIdle(4)
+            .thenExecute(()->{h.assertTrue(doorShut(l,b)&&at.apply(q).z>TheListSite.SEED_S+1,"nor is anybody left in there on another night: "+at.apply(q));done();}).thenSucceed();
+    }
+    @AfterBatch(batch="the_list_seed_friend") public static void seedFriendDone(ServerLevel l){done();}
     private static boolean doorOpen(ServerLevel l,BlockPos b){
         for(int x=TheListNight.DOOR_X-1;x<=TheListNight.DOOR_X+1;x++)for(int y=0;y<=2;y++)if(!l.getBlockState(b.offset(x,y,TheListSite.SEED_S)).isAir())return false;
         for(int x=TheListNight.DOOR_X+2;x<=TheListNight.DOOR_X+4;x++)for(int y=0;y<=2;y++)if(!fitting(l,b,new BlockPos(x,y,TheListSite.SEED_S+1),Kind.SEED,y==2?5:4))return false;

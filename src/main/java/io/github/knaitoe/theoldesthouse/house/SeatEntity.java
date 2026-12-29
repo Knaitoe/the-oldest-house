@@ -254,6 +254,9 @@ public final class SeatEntity extends Entity {
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         if (letGo != null) return letGo;
+        // 0.4.852: where the floor is lava, whoever gets up stands on the seat.
+        Vec3 up = io.github.knaitoe.theoldesthouse.labyrinth.FeetUp.up(passenger, support);
+        if (up != null) return up;
         for (BlockPos pos : new BlockPos[]{support.south(), support.east(), support.north(), support.west()}) {
             Vec3 point = Vec3.atBottomCenterOf(pos);
             if (level().getBlockState(pos.below()).isSolid()

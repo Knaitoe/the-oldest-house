@@ -76,6 +76,8 @@ public final class TheListNight {
     public static final int RIDE_BLACK=24;
     /** At the seed house: the door rolls open from OPEN, a column every three ticks; Deek sends them in at TOLD. */
     public static final int OPEN=30,TOLD=44;
+    /** 0.4.852: how long the door waits for anybody but the one he picked to come out of there. */
+    public static final int CROWD=200;
     /** Shut: the bolt, the lights out, the auger, the fade and the cut; the lines outside at SHUT_AT. */
     public static final int BOLT=10,DARK=40,AUGER=60,FADE=150,CUT=172;
     public static final int[] SHUT_AT={14,30,50,66,84,104,124};
@@ -130,6 +132,8 @@ public final class TheListNight {
         /** 0.4.729: which of the five have left town on an earlier night, warned off; the town does not make them again either. */
         int left;
         final Set<UUID> riders=new LinkedHashSet<>();@Nullable UUID pickup,sedan;int sent;
+        /** 0.4.852: ticks that the one he picked has been in the seed house with somebody else. */
+        int crowd;
         Night(BlockPos b){base=b;}
     }
     static final Map<Long,Night> NIGHTS=new HashMap<>();
@@ -417,20 +421,37 @@ public final class TheListNight {
         var deek=TheListPeople.find(l,b,TheListPeople.DEEK);
         var p=slasher(l,n);
         if(n.since==TOLD&&deek!=null&&p!=null){deek.sayTo(p,TheListTexts.NAMES[TheListPeople.DEEK],TheListTexts.GO_IN);deek.speaks(TheListTexts.GO_IN);}
-        if(n.since<TOLD||p==null)return false;
+        if(n.since<TOLD||p==null){n.crowd=0;return false;}
         var r=p.position().subtract(Vec3.atLowerCornerOf(b));
         if(!inSeedHouse(r)||r.z>TheListSite.SEED_S-INSIDE)return false;
-        // Only the one he picked: anybody else inside is told to come out first.
-        for(var q:here)if(q!=p&&inSeedHouse(q.position().subtract(Vec3.atLowerCornerOf(b)))){
+        // Only the one he picked: anybody else inside, or in the doorway (0.4.852), is told to come out first. Told for ten seconds, they are not waited for any longer: the door shuts, and has them outside (out).
+        for(var q:here)if(q!=p&&inOrUnderDoor(q.position().subtract(Vec3.atLowerCornerOf(b)))){
+            if(++n.crowd>CROWD)break;
             if(deek!=null&&n.since%60==0){deek.sayTo(q,TheListTexts.NAMES[TheListPeople.DEEK],TheListTexts.ONE_AT_A_TIME);deek.speaks(TheListTexts.ONE_AT_A_TIME);}
             return false;
         }
-        n.phase=SHUT;n.since=0;
+        n.phase=SHUT;n.since=0;n.crowd=0;
         l.playSound(null,b.offset(DOOR_X,1,TheListSite.SEED_S),TheListRegistry.SLIDE.get(),SoundSource.BLOCKS,1.2F,.95F);
         return true;
     }
     public static boolean inSeedHouse(Vec3 r){
         return r.x>TheListSite.SEED_W+1&&r.x<TheListSite.SEED_E&&r.z<TheListSite.SEED_S&&r.z>TheListSite.SEED_N+1&&r.y>-.5&&r.y<TheListSite.SEED_TOP;
+    }
+    /** In there, or in the doorway, where the door would roll shut on them. */
+    static boolean inOrUnderDoor(Vec3 r){return inSeedHouse(r)||r.x>DOOR_X-1.3&&r.x<DOOR_X+2.3&&r.z>=TheListSite.SEED_S&&r.z<TheListSite.SEED_S+1.3&&r.y>-.5&&r.y<3;}
+    /** Whether that door is shut, all three columns of it. */
+    static boolean doorShut(ServerLevel l,BlockPos b){for(int i=-1;i<=1;i++)if(!TheListBlock.is(l.getBlockState(b.offset(DOOR_X+i,0,TheListSite.SEED_S)),TheListBlock.Kind.SEED))return false;return true;}
+    /**
+     * 0.4.852: behind that door, while it is shut, nobody is but the one it was shut on. Nothing else in town ever opens it, so that a friend who had slipped in at the last moment was in there for good. Whoever is too quick for the count, or will not come out, or is back in the game in there on
+     * another night, is out in front of the door again; and if Deek is there to see it he says so.
+     */
+    static void out(ServerLevel l,BlockPos b,List<ServerPlayer> here){
+        for(var q:here){
+            if(!inSeedHouse(q.position().subtract(Vec3.atLowerCornerOf(b)))||locked(q)||!doorShut(l,b))continue;
+            var to=at(b,RIDERS[0]);q.teleportTo(l,to.x,to.y,to.z,q.getYRot(),q.getXRot());q.setDeltaMovement(Vec3.ZERO);
+            var n=night(l.getServer(),b);var deek=n!=null&&n.phase==SHUT?TheListPeople.find(l,b,TheListPeople.DEEK):null;
+            if(deek!=null){deek.sayTo(q,TheListTexts.NAMES[TheListPeople.DEEK],TheListTexts.ONE_AT_A_TIME);deek.speaks(TheListTexts.ONE_AT_A_TIME);}
+        }
     }
     /**
      * The seed house's door this far open, in its three columns (0 shut, 3 open). It rolls east on its rail, so the doorway clears from

@@ -312,4 +312,28 @@ public final class StateRouteTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="state_route_account") public static void accountDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.852: at a crawl the cars push whoever is in their lane along with them. They let go before the hedge the road runs into: the arch over the lanes has no shoulder beside it, and every car that came through pushed whoever was in there back again. Asked at both ends of
+     * the road, with a body that only stands in the lane and then walks out of it and back along the shoulder.
+     */
+    @GameTest(template="empty",batch="state_route_hedge",timeoutTicks=3000)
+    public static void theCrawlLetsGoOfWhoeverItBringsToTheHedge(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);java.util.function.Function<ServerPlayer,Vec3> at=p->p.position().subtract(Vec3.atLowerCornerOf(b));
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
+            .thenExecute(()->{var p=f.player("route_east",P);f.player("route_west",P);f.at(p,P,.5,0,-20.6);look(p,Vec3.atCenterOf(b.offset(StateRouteSite.MAILBOX)));hush(scene(f),l.getGameTime());})
+            .thenWaitUntil(()->h.assertTrue(f.own(f.players.get(0),P).getBoolean("RouteCrossed"),"across"))
+            .thenExecute(()->{var p=f.players.get(0);Hand.on(h,p,b.offset(StateRouteSite.MAILBOX),"the mailbox");p.closeContainer();h.assertTrue(scene(f).mode==StateRouteScene.CRAWL&&!scene(f).traffic.isEmpty(),"the key is out, and every lane at a crawl");
+                f.at(p,P,40.5,0,StateRouteSite.LANE_Z[0]);f.at(f.players.get(1),P,-39.5,0,StateRouteSite.LANE_Z[3]);})
+            .thenExecuteFor(240,()->{for(var p:f.players)Leap.keys(p,0,false,false);})
+            .thenExecute(()->{var east=at.apply(f.players.get(0));var west=at.apply(f.players.get(1));
+                h.assertTrue(east.x>42&&west.x<-42,"the cars push whoever stands in their lane along: "+east+" "+west);
+                h.assertTrue(east.x<StateRouteSite.HEDGE+1&&west.x>-StateRouteSite.HEDGE,"and let go of them before the hedge: "+east+" "+west);})
+            .thenExecuteFor(40,()->{Leap.keys(f.players.get(0),0,true,false);Leap.keys(f.players.get(1),180,true,false);})
+            .thenExecute(()->{var east=at.apply(f.players.get(0));var west=at.apply(f.players.get(1));h.assertTrue((StateRouteSite.onStart(east)||StateRouteSite.behindFence(east))&&StateRouteSite.onFar(west),"a few steps to the side, and they are off the road: "+east+" "+west);})
+            .thenExecuteFor(60,()->{Leap.keys(f.players.get(0),90,true,false);Leap.keys(f.players.get(1),-90,true,false);})
+            .thenExecute(()->{var east=at.apply(f.players.get(0));var west=at.apply(f.players.get(1));h.assertTrue(east.x<40&&west.x>-40,"and walk back along the shoulder: "+east+" "+west);StateRoute.reset(scene(f),l);}).thenSucceed();
+    }
+    @AfterBatch(batch="state_route_hedge") public static void hedgeDone(ServerLevel l){close();}
 }

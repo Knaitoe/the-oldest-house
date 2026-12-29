@@ -1177,6 +1177,10 @@ public final class LastCrossingTests {
                 h.assertTrue(!LastCrossing.dealable(LabyrinthData.get(l.getServer()),c[0].getUUID()),"not dealt again to one who has crossed");
                 String line=LastCrossingTexts.witness(f.own(c[0],P),WitnessAccount.Story.LAST_CROSSING.text);
                 h.assertTrue(line.contains("on my own")&&!line.contains("with a crew")&&LastCrossingTexts.witness(new CompoundTag(),WitnessAccount.Story.LAST_CROSSING.text).contains("with a crew"),"the Witness line of a crew of one, and of a crew: "+line);
+                // 0.4.852: the station across the water stands empty from now on. Whoever goes into the river is given back to the bank they have crossed to, and is told so.
+                NativeTestPlayers.flush(c[0]);NativeTestPlayers.messages(c[0]);f.at(c[0],P,41.5,-.8,-90.5);})
+            .thenIdle(75).thenExecute(()->{NativeTestPlayers.flush(c[0]);var said=NativeTestPlayers.messages(c[0]);
+                h.assertTrue(farBank(f,c[0]),"the river sets them down on the far bank once the crossing is over: "+rel(f,c[0]));h.assertTrue(said.contains(LastCrossingTexts.CURRENT_FAR),"and they are told so: "+said);
                 h.succeed();});
     }
 

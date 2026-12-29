@@ -32,7 +32,8 @@ nothing of it shows.
    - The five stand round the door.
    - Anyone more than twenty-four blocks from the tank does not ride.
 4. **The seed house.** Deek rolls the heavy door open along its rail and tells the one he picked to go on in: the case is in the back,
-   past the auger. The door stays open while anyone else is inside; Deek says one at a time in there.
+   past the auger. While anyone else is inside or in the
+   doorway the door stays open and Deek says one at a time in there. He says it for ten seconds and no longer ([0.4.852](LEFT_BEHIND_0_4_852.md)).
 5. **The door shuts.** Once the one he picked is three blocks inside and alone:
    - The door rolls shut and a bolt drops.
    - The five say their lines outside it, in order. Mel can't get anything on the camera; Lesley asks if that is the auger; Deek
@@ -58,7 +59,8 @@ From here, part 3b takes the reader home.
   - Everyone in town hears the radio and sees the party. Every reader gets the five's two lines; only the one Deek picked is asked,
     and only their word starts the ride.
   - Everyone within twenty-four blocks of the tank rides. Nobody else is moved.
-  - At the gin anyone may go into the seed house, but the door shuts only on the one Deek picked, alone.
+  - At the gin anyone may go into the seed house, but the door shuts only on the one Deek picked, alone. Anyone else who is behind it once it
+    is shut is set out in front of it (0.4.852).
   - Only the one Deek picked is locked in. Every other reader can leave by the House's door throughout.
   - Everyone near feels the auger, hears it and goes black at the cut. Only the one who went in comes to under the tower, with the body.
   - The records are each reader's own: the one who went in keeps that they came to (`CameTo1`), and anyone who rode keeps that they saw

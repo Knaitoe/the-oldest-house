@@ -47,6 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -1377,16 +1378,17 @@ public final class LabyrinthDoors {
     }
 
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (event.getLevel() instanceof ServerLevel level
-                && isProtected(level, event.getPos())
-                && !TellTaleFloorboards.isLooseBoard(level, event.getPos())
-                && !DrownedTown.canBreak(level, event.getPos())
-                && !HotelVignette.mayBreakTorch(level,event.getPos(),event.getPlayer())
-                && !PlacedLights.mayBreak(level,event.getPos())
-                && !(event.getPlayer() instanceof ServerPlayer sp&&CaverVignette.mayBreak(sp,event.getPos()))
-                && !(event.getPlayer() instanceof ServerPlayer sp&&LiteraryVignettes.mayBreak(sp,event.getPos()))) {
-            event.setCanceled(true);
-        }
+        if (event.getLevel() instanceof ServerLevel level && !mayBreak(level, event.getPos(), event.getPlayer())) event.setCanceled(true);
+    }
+
+    /** Whether whoever strikes this block may have it: anything where the ground is not the House's, and there only what a hall or a story gives up. */
+    static boolean mayBreak(ServerLevel level, BlockPos pos, Player by) {
+        return !isProtected(level, pos)
+                || TellTaleFloorboards.isLooseBoard(level, pos)
+                || DrownedTown.canBreak(level, pos)
+                || HotelVignette.mayBreakTorch(level, pos, by)
+                || PlacedLights.mayBreak(level, pos)
+                || by instanceof ServerPlayer sp && (CaverVignette.mayBreak(sp, pos) || LiteraryVignettes.mayBreak(sp, pos));
     }
 
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {

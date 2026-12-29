@@ -36,7 +36,9 @@ sources / 53 required / two kinds / three endings. Layout 72.
 ## The closing
 
 All of it belongs to the pool, so readers who come in together close it together; a reader on their own gets their own copy.
-It starts again from the beginning when nobody has been in it for five seconds. Nothing in it can hurt.
+It starts again from the beginning when nobody has been in it for five seconds. Nothing in it can hurt. Since friends share a pool
+that takes a rule for whoever is still swimming: the last haul waits ten seconds for them, and whoever is under the cover once it is on
+comes up at its edge ([0.4.852](LEFT_BEHIND_0_4_852.md)).
 
 Since 0.4.830 that is so. Until then the House's door gave each of them a pool of their own, whatever this page said. Up to four
 close one together now, and a fifth goes to another. Whoever was in the hall while the cover was still being pulled is one of those

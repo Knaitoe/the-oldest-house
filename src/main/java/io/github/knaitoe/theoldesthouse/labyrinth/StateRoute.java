@@ -247,7 +247,8 @@ public final class StateRoute {
         var r=rel(s,p);
         for(var v:List.copyOf(s.traffic)){
             if(box(s,v,.05).intersects(p.getBoundingBox())){
-                if(s.mode==StateRouteScene.CRAWL){push(p,v);continue;}
+                // 0.4.852: up to the hedge, not into it. The arch over the lanes has no shoulder beside it, and every car that comes through would push whoever is in there back again.
+                if(s.mode==StateRouteScene.CRAWL){if(Math.abs(r.x)<StateRouteSite.HEDGE-1)push(p,v);continue;}
                 if(now-HIT.getOrDefault(p.getUUID(),-100L)<20)return;HIT.put(p.getUUID(),now);
                 if(v.kind==StateRouteScene.PICKUP)knock(s,p,v);else struck(s,l,p,v);
                 return;

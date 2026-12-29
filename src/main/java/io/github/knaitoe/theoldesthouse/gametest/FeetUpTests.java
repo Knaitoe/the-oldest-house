@@ -472,7 +472,7 @@ public final class FeetUpTests {
         seq.thenSucceed();
     }
     /**
-     * Nor does anybody go from seat to seat before the game is on for them. Whoever gets up comes down on the seat from half a block over it, and that is when it begins: a hand on the next seat on the way down does nothing.
+     * Nor does anybody go from seat to seat in the air. Whoever gets up comes down on the seat from half a block over it, and that is when it begins: a hand on the next seat on the way down does nothing.
      */
     @GameTest(template="empty",batch="feet_up_seat_to_seat",timeoutTicks=2400)
     public static void whoeverGetsUpComesDownOnTheSeatAndTheGameIsOnBeforeTheySitAgain(GameTestHelper h){
@@ -483,6 +483,32 @@ public final class FeetUpTests {
         .thenExecute(()->{still(p[0]);Hand.on(h,p[0],b.offset(2,0,-5),"the stool before the arch");h.assertTrue(!p[0].isPassenger(),"on the way down a hand on the next seat does nothing, and does not sit them down on "+seated(p[0],b)+" with the game not on yet");})
         .thenExecuteFor(20,()->still(p[0]))
         .thenExecute(()->{h.assertTrue(p[0].getOnPos().equals(b.offset(stool))&&f.own(p[0],L).getBoolean(FeetUp.STARTED),"they come down on the stool, and the game is on");h.succeed();});
+    }
+    @AfterBatch(batch="feet_up_getting_up") public static void gettingUpDone(ServerLevel l){close();}
+    /**
+     * 0.4.852: a rest on the way costs nothing. Whoever gets up while the game is on stands on the seat, and not on the floor beside it, which would be a touch, nor half a block over it, which is high enough for the fan. Once it is over for
+     * them they are set down on the floor as everywhere.
+     */
+    @GameTest(template="empty",batch="feet_up_getting_up",timeoutTicks=2400)
+    public static void whoeverGetsUpWhileTheGameIsOnStandsOnTheSeat(GameTestHelper h){
+        var f=fixture(h);later(f);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both houses are resident")).thenExecute(()->{
+            var p=NativeTestPlayers.survival(h,"feet_up_rests");f.players.add(p);var off=new ArrayList<String>();int seats=0;
+            for(var place:List.of(P,L)){
+                var b=f.base(place);chairsNear(l,b);var way=new LinkedHashSet<>(FeetUpRooms.ROUTE);way.addAll(FeetUpRooms.LONG_WAY);if(place==L)way.addAll(FeetUpRooms.LATER_START);for(int x=5;x<=9;x++)for(int z:new int[]{-5,-3})way.add(new BlockPos(x,0,z));
+                for(boolean over:new boolean[]{false,true}){
+                    var own=f.own(p,place);own.putBoolean(FeetUp.STARTED,true);own.putBoolean(FeetUp.FINISHED,over);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);
+                    for(var rel:way){
+                        var at=b.offset(rel);if(!HouseSitting.isSeat(l.getBlockState(at)))continue;var spot=middle(l,p,at);put(l,p,spot);
+                        h.assertTrue(HouseSitting.sit(p,at)&&p.getVehicle() instanceof SeatEntity,"they sit down on "+rel.toShortString()+" in the "+(place==P?"first":"later")+" house");var seat=(SeatEntity)p.getVehicle();p.stopRiding();seat.discard();
+                        double up=p.getY()-spot.y;still(p);still(p);boolean on=p.onGround()&&p.getOnPos().equals(at)&&up<.02;
+                        if(over){if(on&&l.getBlockState(at.south()).isAir()&&l.getBlockState(at.south().below()).isSolid())off.add("once it is over still on "+rel.toShortString());continue;}
+                        seats++;if(!on)off.add("in the "+(place==P?"first":"later")+" house up from "+rel.toShortString()+" they stand on "+p.getOnPos().subtract(b).toShortString()+(up<.02?"":", "+Math.round(up*100)/100D+" over it at first"));
+                    }
+                }
+            }
+            h.assertTrue(seats>20,"there are seats all along the way, not only "+seats);h.assertTrue(off.isEmpty(),off.size()+" of "+seats+" not on the seat they got up from: "+String.join("; ",off));h.succeed();
+        });
     }
     /** Whether they sit down there from where they are. They are on their feet again afterward. */
     private static boolean sits(ServerPlayer p,BlockPos seat){boolean sat=HouseSitting.sit(p,seat);if(p.getVehicle() instanceof SeatEntity s){p.stopRiding();s.discard();}return sat;}
@@ -614,7 +640,7 @@ public final class FeetUpTests {
         .thenWaitUntil(()->h.assertTrue(missing(l,b).isEmpty(),"the house has everything but ["+missing(l,b)+"]")).thenExecute(h::succeed);
     }
 
-    /** What somebody has drawn on the old radiator and on the hall chair where it stood goes with them, and does not hang in the air in the middle of the way. A mark on the wall behind them stays. */
+    /** What somebody has drawn on the old radiator and on the hall chair where it stood is gone once they are, and does not hang in the air in the middle of the way. A mark on the wall behind them stays. */
     @GameTest(template="empty",batch="feet_up_drawn_on",timeoutTicks=2400)
     public static void whatIsDrawnOnAnOldPieceGoesWithIt(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null};var wall=new BlockPos(8,1,-8);

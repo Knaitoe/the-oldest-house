@@ -75,7 +75,7 @@ From the design:
 - **The lower service branches** are dry and their grates are shut. They join the intake to the sluice pit, and the pit, under the ramp and the spillway, to the cable house's flooded passage. Nothing opens them yet.
 - **The far bank** has a landing, a lamp burning on a post, the cable's anchor, a shelter whose door is the way on, and a line of trees.
 
-Banks at the west and east edges hold the water in. Nobody swims the flood: a reader in the river is taken by the current along the river wall and put back on the landing.
+Banks at the west and east edges hold the water in. Nobody swims the flood: a reader in the river is taken by the current along the river wall and put back on the landing, or on the far one once everybody has crossed ([0.4.852](LEFT_BEHIND_0_4_852.md)).
 
 ## Vera and the roll
 

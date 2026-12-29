@@ -64,6 +64,7 @@ The day the street has is the furthest any unfinished reader there has reached, 
    - Nacho will not go in, and he and Luli wait at the gate.
    - Romina walks to the last door again, lets go of the hand she was holding ("Wait here"), goes in, and the door shuts.
    - Out in the garden, the grass grows over the path.
+   - **At her heels:** whoever has gone in behind her stands in front of the door as it shuts ([0.4.852](LEFT_BEHIND_0_4_852.md)).
    - **Opening the door:** a reader who opens the last door finds the room empty and smaller than the door. It opens for them alone.
    - **Waiting:** a reader who waits outside for twenty seconds sees the front door of the house open onto the street. Nobody comes out.
    - Either way is the end of it for that reader, and their account is ready.
@@ -71,6 +72,7 @@ The day the street has is the furthest any unfinished reader there has reached, 
    - The street is dark for that reader, by a per-reader scene clock, and the house's windows are lit.
    - Nacho, older, sits on the kerb. He tells them what he has been hearing: her stories in the wall behind his bed, the table set for four, the lights coming on at three in the morning, something set down on a shelf.
    - There is one jar more on the boards each time.
+   - The door at the back of the front room stays shut. Whoever had left the game in the corridor comes back in the front room (0.4.852).
 
 ## Her arm
 

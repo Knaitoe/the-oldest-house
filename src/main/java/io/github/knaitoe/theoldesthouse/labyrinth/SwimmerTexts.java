@@ -71,6 +71,11 @@ public final class SwimmerTexts {
     /** 0.4.403: the attendant, turned to: before the first haul, once the cover is on, and at the held door (no words there). */
     public static final String ATTENDANT_ASK="\"Strap's at the shallow end, by the reel. I've got this end. We pull it across together.\"";
     public static final String ATTENDANT_CLOSED="\"That's it. I'll get the lights.\"";
+    /** 0.4.852: somebody is still in the water when the last of the cover would go on: what whoever pulls the strap is shown, and what the attendant says to them. */
+    public static String stillIn(String name){return "The attendant has stopped pulling. "+name+" is still in the water.";}
+    /** 0.4.852: whoever was under the cover once it is on from wall to wall. */
+    public static final String AT_THE_EDGE="You come up at the pool's edge, beside the cover.";
+    public static final String OUT_FIRST="\"Out of the water, please. We're closing.\"";
     public static final String ATTENDANT_HELD="The attendant doesn't answer. They tip their head at the open door.";
     private static final String[] ATTENDANT={
         "\"Keep it coming. Slow and straight.\"",

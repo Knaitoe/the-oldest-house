@@ -121,6 +121,8 @@ public final class LastCrossingTexts {
     // ------------------------------------------------------------------------------------------------ Day Two (0.4.353)
     public static final String SLATE_FIRST="Slate first.";
     public static final String SLATE_SEEN="Ellis is still up there. Marked present, the night of the last crossing. I never rubbed it out.";
+    /** 0.4.852: what the river does with whoever goes into it once everybody has crossed. */
+    public static final String CURRENT_FAR="The current turns you around and carries you in under the far bank, until you get a hand on the landing.";
     public static final String FAR_END="Cable tools are on the desk. The drum wants lining up on the witness marks at the far end before tonight's pull. Who's taking the far end?";
     public static final String DAY2_JOBS="The drum wants lining up on the witness marks before dark. One of you at the far end with the tools, reading the marks; one on the brake by the drum. Ease it out, crank it in, and when the marks meet, the catch goes in. Somebody keep an eye on the spillway while they do it. And whoever's on the gauge, watch it.";
     public static final String ADMIT_ASK="Did anybody ever answer for Ellis?";

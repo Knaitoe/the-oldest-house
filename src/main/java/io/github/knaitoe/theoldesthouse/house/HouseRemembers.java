@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.ClassicsRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthData;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.NavigationAids;
 import io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.WallpaperPanelBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.WitnessAccount;
@@ -512,7 +513,7 @@ public final class HouseRemembers {
     /** A knock on the listening wall (a struck block, the House keeps it whole). */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void knock(PlayerInteractEvent.LeftClickBlock e) {
-        if (e.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(e.getEntity() instanceof ServerPlayer p)) return;
+        if (e.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(e.getEntity() instanceof ServerPlayer p) || NavigationAids.handsOn(p, e.getPos())) return;
         knocked(p, e.getPos());
     }
     public static boolean knocked(ServerPlayer p, BlockPos pos) {

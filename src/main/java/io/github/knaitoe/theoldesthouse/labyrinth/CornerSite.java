@@ -67,6 +67,10 @@ public final class CornerSite {
     public static boolean inHall(Vec3 r){return r.x>HALL_W-.2&&r.x<HALL_E+1.2&&r.z<BACK_DOOR.getZ()+.2&&r.z>NICHE.getZ()-.2&&r.y>-.5&&r.y<3;}
     /** Past the house's back wall, where the house had already ended outside. */
     public static boolean deepInHall(Vec3 r){return inHall(r)&&r.z<HOUSE_N;}
+    /** Behind the back door as it stands shut: in its own cell or the corridor after it. */
+    public static boolean behindBackDoor(Vec3 r){return inHall(r)||inHall(r.subtract(0,0,.6));}
+    /** Behind the last door as it stands shut: in its own cell or the small room after it. */
+    public static boolean behindLastDoor(Vec3 r){return inHall(r)&&r.z<LAST_DOOR.getZ()+.8;}
     /** Within reach of the last door. */
     public static boolean atLastDoor(Vec3 r){return inHall(r)&&r.z<LAST_DOOR.getZ()+4;}
     /** Out of the house: in the street, or the garden. */

@@ -318,4 +318,38 @@ public final class LastSwimmerTests {
             .thenSucceed();
     }
     @AfterBatch(batch="swim_after") public static void afterDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.852: the cover is not pulled over somebody who is in the water. Friends share one pool, and the last haul shut whoever was under the surface in beneath it, with nowhere left to come up for air. The attendant stops now while one of them is in there, says so to both, and goes
+     * on once they are out, or once they have been told for ten seconds. Whoever is found under a cover that is on from wall to wall, since they would not come out, or back in the game there, or there as the pool is laid out the way they left it, comes up at its edge.
+     */
+    @GameTest(template="empty",batch="swim_friend",timeoutTicks=2400)
+    public static void theLastHaulWaitsForWhoeverIsInTheWater(GameTestHelper h){
+        var f=fixture(h);var p=f.player("swim_hauls",P);var q=f.player("swim_dives",P);var b=f.base(P);var l=f.level(P);java.util.function.Supplier<Vec3> under=()->q.position().subtract(Vec3.atLowerCornerOf(b));
+        h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-16,b.getY()-8,b.getZ()-47,b.getX()+16,b.getY()+11,b.getZ()+2)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the pool is resident"))
+            .thenExecute(()->{at(f,p,.5,-10.5,180);at(f,q,-12.5,-20.5,90);})
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.tick(b)>5&&swimmers(l,b)==1,"the pool is closing"))
+            .thenExecute(()->{
+                q.teleportTo(l,b.getX()-4.5,b.getY()-3.5,b.getZ()-33.5,180,0);
+                for(int i=1;i<SwimmerSite.COLUMNS;i++){LastSwimmer.hurry(b,LastSwimmer.HAUL_GAP+1);haul(f,p);}
+                h.assertTrue(LastSwimmer.hauls(b)==SwimmerSite.COLUMNS-1&&!LastSwimmer.closed(b),"while there is water left to come up in, the cover goes on over them: "+LastSwimmer.hauls(b));
+                for(var r:f.players){NativeTestPlayers.flush(r);NativeTestPlayers.messages(r);}
+                LastSwimmer.hurry(b,LastSwimmer.HAUL_GAP+1);haul(f,p);for(var r:f.players)NativeTestPlayers.flush(r);var told=NativeTestPlayers.messages(p);var called=NativeTestPlayers.messages(q);
+                h.assertTrue(!LastSwimmer.closed(b)&&l.getBlockState(b.offset(SwimmerSite.POOL_X0,SwimmerSite.SURFACE,-34)).is(Blocks.WATER),"the last of it stays open while somebody is in the water");
+                h.assertTrue(told.contains(SwimmerTexts.stillIn("swim_dives"))&&called.contains(SwimmerTexts.OUT_FIRST),"both are told: "+told+" "+called);})
+            // Under the cover to the side that is still open, and up out of the water there.
+            .thenWaitUntil(()->{Leap.keys(q,90,true,under.get().x<-7.2);h.assertTrue(under.get().y>=0&&under.get().x<SwimmerSite.POOL_X0,"they come out by themselves: "+under.get());})
+            // Back in they go, and stay. Told once more they are not waited for forever.
+            .thenExecute(()->{q.teleportTo(l,b.getX()-5.5,b.getY()-3.5,b.getZ()-33.5,180,0);haul(f,p);h.assertTrue(!LastSwimmer.closed(b),"it waits for them again");
+                LastSwimmer.hurry(b,LastSwimmer.OUT_WAIT);haul(f,p);h.assertTrue(LastSwimmer.closed(b),"ten seconds after they were first told it goes on");})
+            .thenIdle(4).thenExecute(()->{h.assertTrue(under.get().y>=0&&!SwimmerSite.inPool(BlockPos.containing(under.get()))&&SwimmerSite.inHall(under.get())&&l.noCollision(q),"up at its edge, on the deck: "+under.get());
+                // The same for whoever is in the water of a pool they have closed already, as it is laid out for them.
+                for(var r:f.players){var own=f.own(r,P);own.putBoolean("Completed",true);own.putBoolean("Ready",true);own.putString("Outcome","held_the_door");LiteraryVignettes.save(f.data(),r.getUUID(),P,own);}
+                f.leave(p);LastSwimmer.clearAll();SwimmerSite.cover(l,b,0);q.teleportTo(l,b.getX()+3.5,b.getY()-3.5,b.getZ()-33.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.after(b),"the pool as they left it"))
+            .thenIdle(4).thenExecute(()->h.assertTrue(under.get().y>=0&&!SwimmerSite.inPool(BlockPos.containing(under.get()))&&l.noCollision(q),"and up out of that one: "+under.get()))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="swim_friend") public static void friendDone(ServerLevel l){close();}
 }

@@ -639,8 +639,9 @@ public final class LastCrossing {
         boolean wet=p.isInWater()||l.getFluidState(p.blockPosition()).is(net.minecraft.tags.FluidTags.WATER);
         if(LastCrossingSite.inRiver(rel)&&wet&&!p.isSpectator()){int t=r.current.merge(p.getUUID(),5,Integer::sum);
             Carry.by(p,new Vec3(.97,0,.243),.0825,.12,Carry.FREE);
-            if(t>=CURRENT){r.current.remove(p.getUUID());var to=world(b,LastCrossingSite.LANDING_SPOT);p.teleportTo(l,to.x,to.y,to.z,p.getYRot(),p.getXRot());
-                cue(p,"The current drags you along the river wall until you get a hand on the landing.");}}
+            // 0.4.852: once the crossing is over the station stands empty, and nobody comes for whoever is set down there: from then on it is the far landing.
+            if(t>=CURRENT){r.current.remove(p.getUUID());boolean over=r.phase==END;var to=world(b,over?LastCrossingSite.FAR_LANDING.get(0):LastCrossingSite.LANDING_SPOT);p.teleportTo(l,to.x,to.y,to.z,p.getYRot(),p.getXRot());
+                cue(p,over?LastCrossingTexts.CURRENT_FAR:"The current drags you along the river wall until you get a hand on the landing.");}}
         else r.current.remove(p.getUUID());
         save(p,own);refresh(held,own);
     }

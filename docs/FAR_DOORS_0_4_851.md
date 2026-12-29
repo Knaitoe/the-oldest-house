@@ -195,7 +195,7 @@ the doors of the still hall. In a shelf or an attic that stands, the roof is cut
 but none of them where somebody has their head. A lantern that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once
 its platform is up, and that platform its springs while somebody is near. The lift goes by its new rule at once, the gallery of the twin lift is railed once nobody is in the way, and
 a grille that stands folded is laid to the walls as soon as somebody is there. The shaft in both of Feet Up's houses is opened as somebody comes in. The stool, the footstool and
-the chair come there, and the radiator turns, while nobody sees it and nobody is in the way. What is chalked on the old chair or the radiator goes with it. The boards over the
+the chair come there, and the radiator turns, while nobody sees it and nobody is in the way. What is chalked on the old chair or the radiator is wiped off. The boards over the
 stairs go when nobody is on them, and the wall behind the yard is opened at its two side doors once nobody is behind it. The hall that pulls sideways is given its two landings as
 somebody comes in, each once nobody is where it goes. The closing walls, the turning pull and the water on the rising stair go by their new rules at once. A torch that a reader has
 left where the gallery's rail and lantern, a landing or the steps under the floor go, or on a board that is taken away, drops as it would under their own hand, and what they have

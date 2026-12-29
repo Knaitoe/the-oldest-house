@@ -217,4 +217,55 @@ public final class CornerTests {
     @AfterBatch(batch="corner_dare") public static void dareDone(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="corner_last") public static void lastDone(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="corner_two") public static void twoDone(net.minecraft.server.level.ServerLevel l){close();}
+
+    /**
+     * 0.4.852: the last door shuts behind her, and nobody is shut in with her. Whoever walked on at her heels stood in the small room behind the door when it closed: it opens on their own screen alone, so that they stayed there for good. They are in front of it now as it shuts,
+     * and so is anybody who comes to stand behind it otherwise. The door shows them the room it has for each of them, and they walk back up the corridor.
+     */
+    @GameTest(template="empty",batch="corner_heels",timeoutTicks=4000)
+    public static void whoeverFollowsHerInIsInFrontOfTheLastDoorWhenItShuts(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);java.util.function.Supplier<net.minecraft.world.phys.Vec3> at=()->f.players.get(0).position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b));
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the street is resident"))
+            .thenExecute(()->{var p=f.player("corner_heels",P);twoDays(f,p);f.at(p,P,18.5,0,-58.5);})
+            .thenWaitUntil(()->h.assertTrue(Corner.dayOf(b)==Corner.LAST&&Corner.stage(b)==Corner.INSIDE,"the last day, in the front room"))
+            .thenExecute(()->{f.at(f.players.get(0),P,18.5,0,-84.5);Corner.skip(b,Corner.ROOM_BEAT-1);})
+            .thenWaitUntil(()->h.assertTrue(Corner.actor(l,b,Corner.ROMINA).gesture()==Corner.HAND_OUT,"she holds out her hand"))
+            .thenExecute(()->{var p=f.players.get(0);f.at(p,P,18.5,0,-85.5);Corner.talk(p,Corner.actor(l,b,Corner.ROMINA));})
+            .thenWaitUntil(()->h.assertTrue(Corner.stage(b)==Corner.WALKING,"down the corridor"))
+            .thenExecute(()->downTheCorridor(f,f.players.get(0)))
+            // They stand two steps behind her until the door opens for her, and then simply go on.
+            .thenWaitUntil(()->{Leap.keys(f.players.get(0),180,open(f,CornerSite.LAST_DOOR),false);h.assertTrue(Corner.stage(b)==Corner.GONE,"she goes in, and the door shuts");})
+            .thenIdle(6).thenExecute(()->{var p=f.players.get(0);h.assertTrue(!open(f,CornerSite.LAST_DOOR)&&at.get().z>CornerSite.LAST_DOOR.getZ()+1&&at.get().z<CornerSite.LAST_DOOR.getZ()+4,"in front of the last door, not behind it: "+at.get());
+                Hand.on(h,p,b.offset(CornerSite.LAST_DOOR),"the last door");h.assertTrue(f.own(p,P).getString("Done").equals("opened"),"it opens for them, on a room smaller than the door");
+                // As somebody stands there in a House this has happened in already.
+                f.at(p,P,18.5,0,-119.6);})
+            .thenIdle(6).thenExecute(()->h.assertTrue(at.get().z>CornerSite.LAST_DOOR.getZ()+1,"nor does anybody stay behind it who is there already: "+at.get()))
+            .thenExecuteFor(60,()->Leap.keys(f.players.get(0),0,true,false))
+            .thenExecute(()->{h.assertTrue(at.get().z>-108,"and back up the corridor: "+at.get());Corner.resetNow(l,b);}).thenSucceed();
+    }
+    @AfterBatch(batch="corner_heels") public static void heelsDone(net.minecraft.server.level.ServerLevel l){if(active!=null){active.close();active=null;}Corner.clearAll();}
+
+    /**
+     * 0.4.852: after its three days the house stands at night with its front door open, and its back door stays shut. Whoever ends the story at the last door and leaves the game there comes back into it in the corridor behind that back door, with no way out of it. They are in the
+     * front room now, and go out from there by the front door and the gate.
+     */
+    @GameTest(template="empty",batch="corner_quit",timeoutTicks=4000)
+    public static void whoeverComesBackIntoTheGameInTheCorridorAtNightCanLeave(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);java.util.function.Supplier<net.minecraft.world.phys.Vec3> at=()->f.players.get(0).position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b));java.util.UUID[] id={null};
+        var seq=h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the street is resident"))
+            .thenExecute(()->{var p=f.player("corner_quit",P);id[0]=p.getUUID();var own=f.own(p,P);own.putInt("Days",3);own.putString("Done","opened");own.putBoolean("Whole",true);LiteraryVignettes.save(f.data(),id[0],P,own);
+                // They leave the game at the last door; the street stands empty, and is put back.
+                NativeTestPlayers.remove(f.players.remove(0));Corner.resetNow(l,b);
+                p=NativeTestPlayers.survival(h,"corner_quit",id[0]);f.players.add(p);p.teleportTo(l,b.getX()+18.5,b.getY(),b.getZ()-117.5,0,0);p.hasChangedDimension();p.setNoGravity(true);p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);})
+            .thenWaitUntil(()->h.assertTrue(Corner.stage(b)==Corner.NIGHT,"the street at night"))
+            .thenIdle(10).thenExecute(()->{h.assertTrue(CornerSite.inRoom(at.get())&&at.get().z>CornerSite.BACK_DOOR.getZ()+1.3,"in the front room, not behind the back door: "+at.get());
+                // The shut door's leaf lies on the room's side of its doorway: whoever stands in the doorway is behind it as well.
+                f.at(f.players.get(0),P,18.5,0,CornerSite.BACK_DOOR.getZ()+.5);})
+            .thenIdle(6).thenExecute(()->h.assertTrue(at.get().z>CornerSite.BACK_DOOR.getZ()+1.3,"nor in its doorway: "+at.get()));
+        Afoot.walk(h,seq,"out of the house and over the street",()->new Afoot(f.players.get(0),b).to(18.5,0,-79.5).to(18.5,0,-74.5).to(18.5,0,-62.5))
+            .thenExecute(()->Corner.resetNow(l,b)).thenSucceed();
+    }
+    @AfterBatch(batch="corner_quit") public static void quitDone(net.minecraft.server.level.ServerLevel l){if(active!=null){active.close();active=null;}Corner.clearAll();}
 }
