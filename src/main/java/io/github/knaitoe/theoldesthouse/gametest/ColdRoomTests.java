@@ -443,7 +443,7 @@ public final class ColdRoomTests {
         .thenIdle(ColdEnd.AT_FOOT+4).thenExecute(()->{h.assertTrue(Math.abs(p[0].getY()-b.getY()-ColdSite.FOOT_Y)<1.01,"at the foot of the steps: "+CameBackTests.where(p[0],b));CameBackTests.quits(f,p[0]);})
         .thenIdle(ColdEnd.IN_KITCHEN).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(20)
         .thenExecute(()->{h.assertTrue(in(p[0],b,ColdSite.KITCHEN),"back in the game, they are in the kitchen: "+CameBackTests.where(p[0],b));
-            f.at(p[0],P,ColdSite.FOOT.getX()+.5,ColdSite.FOOT.getY(),ColdSite.FOOT.getZ()+.5);CameBackTests.quits(f,p[0]);LiteraryVignettes.clearAll();f.reload();p[0]=CameBackTests.back(f,p[0]);})
+            f.at(p[0],P,ColdSite.FOOT.getX()+.5,ColdSite.FOOT.getY(),ColdSite.FOOT.getZ()+.5);CameBackTests.quits(f,p[0]);LiteraryVignettes.clearAll();ColdNight.stopped(null);f.reload();p[0]=CameBackTests.back(f,p[0]);})
         .thenIdle(20).thenExecute(()->{h.assertTrue(in(p[0],b,ColdSite.KITCHEN),"and so they are after the server has stopped: "+CameBackTests.where(p[0],b));done();h.succeed();});
     }
     @AfterBatch(batch="cold_room_foot") public static void footDone(ServerLevel l){done();}
