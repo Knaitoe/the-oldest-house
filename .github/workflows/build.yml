@@ -66,8 +66,8 @@ jobs:
         env:
           CASES: ${{ matrix.run.cases }}
         run: |
-          mkdir -p run; printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
-          timeout --signal=QUIT --kill-after=20s 60m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_selected "-PgameTestMethods=$CASES" -PgameTestHeap=${{ matrix.run.heap }} --no-daemon --console=plain -Dorg.gradle.jvmargs=-Xmx1g > /tmp/server.log 2>&1; code=$?
+          code=0; mkdir -p run; printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
+          timeout --signal=QUIT --kill-after=20s 60m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_selected "-PgameTestMethods=$CASES" -PgameTestHeap=${{ matrix.run.heap }} --no-daemon --console=plain -Dorg.gradle.jvmargs=-Xmx1g > /tmp/server.log 2>&1 || code=$?
           echo "CASES BEGIN"
           grep -E "failed at|required tests|Exception in|Crash|ZZ-|optional tests" /tmp/server.log | cut -c1-900 | head -200
           grep -E "All [0-9]+ required tests passed" /tmp/server.log && ok=1 || ok=0
