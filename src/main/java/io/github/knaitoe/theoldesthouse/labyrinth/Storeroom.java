@@ -182,6 +182,9 @@ public final class Storeroom {
         t.putInt("Empty",0);t.putLong("Base",b.asLong());
         spring(l,b,t,group);StoreroomSite.glow(l,b);
         var inStore=new ArrayList<ServerPlayer>();for(var q:group)if(StoreroomSite.inStore(rel(q,b)))inStore.add(q);
+        // 0.4.852: the shelves came in while they were out of the game: they are in what is left between them, or on the hall floor if nothing is.
+        for(var q:List.copyOf(inStore))if(ComingBack.justNow(q)&&!q.noPhysics&&looks(t)>0&&!l.noCollision(q,q.getBoundingBox().deflate(1E-3))){
+            if(looks(t)<3)shove(l,b,q,looks(t));else{inStore.remove(q);ComingBack.set(q,l,new Vec3(b.getX()+.5,b.getY(),b.getZ()+StoreroomSite.HALL_END+1.5),180,20);cue(q,"You come to on the hall floor. The door at the end is shut.");}}
         if(again(l,b,t,group,inStore)){set(s,t);return;}
         if(!t.getBoolean("Run")){
             if(!inStore.isEmpty()&&!StoreroomSite.open(l,b)){t.putBoolean("Run",true);t.putInt("Dread",0);

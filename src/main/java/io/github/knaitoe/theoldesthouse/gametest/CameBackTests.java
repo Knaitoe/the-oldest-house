@@ -105,11 +105,13 @@ public final class CameBackTests {
     @AfterBatch(batch="came_back_bed") public static void bedDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="came_back_wakes",timeoutTicks=2400)
     public static void aSleeperWakesOnOpenFloorInEveryGrayCorridor(GameTestHelper h){
-        var f=fixture(h);var place=LabyrinthPlace.GRAY_CORRIDOR;var p=reader(f,"wakes_gray");slot(f,place,LabyrinthPlace.JUNCTION);
+        var f=fixture(h);var place=LabyrinthPlace.GRAY_CORRIDOR;var sleepers=new ArrayList<ServerPlayer>();slot(f,place,LabyrinthPlace.JUNCTION);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
             build(f,place,LabyrinthPlace.JUNCTION);})
-        .thenWaitUntil(()->{if(LabyrinthDoors.placeOf(p,f.origin)!=place)LabyrinthDoors.wakeDeeper(p);h.assertTrue(LabyrinthDoors.placeOf(p,f.origin)==place,"woken in the junction, and not in the corridor yet");}).thenExecute(()->{
-            var at=p.blockPosition().subtract(f.base(place));h.assertTrue(LabyrinthDoors.placeOf(p,f.origin)==place,"woken in the corridor");
+        // Each sleeper wakes in one of the two; one after another lies down until one has come to in the corridor.
+        .thenWaitUntil(()->{if(sleepers.isEmpty()||LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)!=place){var next=reader(f,"wakes_gray_"+sleepers.size());sleepers.add(next);LabyrinthDoors.wakeDeeper(next);}
+            h.assertTrue(LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)==place,"the last of "+sleepers.size()+" sleepers woke in the junction");}).thenExecute(()->{var p=sleepers.getLast();
+            var at=p.blockPosition().subtract(f.base(place));
             var random=new java.util.Random(852);int walls=0;for(int i=0;i<2000;i++)if(!MazeLayout.create(place,random.nextLong()).floor().contains(at))walls++;
             h.assertTrue(walls==0,"the spot "+at.toShortString()+" is a wall in "+walls+" of 2000 worlds");}).thenSucceed();
     }
@@ -176,7 +178,7 @@ public final class CameBackTests {
         record Case(int own,int before,int after,Vec3 at,String who){}
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cave is resident"));
         // Their own visit, the visit it was laid for when they quit, and the one it is laid for when they come back.
-        for(var c:List.of(new Case(1,2,1,new Vec3(.5,-2,-42.5),"a guest in the round room"),new Case(1,2,1,new Vec3(.5,0,-25.5),"a guest behind whole seams"),new Case(2,3,2,new Vec3(2.5,-24,-51.5),"a guest on the second chimney's landing"),
+        for(var c:List.of(new Case(1,2,1,new Vec3(.5,-2,-42.5),"a guest in the round room"),new Case(1,2,1,new Vec3(.5,0,-26),"a guest behind whole seams"),new Case(2,3,2,new Vec3(2.5,-24,-51.5),"a guest on the second chimney's landing"),
             new Case(3,3,1,new Vec3(-6.5,-2,-45.5),"whoever was in the alcove"),new Case(2,2,3,new Vec3(4.5,-6,-49.5),"whoever hung in the first chimney"),new Case(3,3,1,new Vec3(2.5,-24,-51.5),"whoever was on the landing"),new Case(2,2,3,new Vec3(4.5,-9,-49.5),"whoever was at the first chimney's foot"))){
             seq=seq.thenExecute(()->{f.leave(p[0]);f.leave(friend);}).thenIdle(130).thenExecute(()->{
                 if(c.own==c.before)visit(f,p[0],place,c.own-1);else{visit(f,friend,place,c.before-1);visit(f,p[0],place,c.own-1);}

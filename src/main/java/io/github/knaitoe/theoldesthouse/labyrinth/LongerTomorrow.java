@@ -109,6 +109,7 @@ public final class LongerTomorrow {
         if(st==DOWN||st==AT_DOOR){own.putInt(STAGE,AT_DOOR);st=AT_DOOR;}
         if(st==UP||st==COATING){own.putInt(STAGE,KITCHEN);own.putBoolean(COAT,true);st=KITCHEN;}
         if(st==CHOOSING){own.putInt(STAGE,KITCHEN);st=KITCHEN;}
+        if(st==KITCHEN&&!own.contains(LIST))own.remove(CALLBACK);
         if(own.getBoolean(SHIFTED)&&!shifted(p.serverLevel(),b))shift(p.serverLevel(),b);
         var a=LongerRowan.find(p.serverLevel(),b);if(a==null)return;
         if(own.getBoolean(COAT))coatOn(p.serverLevel(),b,a);
@@ -156,7 +157,8 @@ public final class LongerTomorrow {
                 var k=LongerKettle.KETTLE_SPOT;var spot=new LongerRowan.Spot(k.x(),k.y(),k.z(),k.look(),LongerBench.REST);
                 if(a.position().distanceTo(spot.at(b))>.3){LongerRowan.step(a,spot.at(b));return true;}
                 LongerKettle.keep(a,b,spot,here);
-                if(near(p,a)&&!Talk.waiting(p)&&!own.contains(CALLBACK))breakfast(p,a,own);
+                if(near(p,a)&&!Talk.waiting(p)&&!own.contains(LIST)&&!own.contains(CALLBACK))breakfast(p,a,own);
+                else if(near(p,a)&&!Talk.waiting(p)&&own.contains(LIST)){stage(p,own,CHOOSING);choose(p,a);}
                 return true;
             }
             // 0.4.629: a while after the choice, the cut (LongerCut).
@@ -213,7 +215,10 @@ public final class LongerTomorrow {
         String add=rowanAdds(food);line(p,a,add);
         a.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         give(p,scrap(p.getGameProfile().getName(),food));Longer.cue(p,LongerTexts.SCRAP_GIVEN);
-        stage(p,own,CHOOSING);begin(p);line(p,a,LongerTexts.READY_WHEN);
+        stage(p,own,CHOOSING);choose(p,a);
+    }
+    private static void choose(ServerPlayer p,LiteraryActor a){
+        begin(p);line(p,a,LongerTexts.READY_WHEN);
         var r=new ArrayList<Talk.Reply>();
         r.add(Talk.reply(LongerTexts.GO_TOGETHER,x->chose(x,TOGETHER)));
         r.add(Talk.reply(LongerTexts.TOMORROW_MATTERS,x->chose(x,MATTERS)));
@@ -250,8 +255,10 @@ public final class LongerTomorrow {
             case NONE->{begin(p);heard(p,a,own);return true;}
             case DOWN,UP,COATING->{return true;}
             case AT_DOOR->{if(!Talk.resume(p,LongerRowan.TALK))atDoor(p,a);return true;}
-            case KITCHEN->{if(!Talk.resume(p,LongerRowan.TALK)&&!own.contains(CALLBACK))breakfast(p,a,own);return true;}
-            case CHOOSING->{Talk.resume(p,LongerRowan.TALK);return true;}
+            case KITCHEN->{if(Talk.resume(p,LongerRowan.TALK))return true;
+                // 0.4.852: by whether the list is answered, not whether it was ever asked for: a question open when they left the game is gone.
+                if(own.contains(LIST)){stage(p,own,CHOOSING);choose(p,a);}else breakfast(p,a,own);return true;}
+            case CHOOSING->{if(!Talk.resume(p,LongerRowan.TALK))choose(p,a);return true;}
             case DONE->{if(LongerCut.talk(p,a,own))return true;begin(p);line(p,a,LongerTexts.READY_WHEN);Talk.end(p);return true;}
             default->{return false;}
         }

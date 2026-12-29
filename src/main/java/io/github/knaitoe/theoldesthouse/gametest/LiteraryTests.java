@@ -2164,11 +2164,11 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("ashore_and_gone",place);var peer=f.player("asleep_aboard",place);var shore=ElkCarcassMap.standAt(-32,-100);var b=f.base(place);
         f.chunks.hold(f.out,new AABB(Vec3.atLowerCornerOf(b.offset(shore)),Vec3.atLowerCornerOf(b.offset(shore))).inflate(40,10,40));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null,"the one killer and the shore are here")).thenExecute(()->{
-            elkAshore(f,p);f.at(p,place,shore.getX()+.5,shore.getY(),shore.getZ()+.5);p.setOnGround(true);f.leave(peer);
+            elkAshore(f,p);f.at(p,place,shore.getX()+.5,shore.getY(),shore.getZ()+.5);p.setOnGround(true);
             ElkHunt.group(List.of(p));h.assertTrue(elkKiller(f,p).getPersistentData().getBoolean("ElkOnLand"),"he has come ashore after the first");
             f.leave(p);var own=f.own(peer,place);own.putInt("ElkStage",ElkHunt.ABOARD);own.putBoolean("ElkResetPending",false);LiteraryVignettes.save(f.data(),peer.getUUID(),place,own);
             f.at(peer,place,.5,ElkCarcassMap.MAIN,-3.5);ElkHunt.group(List.of(peer));
-            h.assertTrue(f.own(peer,place).getInt("ElkStage")==ElkHunt.HUNTED,"the one who was aboard all along is hunted: "+f.own(peer,place).getInt("ElkStage"));
+            h.assertTrue(f.own(peer,place).getInt("ElkStage")==ElkHunt.HUNTED,"the one who was aboard all along is hunted: "+f.own(peer,place)+", "+elkKiller(f,peer).getPersistentData());
             h.succeed();
         });
     }

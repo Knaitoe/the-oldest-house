@@ -486,7 +486,7 @@ public final class Pinehook {
     static void started(ServerPlayer p){var r=runOf(p);if(r!=null&&r.firstPart<0)r.firstPart=r.tick;}
     static void arrival(ServerLevel l,Run r,List<ServerPlayer> here){
         // 0.4.852: the slip gate opens from outside and the iron door to nobody's hand. Whoever quit in the boathouse and is back in the game on another weekend is out in front of it.
-        if(!r.slipOpen)for(var p:here){var q=p.position().subtract(Vec3.atLowerCornerOf(r.base));if(!p.isSpectator()&&q.y<3&&PinehookSite.inBoathouse(q))ComingBack.set(p,l,Vec3.atLowerCornerOf(r.base).add(PinehookSite.BOAT_OUTSIDE),p.getYRot(),p.getXRot());}
+        if(!r.slipOpen)for(var p:here){var q=p.position().subtract(Vec3.atLowerCornerOf(r.base));if(!p.isSpectator()&&q.y<3&&PinehookSite.inBoathouse(q))ComingBack.set(p,l,Vec3.atLowerCornerOf(r.base).add(PinehookSite.BOAT_FRONT),p.getYRot(),p.getXRot());}
         if(r.firstPart<0)return;
         boolean all=true;for(var p:here)if(!p.isSpectator()&&!own(p).contains("Part"))all=false;
         if(all||r.tick-r.firstPart>=GATHER_WAIT){r.phase=EVENING;r.evening=0;}

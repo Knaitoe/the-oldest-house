@@ -216,7 +216,9 @@ public final class FeetUp {
             if(clock%SHOUT_EVERY==0){w.putLong(DARK_UNTIL,clock+DARK_TICKS);for(var p:readers)LiteraryVignettes.heard(p,FeetUpRegistry.SHOUT.get(),b.offset(FeetUpRooms.PARLOUR_DOOR),1.2F,1F);}
             // While any reader is out, the parlour door stands open and the lamps are down for everyone in the house.
             boolean anyOut=false;for(var p:readers)anyOut|=own(p,h.place).getInt(OUT_AT)>0;
-            parlour(l,b,anyOut);lamps(l,h,b,w.getLong(DARK_UNTIL)>clock||anyOut);
+            // 0.4.852: nor is it shut on a reader who has walked in there meanwhile, or is back in the game in there: a hand from within leaves it open.
+            if(anyOut||readers.stream().noneMatch(p->inParlour(p.position().subtract(Vec3.atLowerCornerOf(b)))))parlour(l,b,anyOut);
+            lamps(l,h,b,w.getLong(DARK_UNTIL)>clock||anyOut);
         }
         world(s,h.place,w);
     }
@@ -400,6 +402,7 @@ public final class FeetUp {
     /** Nothing stands there. A string or a chalk mark on the floor keeps no piece away: nobody can take up a string, and a mark is only rubbed out by whoever drew it. */
     private static boolean free(BlockState s){return s.isAir()||s.is(HouseBlocks.TRAIL_LINE.get())||s.is(HouseBlocks.CHALK_MARK.get());}
     /** The parlour door: shut on the voices, thrown open when a reader is out. */
+    private static boolean inParlour(Vec3 r){return r.x>FeetUpRooms.WEST_X0-.5&&r.x<FeetUpRooms.PARLOUR_DOOR.getX()+1&&r.z<FeetUpRooms.PART_Z&&r.z>FeetUpRooms.Z0&&r.y>-1&&r.y<4;}
     static void parlour(ServerLevel l,BlockPos b,boolean open){var at=b.offset(FeetUpRooms.PARLOUR_DOOR);var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);}
     /** Every lamp in the house, found once. */
     private static List<BlockPos> lamps(ServerLevel l,House h,BlockPos b){

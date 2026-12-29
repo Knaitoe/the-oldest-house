@@ -239,6 +239,10 @@ public final class ClosingHall {
             else if(!(reader.containerMenu instanceof LiteraryVignettes.Pages))start(l,b,t,group);
         }
         if(!t.getBoolean("Run")){idle(l,b,t,group,tick);set(s,t);return;}
+        // 0.4.852: the hall has closed while they were out of the game, and their friend is still somewhere beyond it. They are on the step inside the way in, where it never closes, and not in the ash.
+        if(stage(t)>=9)for(var q:group){if(!ComingBack.justNow(q))continue;var feet=q.blockPosition();
+            if(!ClosingHallSite.inHall(rel(q,b))&&!l.getBlockState(feet).is(DarkHallRegistry.material("ash"))&&!l.getBlockState(feet.above()).is(DarkHallRegistry.material("ash")))continue;
+            ComingBack.set(q,l,Vec3.atLowerCornerOf(b).add(.5,0,.5),180,0);cue(q,"The hall has closed. You are on the step inside the way in.");}
         if(!t.getBoolean("Over")){
             int st=stage(t);
             if(st<9){if(!TEST_HOLD){int next=t.getInt("Next")-1;t.putInt("Next",next);if(next<=0)advance(l,b,t,group,st+1);}}

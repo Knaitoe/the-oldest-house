@@ -621,7 +621,7 @@ public final class LiteraryVignettes {
             case GOOD_NIGHT_OUT->GoodNightOut.running(server);
             case FALLOW->Fallow.running(b);case THE_LIST->TheList.running(b);case LAST_SEEN->LastSeen.running(b);case PINEHOOK->Pinehook.running(b);case UNTIL_EVENING->UntilEvening.running(b);
             case LAST_CROSSING->LastCrossing.running(b);case THE_DRAWING->Drawing.running(b);case CORNER_HOUSE->Corner.running(b);case BLACK_CITY->BlackCity.running(b);
-            case WAXWORKS->Waxworks.SITES.contains(b.asLong());case KEPT->Kept.running(b);case LAST_ORDERS->LastOrders.running(b);case MARSH_SUPPER->MarshSupper.running(b);case TALL_GRASS->TallGrass.running(b);
+            case LITTLE_LONGER->LongerRowan.running(b);case WAXWORKS->Waxworks.SITES.contains(b.asLong());case KEPT->Kept.running(b);case LAST_ORDERS->LastOrders.running(b);case MARSH_SUPPER->MarshSupper.running(b);case TALL_GRASS->TallGrass.running(b);
             case GROWING_THINGS->GrowingThings.running(b);case REPAIR_VISIT,OTHER_PLATFORM,NIGHT_COLLECTION->SceneEvening.goesOn(shared(d,place),personal(d,id,place));default->true;};
     }
     /** Whether every chunk a place stands on is loaded. */

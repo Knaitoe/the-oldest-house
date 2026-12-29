@@ -188,7 +188,9 @@ public final class SpeakUp {
         for(var reader:List.copyOf(CAST.keySet())){var p=s.getPlayerList().getPlayer(reader);if(p==null||!inside(p)){clearCast(l,b,reader);var t=record(d,reader);if(t.getBoolean("Here")){t.putBoolean("Here",false);save(d,reader,t);}}}
         for(var p:l.players()){
             if(!p.isAlive()||p.isSpectator()||!inside(p))continue;
-            var t=record(d,p.getUUID());if(!t.getBoolean("Here"))continue;
+            var t=record(d,p.getUUID());
+            // 0.4.852: whoever comes back into the game at the table has come to it anew, as by the door.
+            if(!t.getBoolean("Here")){if(ComingBack.justNow(p))arrived(p,PLACE);continue;}
             seatCast(l,b,p,t);
             advance(l,b,p,t);
             save(d,p.getUUID(),t);

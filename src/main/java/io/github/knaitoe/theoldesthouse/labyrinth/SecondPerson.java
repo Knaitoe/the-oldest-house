@@ -929,7 +929,9 @@ public final class SecondPerson {
 
     // ------------------------------------------------------------------------------------------------ the phone
     static void ringing(ServerLevel l,Flat f,ServerPlayer p,CompoundTag own,@Nullable LiteraryActor a){
-        if(f.ring<0)return;int call=own.getInt("Ringing");if(call==0){f.ring=-1;return;}
+        int call=own.getInt("Ringing");if(call==0){f.ring=-1;return;}
+        // 0.4.852: it was ringing when they left the game, and it rings again: the year does not go on until it is lifted, or has rung out.
+        if(f.ring<0)f.ring=RING;
         if(f.ring%40==0)sound(p,WorkPrintRegistry.RING.get(),f.base,PHONE,1,1);
         if(--f.ring<0){
             // Nobody lifted it: they catch it themselves.

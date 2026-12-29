@@ -82,7 +82,7 @@ public final class PinehookSite {
     /** 0.4.367: the boathouse floor where Len lies, if nobody got to him. */
     public static final BlockPos LEN_BLOOD=new BlockPos(14,0,-50);
     /** Where the cast are in the night: Jude against the kitchen counter, Casey by him; Len inside his boathouse. */
-    public static final Vec3 JUDE_KITCHEN=new Vec3(5.5,0,-31.5),CASEY_KITCHEN=new Vec3(5.5,0,-29.5),BOAT_OUTSIDE=new Vec3(15.5,0,-43.8),BOAT_INSIDE=new Vec3(14.5,0,-48.5),
+    public static final Vec3 JUDE_KITCHEN=new Vec3(5.5,0,-31.5),CASEY_KITCHEN=new Vec3(5.5,0,-29.5),BOAT_OUTSIDE=new Vec3(15.5,0,-43.8),BOAT_FRONT=new Vec3(15.5,0,-42.5),BOAT_INSIDE=new Vec3(14.5,0,-48.5),
         AT_SUITCASE=new Vec3(-5.5,0,-29.5),AT_HEARTH=new Vec3(-6.5,0,-24.5);
     /** From the back step in to the kitchen; Len from the porch round the east side and down to the boathouse; Casey from the kitchen to
      * his bag in the bedroom, and from there to the fire. */

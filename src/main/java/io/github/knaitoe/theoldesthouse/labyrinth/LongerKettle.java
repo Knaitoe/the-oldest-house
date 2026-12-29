@@ -320,6 +320,9 @@ public final class LongerKettle {
         }
         stage(p,own,TOAST_ASK);
         Longer.cue(p,LongerTexts.ONE_BURNT);
+        askToast(p);
+    }
+    private static void askToast(ServerPlayer p){
         Talk.ask(p,Talk.reply(LongerTexts.TEASE,r->toast(r,TEASED)),Talk.act(LongerTexts.OFFER,r->toast(r,OFFERED)),Talk.reply(LongerTexts.BRAVE_ASK,r->toast(r,BRAVE)));
     }
     private static void toast(ServerPlayer p,String how){
@@ -337,7 +340,12 @@ public final class LongerKettle {
     }
 
     // ------------------------------------------------------------------------------------------------ now
-    private static void toNow(ServerPlayer p,LiteraryActor a,CompoundTag own){stage(p,own,NOW);ask(p,a,0,false);}
+    private static void toNow(ServerPlayer p,LiteraryActor a,CompoundTag own){stage(p,own,NOW);next(p,a,own,false);}
+    /** 0.4.852: the first of the three they have not answered yet; an answer kept from before they left the game was swallowed, and the next was never asked. */
+    private static void next(ServerPlayer p,LiteraryActor a,CompoundTag own,boolean begin){
+        for(int i=0;i<KEYS.length;i++)if(!own.contains(KEYS[i])){ask(p,a,i,begin);return;}
+        stage(p,own,DONE);Talk.end(p);var b=base(p);if(b!=null)work(b).doneAt=p.serverLevel().getGameTime();
+    }
     private static final String[] KEYS={MUSIC,PLAN,FIRST};
     private static String question(int i){return switch(i){case 0->LongerTexts.Q_MUSIC;case 1->LongerTexts.Q_PLAN;default->LongerTexts.Q_FIRST;};}
     private static String answer(int i){return switch(i){case 0->LongerTexts.A_MUSIC;case 1->LongerTexts.A_PLAN;default->LongerTexts.A_FIRST;};}
@@ -351,8 +359,7 @@ public final class LongerKettle {
     private static void answered(ServerPlayer p,int i,int choice){
         var a=rowan(p);var own=own(p);if(a==null||stage(own)!=NOW||own.contains(KEYS[i]))return;
         own.putInt(KEYS[i],choice);save(p,own);line(p,a,answer(i));
-        if(i<2)ask(p,a,i+1,false);
-        else{stage(p,own,DONE);Talk.end(p);var b=base(p);if(b!=null)work(b).doneAt=p.serverLevel().getGameTime();}
+        next(p,a,own,false);
     }
 
     // ------------------------------------------------------------------------------------------------ a hand on Rowan
@@ -383,7 +390,7 @@ public final class LongerKettle {
                 else line(p,a,own.getBoolean(CUP)?(st==SEATED?LongerTexts.TOAST_ASK:LongerTexts.HEAT):LongerTexts.ROWAN_TEA);
                 Talk.end(p);return true;
             }
-            case TOAST_ASK,NOW->{Talk.resume(p,LongerRowan.TALK);return true;}
+            case TOAST_ASK,NOW->{if(!Talk.resume(p,LongerRowan.TALK)){if(st==NOW)next(p,a,own,true);else{Talk.begin(p,LongerRowan.TALK,LongerTexts.ROWAN);line(p,a,LongerTexts.TOAST_ASK);askToast(p);}}return true;}
             case DONE->{
                 if((own.getBoolean("Kitchen0624")||own.getBoolean(NOTICED))&&LongerRadio.talk(p,a,own))return true;
                 Talk.begin(p,LongerRowan.TALK,LongerTexts.ROWAN);

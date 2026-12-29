@@ -308,6 +308,14 @@ public final class PlaceForYou {
         cue(p,own.getInt("Chapter")==APPROACH?PlaceForYouTexts.arrival(own.getCompound("Snap").getString("Home")):"Mara's house, as you left it. The evening has waited.");
     }
 
+    /** 0.4.852: a question that was on the screen when they left the game is gone with it, and it had been asked. It is asked again: nothing else moves the evening on. */
+    @SubscribeEvent public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p))return;var own=own(p);int ch=own.getInt("Chapter");boolean was=false;
+        if(ch==WELCOME&&own.getBoolean("WelcomeOpened")){own.remove("WelcomeOpened");was=true;}
+        if(ch==BATHROOM&&own.getBoolean("CareOpened")&&own.getString("Care").isEmpty()){own.remove("CareOpened");was=true;}
+        if(ch==BAG&&own.getInt("BagStage")==2&&own.getBoolean("BagOpened")){own.remove("BagOpened");was=true;}
+        if(was)save(p,own);
+    }
     // ------------------------------------------------------------------------------------------------ the tick
     @SubscribeEvent public static void tick(ServerTickEvent.Post event){
         var server=event.getServer();var seen=new HashSet<Long>();
@@ -510,6 +518,7 @@ public final class PlaceForYou {
                 ,Talk.reply("Sit with me while I do it?",q->care(q,h,"company","I'll sit on the edge here. I'll talk about the weather."))
                 ,Talk.reply("I'd like to do this on my own.",q->care(q,h,"private","Of course. I'll be just outside.")));
         }
+        if(own.getBoolean("RoutineUsed")&&!own.getBoolean("Repeated")&&h.repeatAt<=0)h.repeatAt=(int)h.tick+60;
         if(own.getBoolean("RoutineUsed")&&!own.getBoolean("Repeated")&&h.repeatAt>0&&h.tick>=h.repeatAt){
             int item=own.getCompound("Snap").getInt("Routine");PlaceForYouSite.routine(l,b,item<0?11:item);
             l.playSound(null,b.offset(PlaceForYouSite.ROUTINE),SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.4F,1.6F);
