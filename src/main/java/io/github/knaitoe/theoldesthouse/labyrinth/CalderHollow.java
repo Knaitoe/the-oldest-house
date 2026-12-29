@@ -465,7 +465,7 @@ public final class CalderHollow {
     }
     /** Whether one of the two back gates stands open: nothing between its piers. */
     public static boolean backGateOpen(ServerLevel l,BlockPos b,int dz){
-        return l.getBlockState(b.offset(CalderGraves.PATH_W,CalderGraves.level(EDGE),BACK+dz)).isAir();
+        return NavigationAids.isClear(l.getBlockState(b.offset(CalderGraves.PATH_W,CalderGraves.level(EDGE),BACK+dz)));
     }
     static void backGate(ServerLevel l,BlockPos o,boolean open,int dz){
         var b=o.offset(0,0,dz);
@@ -490,7 +490,7 @@ public final class CalderHollow {
     public static boolean hungCap(ServerLevel l,BlockPos b,boolean hung){
         var at=b.offset(CAP_X,CalderGraves.level(EDGE)+CAP_UP,CAP_Z);var now=l.getBlockState(at);boolean is=CalderBlock.is(now,CalderBlock.Kind.HAT);
         if(hung==is)return true;
-        if(hung&&!now.isAir())return false;
+        if(hung&&!NavigationAids.isClear(now))return false;
         l.setBlock(at,hung?BikeNightSite.fit(CalderBlock.Kind.HAT,Direction.SOUTH,0):Blocks.AIR.defaultBlockState(),3);return true;
     }
     public static boolean capHung(ServerLevel l,BlockPos b){return CalderBlock.is(l.getBlockState(b.offset(CAP_X,CalderGraves.level(EDGE)+CAP_UP,CAP_Z)),CalderBlock.Kind.HAT);}

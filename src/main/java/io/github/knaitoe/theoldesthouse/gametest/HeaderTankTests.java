@@ -194,4 +194,15 @@ public final class HeaderTankTests {
             .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.FAR)>=HeaderTanks.FAR.lowest(),"the far platform comes up once more"));
         Afoot.walk(h,seq,"over the far platform",()->new Afoot(who[0],b).to(.5,0,-9.5).to(.5,-1,-12.6)).thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"and they are across")).thenSucceed();
     }
+    /** 0.4.852: a mark on the wall of the pit does not hold the water down. */
+    @GameTest(template="empty",batch="header_tank_left",timeoutTicks=2400)
+    public static void aMarkOnThePitsWallDoesNotHoldTheWaterDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var pit=HeaderTanks.EARLY_PIT;var p=NativeTestPlayers.survival(h,"tank_after");f.players.add(p);var valve=b.offset(HeaderTanks.EARLY_VALVE);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            HeaderTanks.buildEarly(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);h.assertTrue(HeaderTanks.level(l,b,pit)==1,"a layer of water in the pit");
+            h.assertTrue(NavigationAids.placeChalk(l,b.offset(-2,-2,-7),Direction.EAST,Direction.NORTH),"somebody has drawn on the wall over the platform");
+            stand(p,l,b,3.5,0,-2.5);press(l,p,valve);press(l,p,valve);h.assertTrue(HeaderTanks.valveOpen(l,b,place),"the water runs");})
+        .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,pit)>=4,"the platform rises past the mark: "+HeaderTanks.level(l,b,pit))).thenSucceed();
+    }
+    @AfterBatch(batch="header_tank_left") public static void aMarkOnThePitsWallDoesNotHoldTheWaterDownDone(ServerLevel l){done(l);}
 }

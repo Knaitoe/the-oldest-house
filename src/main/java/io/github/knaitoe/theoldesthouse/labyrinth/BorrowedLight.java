@@ -159,8 +159,8 @@ public final class BorrowedLight {
                     int x=pos.getX()-b.getX(),dir=p.getX()<pos.getX()+.5?1:-1,to=Integer.MIN_VALUE;
                     for(int stop:STOPS)if(dir>0?stop>x&&(to==Integer.MIN_VALUE||stop<to):stop<x&&(to==Integer.MIN_VALUE||stop>to))to=stop;
                     if(to==Integer.MIN_VALUE){say(p,"It is at the end of its track.");return true;}
-                    var dest=b.offset(to,MIRROR_Y,TRACK_Z);if(!l.getBlockState(dest).isAir()||!l.getBlockState(dest.above()).getCollisionShape(l,dest.above()).isEmpty()){say(p,"Something is in its way.");return true;}
-                    l.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(dest,s,FLAGS);l.playSound(null,dest,SoundEvents.GRINDSTONE_USE,SoundSource.BLOCKS,.6F,.6F);
+                    var dest=b.offset(to,MIRROR_Y,TRACK_Z);if(!NavigationAids.isClear(l.getBlockState(dest))||!l.getBlockState(dest.above()).getCollisionShape(l,dest.above()).isEmpty()){say(p,"Something is in its way.");return true;}
+                    l.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(dest,s,FLAGS);NavigationAids.wipe(l,pos);l.playSound(null,dest,SoundEvents.GRINDSTONE_USE,SoundSource.BLOCKS,.6F,.6F);
                     retrace.run();return true;
                 }
                 // A hand on the glass: an eighth of a turn, clockwise.

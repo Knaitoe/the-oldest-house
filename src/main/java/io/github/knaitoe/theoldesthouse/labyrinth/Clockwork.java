@@ -275,7 +275,7 @@ public final class Clockwork {
     static void raiseWeight(ServerLevel l,BlockPos b){set(l,b,WEIGHT_DOWN,air());set(l,b,WEIGHT_UP,fit(WEIGHT,Direction.WEST,0));}
     static void ladder(ServerLevel l,BlockPos b,BlockPos col,boolean up){
         var rung=Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH);
-        for(int y=0;y<=4;y++){var at=b.offset(col.getX(),y,col.getZ());var st=l.getBlockState(at);if(up&&st.isAir())l.setBlock(at,rung,FLAGS);else if(!up&&st.is(Blocks.LADDER))l.setBlock(at,air(),FLAGS);}
+        for(int y=0;y<=4;y++){var at=b.offset(col.getX(),y,col.getZ());var st=l.getBlockState(at);if(up&&NavigationAids.isClear(st))l.setBlock(at,rung,FLAGS);else if(!up&&st.is(Blocks.LADDER))l.setBlock(at,air(),FLAGS);}
     }
     static void say(ServerLevel l,String line){for(var p:l.players())if(PuzzleRooms.at(p)==DEEP)PuzzleRooms.say(p,line);}
 

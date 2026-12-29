@@ -147,7 +147,7 @@ public final class TensionRooms {
         if(d>=FREE&&!platformUp(l,b)){
             for(int x=PIT_X0;x<=PIT_X1;x++)for(int z=PIT_Z1;z<=PIT_Z0;z++)for(int y=DOWN_Y+1;y<=UP_Y;y++){
                 var cell=l.getBlockState(b.offset(x,y,z));
-                if(!cell.isAir()&&!cell.is(Blocks.LADDER))return false;
+                if(!NavigationAids.isClear(cell)&&!cell.is(Blocks.LADDER))return false;
             }
             double top=b.getY()+DOWN_Y+1,dy=UP_Y-DOWN_Y;
             var sweep=new AABB(b.getX()+PIT_X0,top-.05,b.getZ()+PIT_Z1,b.getX()+PIT_X1+1,b.getY()+UP_Y+1,b.getZ()+PIT_Z0+1);
@@ -194,6 +194,16 @@ public final class TensionRooms {
     public static void clearAll(){TURNED.clear();}
     /** 0.4.830: a hand on a wheel in one world is no hand on a wheel in the one opened next, whose clock stands earlier. */
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
+    /** 0.4.852: the platform lifts whoever stands on it, but not one who had left the game down there: it is up for good, the pit is no wider, and they were back under it. They are on top of it, as they would have been. */
+    @SubscribeEvent public static void fromUnder(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e){
+        var s=e.getServer();if(s.getTickCount()%10!=0)return;var l=s.getLevel(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR);if(l==null)return;
+        for(var p:l.players()){
+            if(!ComingBack.justNow(p)||p.isSpectator())continue;var origin=io.github.knaitoe.theoldesthouse.house.HouseSavedData.get(s).houseOrigin();
+            if(origin==null||LabyrinthDoors.placeOf(p,origin)!=EARLY)continue;var b=LabyrinthPlaces.base(origin,EARLY);if(!platformUp(l,b))continue;
+            double x=p.getX()-b.getX(),y=p.getY()-b.getY(),z=p.getZ()-b.getZ();
+            if(x>PIT_X0-.1&&x<PIT_X1+1.1&&z>PIT_Z1-.1&&z<PIT_Z0+1.1&&y<UP_Y-.1&&y>DOWN_Y-1.1)ComingBack.set(p,l,new net.minecraft.world.phys.Vec3(b.getX()+.5,b.getY()+UP_Y+1,b.getZ()+PIT_Z0),p.getYRot(),p.getXRot());
+        }
+    }
     static final String[] HEIGHT={"on the bottom of the shaft","a foot up the shaft","half way up the shaft","most of the way up","at the painted mark"};
 
     public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){

@@ -191,7 +191,7 @@ public final class GoatmanWoods {
         l.setBlock(b.offset(WINDOW),(s.getBlock() instanceof TrapDoorBlock?s:Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.WEST).setValue(TrapDoorBlock.HALF,Half.TOP)).setValue(TrapDoorBlock.OPEN,shut),F);
     }
     /** Shut means the sash stands flush in the wall; a propped sash (or none) leaves a gap. */
-    public static boolean windowShut(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(WINDOW));return s.is(GoatmanRegistry.WINDOW.get())?!s.getValue(TrailerFixtureBlock.OPEN):s.getBlock() instanceof TrapDoorBlock?s.getValue(TrapDoorBlock.OPEN):!s.isAir();}
+    public static boolean windowShut(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(WINDOW));return s.is(GoatmanRegistry.WINDOW.get())?!s.getValue(TrailerFixtureBlock.OPEN):s.getBlock() instanceof TrapDoorBlock?s.getValue(TrapDoorBlock.OPEN):!NavigationAids.isClear(s);}
     public static void bathroomDoor(ServerLevel l,BlockPos b,boolean open){
         var lower=b.offset(BATH_DOOR);var s=l.getBlockState(lower);if(!(s.getBlock() instanceof DoorBlock))return;
         l.setBlock(lower,s.setValue(DoorBlock.OPEN,open),F);var upper=l.getBlockState(lower.above());if(upper.getBlock() instanceof DoorBlock)l.setBlock(lower.above(),upper.setValue(DoorBlock.OPEN,open),F);
@@ -225,7 +225,7 @@ public final class GoatmanWoods {
             if(i<count){var left=l.getBlockState(bed);var right=l.getBlockState(bed.east());if(left.getBlock() instanceof BedBlock&&left.getValue(BedBlock.OCCUPIED)||right.getBlock() instanceof BedBlock&&right.getValue(BedBlock.OCCUPIED))continue;
                 boolean west=i%2==0;var s=Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING,west?Direction.WEST:Direction.EAST);
                 l.setBlock(bed,s.setValue(BedBlock.PART,west?BedPart.HEAD:BedPart.FOOT),F);l.setBlock(bed.east(),s.setValue(BedBlock.PART,west?BedPart.FOOT:BedPart.HEAD),F);
-                if(upper)for(var part:TrailerBunkBlock.Part.values()){var at=part==TrailerBunkBlock.Part.FOOT?bed.below():bed.below().east();if(l.getBlockState(at).isAir())l.setBlock(at,TrailerBunkBlock.of(part),F);}
+                if(upper)for(var part:TrailerBunkBlock.Part.values()){var at=part==TrailerBunkBlock.Part.FOOT?bed.below():bed.below().east();if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,TrailerBunkBlock.of(part),F);}
             }else {if(l.getBlockState(bed).getBlock() instanceof BedBlock)l.setBlock(bed,Blocks.AIR.defaultBlockState(),F);if(l.getBlockState(bed.east()).getBlock() instanceof BedBlock)l.setBlock(bed.east(),Blocks.AIR.defaultBlockState(),F);
                 if(upper)for(var at:new BlockPos[]{bed.below(),bed.below().east()})if(l.getBlockState(at).is(GoatmanRegistry.BUNK.get()))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);}
         }
@@ -253,11 +253,11 @@ public final class GoatmanWoods {
             boolean west=i%2==0;int row=i<10?i/2:(i-10)/2,z=-61-row*2,x=i<10?(west?-2:2):(west?-14:-12),y=i<10?1:0;
             var at=b.offset(x,y,z);var s=l.getBlockState(at);
             boolean chair=s.is(Blocks.SPRUCE_STAIRS)||s.is(GoatmanRegistry.CHAIR.get());
-            if(i<count||i<10){if(s.isAir()||chair)l.setBlock(at,seat(GoatmanRegistry.CHAIR.get(),west?Direction.WEST:Direction.EAST),F);}
+            if(i<count||i<10){if(NavigationAids.isClear(s)||chair)l.setBlock(at,seat(GoatmanRegistry.CHAIR.get(),west?Direction.WEST:Direction.EAST),F);}
             else if(chair)l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
         }
         if(count>10)for(int z=-61;z>=-61-2*((count-11)/2);z--)for(int x=-13;x<=-13;x++){
-            var at=b.offset(x,0,z);if(l.getBlockState(at).isAir())l.setBlock(at,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP),F);
+            var at=b.offset(x,0,z);if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP),F);
         }
     }
     /** Keep the native pan displays in step with the finite raw and cooked originals in the run. */

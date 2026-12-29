@@ -77,7 +77,7 @@ final class DomesticDuct {
             if(!p.isShiftKeyDown()){PuzzleRooms.say(p,"The copper lip is low. Crouch, and you could crawl through.");return true;}
             var entry=at.below();
             if(!p.blockPosition().equals(b.offset(route.at(end==0?-1:route.length())))||p.getForcedPose()!=null||p.isPassenger()
-                    ||!p.onGround()||!l.isEmptyBlock(entry)||Occupancy.anyone(l,entry))return true;
+                    ||!p.onGround()||!NavigationAids.isClear(l.getBlockState(entry))||Occupancy.anyone(l,entry))return true;
             p.setPose(Pose.SWIMMING);
             p.teleportTo(l,entry.getX()+.5,entry.getY(),entry.getZ()+.5,p.getYRot(),0);
             return true;

@@ -386,6 +386,10 @@ public final class SphinxField {
                 r=room(l);
                 PuzzleRooms.say(p,"The track cracks and tilts under you, and you are put down somewhere past her, on a lane. Behind you the corn closes.");
             }
+            // 0.4.852: nor is anybody else left on the path when the corn has closed behind the first of them, or back in the game on it afterwards.
+            for(int i=0;i<GAPS.length;i++)if(sealed(l,i)&&ly(p,b)>-1.5&&lz(p,b)<GATE_Z+.3&&lz(p,b)>PATH_END-2.5&&Math.abs(lx(p,b)-(GAPS[i]+.5))<2.6){
+                HouseInternalTeleport.translate(p,b.getX()+LANE_X+.5-p.getX(),b.getY()-p.getY(),b.getZ()-30.5-p.getZ());p.fallDistance=0;
+                PuzzleRooms.say(p,"The track cracks and tilts under you, and you are put down somewhere past her, on a lane. Behind you the corn closes.");break;}
         }
         for(var uuid:new ArrayList<>(ASKED)){
             var p=l.getServer().getPlayerList().getPlayer(uuid);

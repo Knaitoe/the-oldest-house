@@ -336,7 +336,7 @@ public final class CaverVignette {
     /** One step of the shared clock, taken only while someone is in the cave; its sound and drift are for everyone there. */
     private static void breathe(ServerLevel l,BlockPos b){
         var s=l.getServer();int t=(breathTick(s)+1)%BREATH;BREATHS.put(s,t);if(t%20==0)saveBreath(s);
-        var mouth=Vec3.atCenterOf(b.offset(CaverCave.APERTURE));boolean moved=l.getBlockState(b.offset(CaverCave.STONE)).isAir();
+        var mouth=Vec3.atCenterOf(b.offset(CaverCave.APERTURE));boolean moved=NavigationAids.isClear(l.getBlockState(b.offset(CaverCave.STONE)));
         var seam=new Vec3(b.getX()+5,b.getY()-2.5,b.getZ()-41.6);
         if(t==0||t==INHALE_START){var sound=t==0?LabyrinthRegistry.CAVER_EXHALE:LabyrinthRegistry.CAVER_INHALE;
             l.playSound(null,mouth.x,mouth.y,mouth.z+.6,sound.value(),SoundSource.AMBIENT,.9F,1F);

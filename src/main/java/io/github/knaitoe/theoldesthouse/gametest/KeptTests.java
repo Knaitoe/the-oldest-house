@@ -201,4 +201,18 @@ public final class KeptTests {
             })
             .thenSucceed();
     }
+    /** 0.4.852: a captive's cell shuts behind them, and its iron door opens to no hand. Whoever had followed them in, or quit in there and is back in the game, is out in the hall before it. */
+    @GameTest(template="empty",batch="kept_cell",timeoutTicks=3000)
+    public static void nobodyIsShutInACaptivesCell(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] r={null};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the machine is resident"))
+            .thenExecute(()->{r[0]=f.player("kept_in_a_cell",P);f.source(r[0],P);f.at(r[0],P,-5.5,0,-80.5);})
+            .thenWaitUntil(()->h.assertTrue(Kept.stage(b)==Kept.SITTING,"the four are sat")).thenIdle(40)
+            .thenExecute(()->{KeptSite.door(l,b,0,true);f.at(r[0],P,-18.5,0,-79.5);}).thenIdle(30).thenExecute(()->{h.assertTrue(KeptSite.inCell(rel(f,r[0])),"while its door is open they may be in it: "+KeptSite.doorOpen(l,b,0)+" "+CameBackTests.where(r[0],b));KeptSite.door(l,b,0,false);})
+            .thenIdle(30).thenExecute(()->{h.assertTrue(!KeptSite.inCell(rel(f,r[0]))&&l.noCollision(r[0]),"shut, it holds nobody: "+CameBackTests.where(r[0],b));f.at(r[0],P,-18.5,0,-79.5);CameBackTests.quits(f,r[0]);})
+            .thenIdle(260).thenExecute(()->{LiteraryVignettes.clearAll();f.reload();r[0]=CameBackTests.back(f,r[0]);})
+            .thenIdle(100).thenExecute(()->h.assertTrue(!KeptSite.inCell(rel(f,r[0]))&&l.noCollision(r[0]),"nor whoever comes back into the game in there: "+CameBackTests.where(r[0],b))).thenSucceed();
+    }
+    private static Vec3 rel(LiteraryTests.Fixture f,ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(f.base(P)));}
+    @AfterBatch(batch="kept_cell") public static void cellDone(net.minecraft.server.level.ServerLevel l){close();}
 }

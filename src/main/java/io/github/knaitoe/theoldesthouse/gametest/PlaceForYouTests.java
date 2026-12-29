@@ -1148,4 +1148,18 @@ public final class PlaceForYouTests {
             .thenSucceed();
     }
     @AfterBatch(batch="place_off") public static void offDone(ServerLevel l){close();}
+    /** 0.4.852: a question that was open when they left the game is asked again: the welcome at the door, and the one in the bathroom. */
+    @GameTest(template="empty",batch="place_asked_again",timeoutTicks=7000)
+    public static void whatWasBeingAskedIsAskedAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("place_gone",P)};var b=f.base(P);
+        welcome(h,f,p[0]).thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(40).thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);h.assertTrue(!Talk.waiting(p[0],"welcome"),"the question went with them");})
+        .thenIdle(200).thenExecute(()->{h.assertTrue(Talk.waiting(p[0],"welcome"),"Mara asks again: "+Talk.lines(p[0]));say(h,p[0],"I don't think I've been here before.");
+            var own=f.own(p[0],P);own.putInt("Chapter",PlaceForYou.SUPPER);own.putBoolean("Read_Source",true);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);
+            talk(f,p[0],"mara");say(h,p[0],"Who's Theo?");say(h,p[0],"Of course.");for(var plate:PlaceForYouSite.PLATES){click(f,p[0],plate);click(f,p[0],PlaceForYouSite.SINK);}})
+        .thenWaitUntil(()->h.assertTrue(chapter(f,p[0])==PlaceForYou.BATHROOM&&PlaceForYouSite.routineOut(f.level(P),b),"the bathroom made ready: "+f.own(p[0],P)))
+        .thenExecute(()->at(f,p[0],6.5,0,-25.5,0,0)).thenWaitUntil(()->h.assertTrue(Talk.waiting(p[0],"care"),"Mara asks how the reader wants it"))
+        .thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(40).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+        .thenIdle(200).thenExecute(()->h.assertTrue(Talk.waiting(p[0],"care"),"and asks that again too: "+Talk.lines(p[0]))).thenSucceed();
+    }
+    @AfterBatch(batch="place_asked_again") public static void whatWasBeingAskedIsAskedAgainDone(ServerLevel l){close();}
 }

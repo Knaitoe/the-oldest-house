@@ -106,7 +106,7 @@ public final class DeepTensionRooms {
     private static void springs(ServerLevel l,BlockPos b,boolean up){
         for(int x=-1;x<=1;x++)for(int z=PIT_FAR;z<=PIT_NEAR;z++)for(int y=DOWN;y<=UP;y++){
             var at=b.offset(x,y,z);var is=l.getBlockState(at);var was=carriage(x,y,z,up);
-            if(is!=was&&!was.isAir()&&(is.isAir()||TensionBlock.is(is,PLATFORM)))l.setBlock(at,was,FLAGS);
+            if(is!=was&&!was.isAir()&&(NavigationAids.isClear(is)||TensionBlock.is(is,PLATFORM)))l.setBlock(at,was,FLAGS);
         }
     }
     /**
@@ -116,7 +116,7 @@ public final class DeepTensionRooms {
     private static void ladder(ServerLevel l,BlockPos b){
         var under=new BlockPos(-1,DOWN+1,PIT_NEAR);if(l.getBlockState(b.offset(under)).is(Blocks.LADDER))put(l,b,under,Blocks.AIR.defaultBlockState());
         for(int y=DOWN;y<=UP;y++){
-            var at=new BlockPos(-2,y,PIT_NEAR);if(!l.getBlockState(b.offset(at)).isAir()||!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.offset(at)),e->!e.isSpectator()).isEmpty())continue;
+            var at=new BlockPos(-2,y,PIT_NEAR);if(!NavigationAids.isClear(l.getBlockState(b.offset(at)))||!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.offset(at)),e->!e.isSpectator()).isEmpty())continue;
             put(l,b,at,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH));
         }
     }
@@ -131,14 +131,14 @@ public final class DeepTensionRooms {
         var s=state(l);int old=s.getInt("Weight");
         for(var at:List.of(ENTRY,MIDDLE,FAR))if(!TensionBlock.is(l.getBlockState(b.offset(at)),WHEEL))return blocked(operator);
         if(!TensionBlock.is(l.getBlockState(b.offset(PIN_AT)),PIN)||!l.getBlockState(b.offset(GATE)).is(Blocks.IRON_DOOR)||!l.getBlockState(b.offset(GATE.above())).is(Blocks.IRON_DOOR))return blocked(operator);
-        for(int i=0;i<SLACK;i++){var block=l.getBlockState(b.offset(LOOP.below(i)));if(!block.isAir()&&!block.is(Blocks.CHAIN)&&!(i==0&&TensionBlock.is(block,CABLE)))return blocked(operator);}
+        for(int i=0;i<SLACK;i++){var block=l.getBlockState(b.offset(LOOP.below(i)));if(!NavigationAids.isClear(block)&&!block.is(Blocks.CHAIN)&&!(i==0&&TensionBlock.is(block,CABLE)))return blocked(operator);}
         if(h!=old){
             var low=b.offset(SHAFT.above(Math.min(h,old)));var high=b.offset(SHAFT.above(Math.max(h,old)));
             var shaft=new AABB(low.getX(),low.getY(),low.getZ(),high.getX()+1,high.getY()+1,high.getZ()+1);
             if(!l.getEntitiesOfClass(LivingEntity.class,shaft,e->e.isAlive()&&!e.isSpectator()).isEmpty())return blocked(operator);
             for(int y=Math.min(h,old);y<=Math.max(h,old);y++){
                 var block=l.getBlockState(b.offset(SHAFT.above(y)));
-                if(!block.isAir()&&!block.is(Blocks.CHAIN)&&!TensionBlock.is(block,WEIGHT))return blocked(operator);
+                if(!NavigationAids.isClear(block)&&!block.is(Blocks.CHAIN)&&!TensionBlock.is(block,WEIGHT))return blocked(operator);
             }
         }
         boolean open=gateTravel(h,m,f)==TRAVEL;
@@ -146,7 +146,7 @@ public final class DeepTensionRooms {
         var riders=new ArrayList<LivingEntity>();boolean rise=!raised(l)&&pinTravel(h,m,f)==TRAVEL;
         if(rise){
             for(int x=-1;x<=1;x++)for(int z=PIT_FAR;z<=PIT_NEAR;z++)for(int y=DOWN+1;y<=UP;y++){
-                var cell=l.getBlockState(b.offset(x,y,z));if(!cell.isAir()&&!cell.is(Blocks.LADDER))return blocked(operator);
+                var cell=l.getBlockState(b.offset(x,y,z));if(!NavigationAids.isClear(cell)&&!cell.is(Blocks.LADDER))return blocked(operator);
             }
             double top=b.getY()+DOWN+1;var sweep=new AABB(b.getX()-1,top-.05,b.getZ()+PIT_FAR,b.getX()+2,b.getY()+UP+1,b.getZ()+PIT_NEAR+1);
             for(var e:l.getEntitiesOfClass(LivingEntity.class,sweep,e->e.isAlive()&&!e.isSpectator())){

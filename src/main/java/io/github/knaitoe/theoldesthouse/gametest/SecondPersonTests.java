@@ -704,4 +704,13 @@ public final class SecondPersonTests {
             .thenSucceed();
     }
     @AfterBatch(batch="second_stack") public static void stackDone(ServerLevel l){close();}
+    /** 0.4.852: the phone was ringing when they left the game. It rings again, and the year goes on. */
+    @GameTest(template="empty",batch="second_rings_again",timeoutTicks=3000)
+    public static void thePhoneThatWasRingingRingsAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("flat_ringing",P)};
+        resident(h,f,p[0]).thenExecute(()->{var own=own(f,p[0]);own.putInt("Ringing",1);save(f,p[0],own);street(f,p[0]);}).thenIdle(2)
+        .thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(240).thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);h.assertTrue(own(f,p[0]).getInt("Ringing")==1,"it had not been lifted");})
+        .thenIdle(260).thenExecute(()->h.assertTrue(own(f,p[0]).getInt("Ringing")==0&&own(f,p[0]).getString("Call1").equals("left"),"it has rung out, and that is remembered: "+own(f,p[0]))).thenSucceed();
+    }
+    @AfterBatch(batch="second_rings_again") public static void thePhoneThatWasRingingRingsAgainDone(ServerLevel l){close();}
 }

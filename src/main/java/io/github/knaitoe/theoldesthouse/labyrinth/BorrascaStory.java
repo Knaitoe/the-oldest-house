@@ -1409,7 +1409,7 @@ public final class BorrascaStory {
     static void bikeParked(ServerLevel l,@Nullable UUID reader,int whose,@Nullable BlockPos at){
         if(reader==null)return;var data=LabyrinthData.get(l.getServer());var own=LiteraryVignettes.personal(data,reader,PLACE);
         if(at==null){var b=BorrascaSites.base(l.getServer(),reader);if(b==null)return;var home=BorrascaRooms.at(b,whose==BorrascaBike.PATRICK?BorrascaRooms.PATRICK_BIKE:BorrascaRooms.KENDRA_BIKE);
-            if(!l.getBlockState(home).isAir())return;l.setBlock(home,BorrascaShopBlock.of(BorrascaShopBlock.Kind.BIKE,Direction.EAST,0),F);at=home;}
+            if(!NavigationAids.isClear(l.getBlockState(home)))return;l.setBlock(home,BorrascaShopBlock.of(BorrascaShopBlock.Kind.BIKE,Direction.EAST,0),F);at=home;}
         own.putLong("BikeAt"+whose,at.asLong());LiteraryVignettes.save(data,reader,PLACE,own);
     }
 
@@ -1423,7 +1423,7 @@ public final class BorrascaStory {
         // Her pack is not at the sorting table until after she is taken.
         var pack=p.serverLevel().getBlockState(BorrascaRooms.at(b,BorrascaRooms.PACK));
         if(visit<=2&&pack.is(BorrascaRegistry.FITTING.get())&&pack.getValue(BorrascaFittingBlock.KIND)==BorrascaFittingBlock.Kind.PACK)p.serverLevel().setBlock(BorrascaRooms.at(b,BorrascaRooms.PACK),Blocks.AIR.defaultBlockState(),F);
-        if(visit>=3&&pack.isAir())fit(p,b,BorrascaRooms.PACK,BorrascaFittingBlock.Kind.PACK);
+        if(visit>=3&&NavigationAids.isClear(pack))fit(p,b,BorrascaRooms.PACK,BorrascaFittingBlock.Kind.PACK);
         // 0.4.448: the two names beside the carving go as their owners do: his by the second visit, hers by the third. (A second carving
         // used to be set here on the second visit, with a gouge and the same three old names as the first.)
         if(visit>=2)p.serverLevel().setBlock(BorrascaRooms.at(b,BorrascaRooms.FRIENDS_NAMES),BorrascaNamesBlock.friends(visit),F);

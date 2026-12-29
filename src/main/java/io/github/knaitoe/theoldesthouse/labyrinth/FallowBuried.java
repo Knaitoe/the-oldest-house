@@ -134,7 +134,7 @@ public final class FallowBuried {
         }
         var girl=Fallow.find(l,s.base,Fallow.GIRL);
         var at=s.base.offset(BEAN_BELOW);
-        if(Chunks.here(l,at)&&l.getBlockState(at).isAir()){
+        if(Chunks.here(l,at)&&NavigationAids.isClear(l.getBlockState(at))){
             BuildBlocks.set(l,at,FallowBlock.of(FallowBlock.Kind.BEAN,Direction.SOUTH,0),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
             if(girl!=null){Fallow.faceTo(girl,Vec3.atCenterOf(at));girl.gesture(Fallow.KNEEL);st.kneel=40;}
         }

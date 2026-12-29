@@ -323,6 +323,7 @@ public final class Fallow {
             }
             s.empty=0;s.tick++;
             if(s.tick%20==0){FallowRuin.leftover(l,s,here);if(s.strike.toneAt<0)FallowRoad.afresh(l,s.base,here);FallowAsh.leftover(l,s,l.players().stream().filter(p->FallowSite.inScene(FallowStrike.rel(s,p))).toList());car(l,s.base);ensure(l,s.base,s);}
+            FallowStrike.outOfTheShaft(l,s,here);
             afternoon(l,s,here);
             FallowStrike.tick(l,s,here);
             var rnd=l.getRandom();var one=here.get(rnd.nextInt(here.size()));
@@ -429,7 +430,7 @@ public final class Fallow {
                 if(busy(s,GIRL))return;
                 // Out front in the sun, she kneels and sets it down beside her.
                 face(girl,Direction.EAST.toYRot());girl.gesture(KNEEL);girl.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
-                var at=s.base.offset(BEAN_AT);if(l.getBlockState(at).isAir())l.setBlock(at,FallowBlock.of(FallowBlock.Kind.BEAN,Direction.WEST,0),3);
+                var at=s.base.offset(BEAN_AT);if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,FallowBlock.of(FallowBlock.Kind.BEAN,Direction.WEST,0),3);
                 s.bean=SET;s.opalAt=s.tick;
             }
             case SET->company(l,s,girl,here);

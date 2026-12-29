@@ -52,6 +52,22 @@ public final class OnFoot {
     static boolean shutIn(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,int most,BlockPos cell){
         var ways=new OnFoot(level,within,at->false);return ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cell)==null&&!ways.from.isEmpty();
     }
+    /**
+     * 0.4.852: the dry ground nearest to a place ({@code x, y, z}) from which somebody gets, on their own feet, to a spot that is wanted, or at least to more than
+     * {@code most} spots; null if there is none within {@code reach} blocks. A pocket walked once and found closed is not walked again.
+     */
+    static Spot nearest(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,int most,double px,double py,double pz,int reach){
+        var ways=new OnFoot(level,within,at->false);var near=new ArrayList<BlockPos>();int cx=Mth.floor(px),cy=Mth.floor(py),cz=Mth.floor(pz);
+        for(var at:BlockPos.betweenClosed(Math.max(within.minX(),cx-reach),Math.max(within.minY(),cy-reach),Math.max(within.minZ(),cz-reach),Math.min(within.maxX(),cx+reach),Math.min(within.maxY(),cy+reach),Math.min(within.maxZ(),cz+reach)))
+            if(ways.at(at.getX(),at.getY()+1,at.getZ()).isEmpty()&&(!ways.at(at.getX(),at.getY(),at.getZ()).isEmpty()||!ways.at(at.getX(),at.getY()-1,at.getZ()).isEmpty()))near.add(at.immutable());
+        near.sort(Comparator.comparingDouble(at->Mth.square(at.getX()+.5-px)+Mth.square(at.getY()-py)+Mth.square(at.getZ()+.5-pz)));
+        for(var at:near){
+            double y=ways.floor(at.getX(),at.getY()+.6,at.getZ());if(Double.isNaN(y)||Math.abs(y-at.getY())>1)continue;
+            var spot=spot(at.getX(),y,at.getZ());if(ways.from.containsKey(spot)||!ways.free(body(at.getX()+.5,y,at.getZ()+.5))||!ways.onGround(spot))continue;
+            int walked=ways.from.size();if(ways.walk(to->wanted.test(to)||ways.from.size()-walked>most,at)!=null)return spot;
+        }
+        return null;
+    }
     /** How many steps it took to get to a spot. */
     int steps(Spot spot){int n=0;for(var at=spot;!from.get(at).equals(at);at=from.get(at))n++;return n;}
     /** From where a spot was first come to; a spot where somebody set out is come to from itself. */

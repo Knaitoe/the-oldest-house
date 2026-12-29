@@ -892,6 +892,8 @@ public final class GoatmanVignette {
         for(ServerPlayer p:present)if(!r.getCompound("Cohort").contains(p.getUUID().toString())&&canDeal(d,p.getUUID())){enter(p);r=run(d,k);}
         if(r.getInt("Phase")==0||r.getInt("Version")!=VERSION)return;CompoundTag cohort=r.getCompound("Cohort");int phase=r.getInt("Phase");
         List<ServerPlayer> enrolled=present.stream().filter(p->cohort.contains(p.getUUID().toString())&&!cohort.getCompound(p.getUUID().toString()).getBoolean("Failed")).toList();
+        // 0.4.852: the trailer's door is shut all night, and a hand on it is only those children's whose evening it is. Whoever is back in the game in there from an evening of their own, or has stayed since, is at the head of the trail.
+        if(phase==VIGIL)for(ServerPlayer p:present)if(!cohort.contains(p.getUUID().toString())&&GoatmanWoods.indoors(rel(p,b))){HousePackets.send(p,new HouseFadePayload(0,20,30));ComingBack.set(p,l,abs(new Vec3(.5,0,-.5),b),180,0);p.displayClientMessage(Component.literal("Somebody else's evening has begun in there. You are at the head of the trail."),true);}
         if(enrolled.isEmpty())return;
         int expected=expected(r,fresh(r)?cohort.getAllKeys().size():enrolled.size());
         if(phase<VIGIL&&!r.getBoolean("MealFrozen0465")&&r.getInt("Expected")!=expected){r.putInt("Expected",expected);GoatmanWoods.supplies(l,b,expected);if(fresh(r))GoatmanWoods.supperChairs(l,b,expected);}

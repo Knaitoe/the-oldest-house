@@ -392,6 +392,9 @@ public final class Kept {
     /** Every five ticks, for each reader in the machine: what the screens read them, and the hum. */
     public static void reader(ServerPlayer p,BlockPos b,CompoundTag held){
         save(p,held);var own=own(p);var d=scene(b);var l=p.serverLevel();
+        // 0.4.852: a captive's door shuts behind them and opens to nobody. Whoever had followed them in, or is back in the game in there, is out before it.
+        int cell=KeptSite.cellOf(rel(p.position(),b));
+        if(cell>=0&&!p.isSpectator()&&!KeptSite.doorOpen(l,b,cell)){ComingBack.set(p,l,world(b,KeptSite.cellFront(cell)),p.getYRot(),p.getXRot());cue(p,"The iron door goes to, and you are on the hall's side of it.");}
         if(d==null){refresh(held,own);return;}
         var r=rel(p.position(),b);int said=own.getInt("Said");
         long beat=l.getGameTime()/5+p.getId();

@@ -320,7 +320,7 @@ public final class PellKnife {
             return;
         }
         for(var cell:TOWELS){
-            var at=b.offset(cell);if(!l.getBlockState(at).isAir())continue;
+            var at=b.offset(cell);if(!NavigationAids.isClear(l.getBlockState(at)))continue;
             boolean stood=false;
             if(here!=null)for(var p:here)if(p.isAlive()&&p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))stood=true;
             if(stood)continue;

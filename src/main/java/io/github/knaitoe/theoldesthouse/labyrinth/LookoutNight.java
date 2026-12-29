@@ -152,6 +152,8 @@ public final class LookoutNight {
         // 0.4.830: a server that has just started has kept what was done up here, and who was here. For anybody else it is another evening.
         if(!PRESENT.containsKey(b.asLong())&&t.getInt("Night")!=0&&readers.stream().noneMatch(p->was(t,p)))again(l,b,t,readers);
         if(t.getInt("Night")==0)begin(l,b,t,readers);
+        // 0.4.852: the forest of towers is the fourth night's, and only that night opens the hatch there. Whoever is back in the game in it on another is before the finder, in the cab.
+        if(t.getInt("Night")!=4)for(var p:readers)if(inVoid(p,b)){HousePackets.send(p,new HouseFadePayload(0,20,30));cue(p,"The lamp goes out. When it comes on again the cab has been put in order, and it is another evening.");var w=at(b,LookoutTower.CAB_WAKE);ComingBack.set(p,l,w,0,0);}
         if(s.getTickCount()%20==0){unkept(l,b,t,readers);strays(l,b,t);}
         var who=new ListTag();for(var p:readers)who.add(NbtUtils.createUUID(p.getUUID()));t.put("Who",who);
         int night=t.getInt("Night");

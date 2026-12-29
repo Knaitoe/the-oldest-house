@@ -255,6 +255,8 @@ public final class NotYetMending {
         // 0.4.767: an open hatch was remembered only in memory, by the tick that opened it. If the game stopped in the two seconds
         // it stood open, nothing shut it again, and the passage was an open shaft from then on. One found open is remembered here.
         if(NotYetSite.hatchOpen(p.serverLevel(),b))OPEN.putIfAbsent(b.asLong(),0);
+        // 0.4.852: taken, and never mended: the game stopped while they were on the table. They have it before them again, or no plate would ever open under them and the trial could not begin.
+        if(own.getBoolean("Fallen")&&own.getInt("Mended")==0&&!held(p)&&!NotYetTrial.lying(p.getUUID())){own.remove("Fallen");save(p,own);}
         if(!own.getBoolean("Fallen")&&!p.isCreative()&&!held(p))WATCH.add(p.getUUID());else WATCH.remove(p.getUUID());
         show(p,own.getInt("Mended"));
         long now=p.server.getTickCount();var woken=WOKEN.get(p.getUUID());

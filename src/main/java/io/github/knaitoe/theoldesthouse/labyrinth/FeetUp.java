@@ -216,7 +216,10 @@ public final class FeetUp {
             if(clock%SHOUT_EVERY==0){w.putLong(DARK_UNTIL,clock+DARK_TICKS);for(var p:readers)LiteraryVignettes.heard(p,FeetUpRegistry.SHOUT.get(),b.offset(FeetUpRooms.PARLOUR_DOOR),1.2F,1F);}
             // While any reader is out, the parlour door stands open and the lamps are down for everyone in the house.
             boolean anyOut=false;for(var p:readers)anyOut|=own(p,h.place).getInt(OUT_AT)>0;
-            parlour(l,b,anyOut);lamps(l,h,b,w.getLong(DARK_UNTIL)>clock||anyOut);
+            // 0.4.852: nor is it shut on a reader who has walked in there meanwhile, or is back in the game in there: a hand from within leaves it open.
+            boolean within=false;for(var p:readers)within|=inParlour(p.position().subtract(b.getX(),b.getY(),b.getZ()));
+            if(anyOut||!within)parlour(l,b,anyOut);
+            lamps(l,h,b,w.getLong(DARK_UNTIL)>clock||anyOut);
         }
         world(s,h.place,w);
     }
@@ -400,6 +403,7 @@ public final class FeetUp {
     /** Nothing stands there. A string or a chalk mark on the floor keeps no piece away: nobody can take up a string, and a mark is only rubbed out by whoever drew it. */
     private static boolean free(BlockState s){return s.isAir()||s.is(HouseBlocks.TRAIL_LINE.get())||s.is(HouseBlocks.CHALK_MARK.get());}
     /** The parlour door: shut on the voices, thrown open when a reader is out. */
+    private static boolean inParlour(Vec3 r){return r.x>FeetUpRooms.WEST_X0-.5&&r.x<FeetUpRooms.PARLOUR_DOOR.getX()+1&&r.z<FeetUpRooms.PART_Z&&r.z>FeetUpRooms.Z0&&r.y>-1&&r.y<4;}
     static void parlour(ServerLevel l,BlockPos b,boolean open){var at=b.offset(FeetUpRooms.PARLOUR_DOOR);var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);}
     /** Every lamp in the house, found once. */
     private static List<BlockPos> lamps(ServerLevel l,House h,BlockPos b){
@@ -423,11 +427,11 @@ public final class FeetUp {
     /** Counts unseen ticks; moves the piece when they reach HELP_UNSEEN and returns -1; a glance starts the count again. */
     private static int move(ServerLevel l,BlockPos b,BlockPos far,BlockPos near,BlockState piece,int unseen){
         var from=b.offset(far);var to=b.offset(near);
-        if(!l.getBlockState(from).equals(piece)||!l.getBlockState(to).isAir())return unseen;
+        if(!l.getBlockState(from).equals(piece)||!NavigationAids.isClear(l.getBlockState(to)))return unseen;
         if(seen(l,Vec3.atCenterOf(from))||seen(l,Vec3.atCenterOf(to)))return 0;
         if(++unseen<HELP_UNSEEN)return unseen;
         if(!l.getEntities((Entity)null,new AABB(to).inflate(.05),Entity::isAlive).isEmpty())return unseen;
-        l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(to,piece,F);return -1;
+        l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(to,piece,F);NavigationAids.wipe(l,from);return -1;
     }
     /** Loose boards hold for a moment under a reader, drop into the room below, and come back only unseen; the debris goes the same way. */
     private static void boards(ServerLevel l,House h,BlockPos b,List<ServerPlayer> readers,CompoundTag w){
@@ -442,7 +446,7 @@ public final class FeetUp {
         boolean changed=false;
         for(var it=h.falling.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue().isAlive())continue;var landed=e.getValue().blockPosition();if(FeetUpBlock.is(l.getBlockState(landed),FeetUpBlock.Kind.LOOSE_BOARD))h.debris.add(landed.immutable());it.remove();}
         for(var it=h.fallenAt.iterator();it.hasNext();){var at=it.next();if(h.falling.containsKey(at))continue;
-            if(!l.getBlockState(at).isAir()||seen(l,Vec3.atCenterOf(at))||!l.getEntities((Entity)null,new AABB(at).inflate(.05),Entity::isAlive).isEmpty())continue;
+            if(!NavigationAids.isClear(l.getBlockState(at))||seen(l,Vec3.atCenterOf(at))||!l.getEntities((Entity)null,new AABB(at).inflate(.05),Entity::isAlive).isEmpty())continue;
             l.setBlock(at,FeetUpBlock.of(FeetUpBlock.Kind.LOOSE_BOARD,Direction.NORTH),F);it.remove();changed=true;}
         for(var it=h.debris.iterator();it.hasNext();){var at=it.next();
             if(!FeetUpBlock.is(l.getBlockState(at),FeetUpBlock.Kind.LOOSE_BOARD)){it.remove();continue;}
@@ -507,7 +511,7 @@ public final class FeetUp {
             if(l.getBlockState(b.offset(pair[1])).equals(piece)){l.setBlock(b.offset(pair[1]),Blocks.AIR.defaultBlockState(),F);l.setBlock(b.offset(pair[0]),piece,F);}
         }
         w.putBoolean(HELP_A,false);w.putBoolean(HELP_B,false);h.unseenA=h.unseenB=0;
-        for(var at:h.fallenAt)if(l.getBlockState(at).isAir())l.setBlock(at,FeetUpBlock.of(FeetUpBlock.Kind.LOOSE_BOARD,Direction.NORTH),F);
+        for(var at:h.fallenAt)if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,FeetUpBlock.of(FeetUpBlock.Kind.LOOSE_BOARD,Direction.NORTH),F);
         for(var at:h.debris)if(FeetUpBlock.is(l.getBlockState(at),FeetUpBlock.Kind.LOOSE_BOARD))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
         for(var fb:h.falling.values())fb.discard();
         h.fallenAt.clear();h.debris.clear();h.falling.clear();h.stood.clear();w.remove(FALLEN);

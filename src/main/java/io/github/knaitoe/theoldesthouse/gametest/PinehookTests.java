@@ -750,4 +750,13 @@ public final class PinehookTests {
                 h.assertTrue(thing(c[1],"cooler").isEmpty(),"no second cooler");
                 h.succeed();});
     }
+    /** 0.4.852: Len's boathouse, on a weekend that has not begun: its iron door opens to nobody and its slip gate from outside only. Whoever quit in there on another weekend is back in the game in front of the door. */
+    @GameTest(template="empty",batch="pinehook_came_back",timeoutTicks=3000)
+    public static void whoeverQuitInTheBoathouseIsBackInFrontOfIt(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);f.build(P);ServerPlayer[] c={f.player("pinehook_in_there",P)};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(Pinehook.phase(b)==Pinehook.ARRIVAL,"nobody has talked with anybody yet"))
+            .thenExecute(()->{f.at(c[0],P,15.5,0,-50.5);CameBackTests.quits(f,c[0]);}).thenIdle(10).thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(60)
+            .thenExecute(()->{var r=c[0].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(!PinehookSite.inBoathouse(r)&&r.y>-.6&&f.level(P).noCollision(c[0]),"they are not shut in it: "+CameBackTests.where(c[0],b));h.succeed();});
+    }
+    @AfterBatch(batch="pinehook_came_back") public static void cameBackDone(ServerLevel l){close();}
 }

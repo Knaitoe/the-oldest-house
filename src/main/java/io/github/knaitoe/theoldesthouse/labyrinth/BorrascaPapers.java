@@ -116,7 +116,7 @@ public final class BorrascaPapers {
     public static boolean holds(ServerLevel l,BlockPos b,int y,int z){
         if(z==DOOR_Z&&y<=FOOT+1||Arrays.asList(BorrascaRooms.BOARD).contains(new BlockPos(FRONT_X,y,z)))return false;
         var here=l.getBlockState(BorrascaRooms.at(b,FRONT_X,y,z));
-        if(!here.isAir()&&!BorrascaPaperBlock.is(here))return false;
+        if(!NavigationAids.isClear(here)&&!BorrascaPaperBlock.is(here))return false;
         var at=BorrascaRooms.at(b,FRONT_X-1,y,z);var behind=l.getBlockState(at);
         return behind.is(Blocks.GLASS_PANE)||behind.isFaceSturdy(l,at,Direction.EAST);
     }

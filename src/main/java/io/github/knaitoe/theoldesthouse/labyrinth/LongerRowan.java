@@ -96,6 +96,8 @@ public final class LongerRowan {
     static final class Shop {UUID id;int phase=-1;int leg=-1,via=0,hold=0;long nextErrand=-1,nextHum=-1,nextTune=-1,lastTick=-1,spokenAt=-100000;}
     private static final Map<BlockPos,Shop> SHOPS=new HashMap<>();
     static Shop shop(BlockPos b){return SHOPS.computeIfAbsent(b.immutable(),k->new Shop());}
+    /** 0.4.852: whether the shop is known since the server started (LiteraryVignettes.returned). */
+    static boolean running(BlockPos b){return SHOPS.containsKey(b);}
     public static void clearAll(){SHOPS.clear();LongerBench.clearAll();LongerKettle.clearAll();LongerRadio.clearAll();LongerRoof.clearAll();LongerReturn.clearAll();LongerTomorrow.clearAll();LongerCut.clearAll();LongerAfter.clearAll();LongerEarly.clearAll();}
 
     public static AABB area(BlockPos b){return new AABB(b.getX()-7,b.getY()-1,b.getZ()-19,b.getX()+8,b.getY()+LongerSite.ROOF+4,b.getZ()+1);}

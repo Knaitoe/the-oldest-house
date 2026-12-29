@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
@@ -202,4 +203,25 @@ public final class SphinxTests {
                 h.assertTrue(WitnessAccount.count(f.data(),q.getUUID())==0,"and nothing counts toward the Witness");})
             .thenSucceed();
     }
+    /** 0.4.852: whoever quits on her threshold comes back behind a shut door, and whoever goes under her arm behind another walks into a closed chamber. */
+    @GameTest(template="empty",batch="sphinx_two",timeoutTicks=3000)
+    public static void nobodyIsShutInTheChambersBehindTheWrongDoors(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=Sphinx.PLACE;var b=f.base(place);var l=f.in;hold(f,place);
+        ServerPlayer[] p={NativeTestPlayers.survival(h,"sphinx_first"),NativeTestPlayers.survival(h,"sphinx_second")};f.players.addAll(List.of(p));int[] i={-1};
+        java.util.function.IntPredicate out=k->{double z=p[k].getZ()-b.getZ(),x=p[k].getX()-b.getX();return z>Sphinx.DOOR_Z+.6||Math.abs(x-Sphinx.ONWARD_X-.5)<1;};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            Sphinx.clearAll();Sphinx.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);i[0]=(Sphinx.live(l)+1)%3;stand(p[0],l,b,.5,-8.5,180);})
+        .thenIdle(5).thenExecute(()->press(l,p[0],b.offset(Sphinx.latch(i[0])),false)).thenIdle(30)
+        .thenExecute(()->{press(l,p[0],b.offset(Sphinx.pin(i[0])),false);h.assertTrue(Sphinx.provoked(l)==i[0],"the pin pulled");})
+        .thenWaitUntil(()->h.assertTrue(Sphinx.doorOpen(l,b,i[0]),"the door stands open"))
+        .thenExecute(()->{stand(p[0],l,b,Sphinx.DOORS[i[0]]+.5,-13.75,180);CameBackTests.quits(f,p[0]);})
+        .thenWaitUntil(()->h.assertTrue(Sphinx.provoked(l)<0&&!Sphinx.doorOpen(l,b,i[0]),"nobody there: the door shuts"))
+        .thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(20).thenExecute(()->{h.assertTrue(out.test(0),"they are not behind it: "+CameBackTests.where(p[0],b));stand(p[0],l,b,.5,-8.5,180);})
+        .thenIdle(30).thenExecute(()->press(l,p[0],b.offset(Sphinx.latch(i[0])),false)).thenIdle(30)
+        .thenExecute(()->{press(l,p[0],b.offset(Sphinx.pin(i[0])),false);h.assertTrue(Sphinx.provoked(l)==i[0],"pulled again");})
+        .thenIdle(45).thenExecute(()->{stand(p[0],l,b,Sphinx.DOORS[i[0]]+.5,Sphinx.DOOR_Z-.5,180);stand(p[1],l,b,Sphinx.DOORS[i[0]]+.5,-13.8,180);})
+        .thenWaitUntil(()->h.assertTrue(Sphinx.sealed(l,i[0]),"the doorway closes behind the first")).thenIdle(20)
+        .thenExecute(()->{for(int k=0;k<2;k++)h.assertTrue(out.test(k)&&!p[k].isInWall(),"past her, both of them: "+CameBackTests.where(p[k],b));}).thenSucceed();
+    }
+    @AfterBatch(batch="sphinx_two") public static void nobodyIsShutInTheChambersBehindTheWrongDoorsDone(ServerLevel l){done(l);}
 }

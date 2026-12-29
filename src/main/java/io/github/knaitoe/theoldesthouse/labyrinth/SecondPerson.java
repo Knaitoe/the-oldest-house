@@ -929,7 +929,9 @@ public final class SecondPerson {
 
     // ------------------------------------------------------------------------------------------------ the phone
     static void ringing(ServerLevel l,Flat f,ServerPlayer p,CompoundTag own,@Nullable LiteraryActor a){
-        if(f.ring<0)return;int call=own.getInt("Ringing");if(call==0){f.ring=-1;return;}
+        int call=own.getInt("Ringing");if(call==0){f.ring=-1;return;}
+        // 0.4.852: it was ringing when they left the game, and it rings again: the year does not go on until it is lifted, or has rung out.
+        if(f.ring<0)f.ring=RING;
         if(f.ring%40==0)sound(p,WorkPrintRegistry.RING.get(),f.base,PHONE,1,1);
         if(--f.ring<0){
             // Nobody lifted it: they catch it themselves.
@@ -1112,7 +1114,7 @@ public final class SecondPerson {
             if(holding.equals("coat")&&rel.equals(HOOK)){setDown(p,b,own,holding,"home",null);return true;}
             // 0.4.851: not on another thing of theirs that lies there: it had stood on the air a block over it.
             if(face==Direction.UP&&thingAt(l,b.offset(rel))==null){var cell=rel.above();var cv=Vec3.atCenterOf(cell);
-                if((inFlat(cv)||inCupboard(cv))&&l.getBlockState(b.offset(cell)).isAir()){
+                if((inFlat(cv)||inCupboard(cv))&&NavigationAids.isClear(l.getBlockState(b.offset(cell)))){
                     boolean homeCell=cell.equals(homeAt(holding))&&!holding.equals("drawing")&&!holding.equals("coat");
                     setDown(p,b,own,holding,homeCell?"home":inCupboard(cv)?"cupboard":"placed",cell);return true;}
             }

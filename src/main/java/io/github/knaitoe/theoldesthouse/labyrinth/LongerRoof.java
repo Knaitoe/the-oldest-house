@@ -238,7 +238,7 @@ public final class LongerRoof {
             case NONE->{sky(p,a,own);return true;}
             case SKY,FREE->{if(!Talk.resume(p,LongerRowan.TALK)){begin(p);offer(p);}return true;}
             case QUIET->{return true;}
-            case HAND_HELD,ASKING->{Talk.resume(p,LongerRowan.TALK);return true;}
+            case HAND_HELD,ASKING->{if(!Talk.resume(p,LongerRowan.TALK)){if(st==HAND_HELD)hand(p,a,own);else{var b=base(p);if(b!=null&&work(b).at<0)work(b).at=p.serverLevel().getGameTime()-JOKE;}}return true;}
             case DOWN->{return true;}
             case DONE->{if(LongerReturn.talk(p,a,own))return true;begin(p);line(p,a,LongerTexts.INDOORS_AGAIN);Talk.end(p);return true;}
             default->{return false;}

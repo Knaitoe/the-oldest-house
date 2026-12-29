@@ -57,7 +57,7 @@ public final class OwnLightSite {
     }
     /** Sets a reader's torches back into the far wall, in the order they were placed. */
     public static int setBack(ServerLevel l,BlockPos b,int count){
-        int n=0;for(var at:wall()){if(n>=count)break;var cell=b.offset(at);if(!l.getBlockState(cell).isAir())continue;
+        int n=0;for(var at:wall()){if(n>=count)break;var cell=b.offset(at);if(!NavigationAids.isClear(l.getBlockState(cell)))continue;
             l.setBlock(cell,Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING,Direction.SOUTH),F);n++;}
         return n;
     }

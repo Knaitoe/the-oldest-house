@@ -225,4 +225,15 @@ public final class TraceRoomTests {
             })
             .thenSucceed();
     }
+    /** 0.4.852: a string where the loose chair is to go does not stop it. */
+    @GameTest(template="empty",batch="trace_left",timeoutTicks=2400)
+    public static void aStringDoesNotStopTheLooseChair(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TraceRooms.DUST;var b=f.base(place);var l=f.in;hold(f,place);var p=NativeTestPlayers.survival(h,"trace_after");f.players.add(p);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+            h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),place),"the House builds them");var chair=b.offset(TraceRooms.DUST_CHAIR);var to=chair.north();h.assertTrue(is(l,chair,TraceBlock.Kind.CHAIR),"the loose chair");
+            l.setBlock(to,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);h.assertTrue(NavigationAids.placeLine(l,to),"a string lies beside it, over a bare board");
+            p.teleportTo(l,chair.getX()+.5,chair.getY(),chair.getZ()-2.5,p.getYRot(),p.getXRot());h.assertTrue(TraceRooms.chair(p,chair,l.getBlockState(chair))&&is(l,to,TraceBlock.Kind.CHAIR),"it comes a block toward them all the same");
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="trace_left") public static void aStringDoesNotStopTheLooseChairDone(ServerLevel l){close();}
 }

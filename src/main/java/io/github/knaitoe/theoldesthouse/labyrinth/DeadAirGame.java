@@ -196,11 +196,11 @@ public final class DeadAirGame {
     }
     static void placeSkin(ServerLevel l,BlockPos b,CompoundTag t,int zone,int x,int z,Direction facing){
         removeSkin(l,b,t);
-        for(int y=0;y<=2;y++)if(!l.getBlockState(b.offset(x,y,z)).isAir())return;
+        for(int y=0;y<=2;y++)if(!NavigationAids.isClear(l.getBlockState(b.offset(x,y,z))))return;
         t.putInt("Zone",zone);t.putInt("SX",x);t.putInt("SZ",z);t.putInt("SF",facing.get2DDataValue());t.putBoolean("Skin",true);
         boolean frozen=t.getInt("Dead")>0;
         for(int y=0;y<=2;y++)l.setBlock(b.offset(x,y,z),DeadAirBlock.of(DeadAirBlock.Kind.SKIN,facing,y+(frozen?3:0)),F);
-        for(var a:arms(t)){var at=b.offset(a);if(l.getBlockState(at).isAir())l.setBlock(at,DeadAirBlock.of(DeadAirBlock.Kind.ARM,facing,frozen?1:0),F);}
+        for(var a:arms(t)){var at=b.offset(a);if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,DeadAirBlock.of(DeadAirBlock.Kind.ARM,facing,frozen?1:0),F);}
     }
     static void removeSkin(ServerLevel l,BlockPos b,CompoundTag t){
         if(!t.getBoolean("Skin"))return;int x=t.getInt("SX"),z=t.getInt("SZ");
@@ -217,7 +217,7 @@ public final class DeadAirGame {
     /** A cell it can stand in: three blocks of air (or of itself) over something to stand on, inside its zone. */
     static boolean walkable(ServerLevel l,BlockPos b,int zone,int x,int z){
         var r=new Vec3(x+.5,0,z+.5);if(!inZone(zone,r)||zone==HALL&&x!=0)return false;
-        for(int y=0;y<=2;y++){var s=l.getBlockState(b.offset(x,y,z));if(!s.isAir()&&!DeadAirBlock.is(s,DeadAirBlock.Kind.SKIN)&&!s.is(Blocks.SHORT_GRASS)&&!DeadAirBlock.is(s,DeadAirBlock.Kind.GRASS))return false;}
+        for(int y=0;y<=2;y++){var s=l.getBlockState(b.offset(x,y,z));if(!NavigationAids.isClear(s)&&!DeadAirBlock.is(s,DeadAirBlock.Kind.SKIN)&&!s.is(Blocks.SHORT_GRASS)&&!DeadAirBlock.is(s,DeadAirBlock.Kind.GRASS))return false;}
         var below=l.getBlockState(b.offset(x,-1,z));return !below.isAir();
     }
     /** A step toward the nearest reader in its zone; a touch puts that reader out. */
@@ -266,7 +266,7 @@ public final class DeadAirGame {
         var l=group.get(0).serverLevel();
         if(!t.getBoolean("Run")||t.getLong("Base")!=b.asLong())t=start(l,b,t,own(group.get(0)).getInt("Visit"));
         t.putInt("Empty",0);int visit=t.getInt("RunVisit");
-        for(var p:group)if(SENT.add(p.getUUID())||tick%40==0)send(p,t);
+        for(var p:group){boolean first=SENT.add(p.getUUID());if(first)shutOff(l,b,t,p);if(first||tick%40==0)send(p,t);}
         int dead=t.getInt("Dead");
         if(dead>0){dead-=2;t.putInt("Dead",dead);if(dead==CREEP)for(var p:group)send(p,t);if(dead<=0)feedback(l,b,t);
             for(var p:group)if(tick%4==0)l.sendParticles(p,CYAN,true,p.getX(),p.getY()+1,p.getZ(),2,2,1,2,0);}
@@ -275,6 +275,17 @@ public final class DeadAirGame {
         if(tick%20==0){percy(l,b,group);crt(l,b,t,tick);}
         if(visit==2&&tick%40==0)masts(l,b,t,group);
         set(s,t);
+    }
+    /**
+     * 0.4.852: the set was put back, or begun for a friend's show, while this reader was out of the game: whoever comes back to a part of it that is shut now, the marsh or the stage behind
+     * the bulkhead, the studio behind the walls, the booth behind its curtain, is in the basement again. Nothing on the far side opened anything, and they stayed there for good.
+     */
+    static void shutOff(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p){
+        var r=rel(p,b);int channel=t.getInt("Channel"),visit=t.getInt("RunVisit");
+        boolean shut=r.z<=DeadAirSet.CURTAIN_Z&&r.y>=5?visit<4:inMarsh(r)?channel!=MARSH:inStageRoom(r)?channel!=STAGE:inHall(r)?channel==STATIC:Math.abs(r.x)>=7&&r.z<=0&&r.z>DeadAirSet.CURTAIN_Z&&visit<3;
+        if(!shut)return;
+        HousePackets.send(p,new HouseFadePayload(0,10,24));ComingBack.set(p,l,DeadAirSet.at(b,.5,0,-2.5),180,0);
+        cue(p,"The picture has changed since. You are in the basement again.");
     }
     static void percy(ServerLevel l,BlockPos b,List<ServerPlayer> group){
         var head=b.offset(DeadAirSet.PERCY.above());var s=l.getBlockState(head);if(!DeadAirBlock.is(s,DeadAirBlock.Kind.PERCY))return;

@@ -144,6 +144,8 @@ public final class FallowBlock extends HorizontalDirectionalBlock {
     }
     /** What stands in the way: the fittings with bodies, the shut cellar doors, the fences and the rig; not wheat, lights, signs above
      * head height, wires, the note, the lid's middle (which is walked over) or the lines on the clothesline. */
+    /** 0.4.852: the fence round a pad stops a body as any fence does. It was one block high to a jump, and the shaft under the lid behind it is four deep with bare walls. */
+    private static final java.util.Map<Direction,VoxelShape> FENCE_0852=java.util.Map.of(Direction.NORTH,Block.box(0,0,7,16,24,9),Direction.SOUTH,Block.box(0,0,7,16,24,9),Direction.EAST,Block.box(7,0,0,9,24,16),Direction.WEST,Block.box(7,0,0,9,24,16));
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
@@ -151,7 +153,7 @@ public final class FallowBlock extends HorizontalDirectionalBlock {
             case POLE->stage==0||stage>=POLE_DOWN?getShape(s,l,p,c):Shapes.empty();
             case CANOPY->stage>=4?getShape(s,l,p,c):Shapes.empty();
             case SIGN->stage==0?getShape(s,l,p,c):Shapes.empty();
-            case PAD->stage==4?Shapes.empty():getShape(s,l,p,c);
+            case PAD->stage==4?Shapes.empty():stage<3||stage>7?FENCE_0852.get(s.getValue(FACING)):getShape(s,l,p,c);
             case TRAILER->stage==5?Shapes.empty():getShape(s,l,p,c);
             case CROCK->stage==0?getShape(s,l,p,c):Shapes.empty();
             case LIFT->stage==1||stage==3?Shapes.empty():getShape(s,l,p,c);

@@ -22,6 +22,14 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PellHouse {
     private PellHouse(){}
     public static final LabyrinthPlace PLACE=LabyrinthPlace.PELL_HOUSE;
+    /** A hand from inside on the shed's door or the pool's gate while it is shut: it gives far enough for them, and falls to again. */
+    static boolean letOut(ServerPlayer p,ServerLevel l,BlockPos b,BlockPos door){
+        var r=p.position().subtract(b.getX(),b.getY(),b.getZ());boolean shed=door.equals(PellSite.SHED_DOOR)&&PellSite.inShed(r)&&!PellSite.open(l,b,door);
+        if(!shed&&!(door.equals(PellSite.POOL_GATE)&&PellSite.inPoolYard(r)&&!PellSite.open(l,b,door)))return false;
+        ComingBack.set(p,l,net.minecraft.world.phys.Vec3.atBottomCenterOf(b.offset(door.south())),p.getYRot(),p.getXRot());
+        l.playSound(null,b.offset(door),shed?SoundEvents.IRON_DOOR_CLOSE:SoundEvents.FENCE_GATE_CLOSE,SoundSource.BLOCKS,.7F,.9F);
+        cue(p,shed?"From in here the shed door gives. It falls to again behind you.":"From in here the gate gives. It swings to again behind you.");return true;
+    }
     static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);}
     static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
@@ -145,6 +153,8 @@ public final class PellHouse {
             if(!PellSite.inJunesRoom(p.position().subtract(b.getX(),b.getY(),b.getZ()))){cue(p,PellTexts.JUNES_DOOR);return true;}
             toggle(l,b,door);return true;
         }
+        // 0.4.852: nor in the shed, or behind the pool's gate. Neither opens to a hand from the outside, and either may be shut again by the time somebody is back in the game in there.
+        if(letOut(p,l,b,door))return true;
         // 0.4.530: open at night while June has the tin out, its padlock hangs on the hasp; a hand does not shut it.
         // 0.4.536: a week in, its padlock hangs open until June's rounds, and a hand opens and shuts it (PellTapes).
         if(door.equals(PellSite.SHED_DOOR)){if(!PellTapes.shedHand(p,l,b))cue(p,PellSite.open(l,b,door)?PellTexts.SHED_OPEN:PellTexts.PADLOCKED);return true;}

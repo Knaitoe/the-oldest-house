@@ -239,6 +239,10 @@ public final class ClosingHall {
             else if(!(reader.containerMenu instanceof LiteraryVignettes.Pages))start(l,b,t,group);
         }
         if(!t.getBoolean("Run")){idle(l,b,t,group,tick);set(s,t);return;}
+        // 0.4.852: the hall has closed while they were out of the game, and their friend is still somewhere beyond it. They are on the step inside the way in, where it never closes, and not in the ash.
+        if(stage(t)>=9)for(var q:group){if(!ComingBack.justNow(q))continue;var feet=q.blockPosition();
+            if(!ClosingHallSite.inHall(rel(q,b))&&!l.getBlockState(feet).is(DarkHallRegistry.material("ash"))&&!l.getBlockState(feet.above()).is(DarkHallRegistry.material("ash")))continue;
+            ComingBack.set(q,l,Vec3.atLowerCornerOf(b).add(.5,0,.5),180,0);cue(q,"The hall has closed. You are on the step inside the way in.");}
         if(!t.getBoolean("Over")){
             int st=stage(t);
             if(st<9){if(!TEST_HOLD){int next=t.getInt("Next")-1;t.putInt("Next",next);if(next<=0)advance(l,b,t,group,st+1);}}
@@ -277,7 +281,7 @@ public final class ClosingHall {
         var r=rel(q,b);int hw=ClosingHallSite.halfWidth(st);int z=Mth.clamp(Mth.floor(r.z),ClosingHallSite.FAR_Z,ClosingHallSite.NEAR_Z-1);
         double best=1e9;Vec3 out=null;
         for(int dz=-2;dz<=2;dz++)for(int x=-hw;x<=hw;x++){int cz=z+dz;if(cz>ClosingHallSite.NEAR_Z-1||cz<ClosingHallSite.FAR_Z)continue;var at=b.offset(x,0,cz);
-            if(!l.getBlockState(at).isAir())continue;if(st<8&&!l.getBlockState(at.above()).isAir())continue;
+            if(!NavigationAids.isClear(l.getBlockState(at)))continue;if(st<8&&!NavigationAids.isClear(l.getBlockState(at.above())))continue;
             double d=Math.abs(x+.5-r.x)+Math.abs(cz+.5-r.z);if(d<best){best=d;out=new Vec3(at.getX()+.5,at.getY(),at.getZ()+.5);}}
         return out;
     }

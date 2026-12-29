@@ -29,7 +29,7 @@ public final class DinerPlate {
     /** Whether the plate standing there is one that was brought to this reader. */
     static boolean of(ServerPlayer p,BlockPos at){var f=at(p.serverLevel(),at);return f!=null&&!f.meal.isEmpty()&&owner(p,f.meal);}
     private static boolean space(ServerLevel l,BlockPos at){
-        if(!Chunks.column(l,at)||!l.isEmptyBlock(at))return false;var below=at.below();
+        if(!Chunks.column(l,at)||!NavigationAids.isClear(l.getBlockState(at)))return false;var below=at.below();
         return l.getBlockState(below).isFaceSturdy(l,below,Direction.UP);
     }
     public static boolean place(ServerLevel l,BlockPos at,ItemStack meal){

@@ -3163,4 +3163,69 @@ public final class TheListTests {
     }
     /** Where a reader stands in Amber's den to talk to her: between her and the couch. */
     private static final Vec3 DEN_STAND=new Vec3(-5.5,0,-80.5);
+    // ------------------------------------------------------------------ 0.4.852: whoever quits the game in town and comes back
+    /** The last night: the stand's door broken in, the slasher and two friends in the stand, and one of them quits there. At first light the door stands shut again, and none of the three is behind it, the one who comes back as little as the two who stayed. */
+    @GameTest(template="empty",batch="the_list_stand",timeoutTicks=6000)
+    public static void firstLightShutsNobodyInTheStand(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var s=l.getServer();var p=f.player("list_in_the_stand",P);ServerPlayer[] q={f.player("list_quits_there",P),f.player("list_stays_there",P)};
+        hold(f,b,TheListPeople.AT[TheListPeople.DEEK],TheListFryer.AT);
+        h.startSequence().thenWaitUntil(()->{h.assertTrue(f.chunks.ready(),"waiting for the town");TheListPeople.ensure(l,b);})
+        .thenExecute(()->{f.at(p,P,-3.5,0,-3.5);h.assertTrue(TheListNights.begin(p,b,4),"night four begins");})
+        .thenWaitUntil(()->h.assertTrue(TheListBody.live(p),"the body is theirs"))
+        .thenExecute(()->{f.at(p,P,43.5,0,-137.5);hand(p,b,TheListHunt.STAND_DOOR);})
+        .thenExecuteAfter(15,()->hand(p,b,TheListHunt.STAND_DOOR)).thenExecuteAfter(15,()->hand(p,b,TheListHunt.STAND_DOOR)).thenExecuteAfter(15,()->hand(p,b,TheListHunt.STAND_DOOR))
+        .thenIdle(5).thenExecute(()->{f.at(p,P,38.5,0,-136.5);f.at(q[0],P,36.5,0,-136.5);f.at(q[1],P,37.5,0,-135.5);h.assertTrue(outOfTheStand(l,b,q[0]),"its door broken in, one walks out of the stand");})
+        .thenIdle(5).thenExecute(()->{h.assertTrue(q[1].getX()-b.getX()<41,"while the hunt is on nobody is put out of it");CameBackTests.quits(f,q[0]);TheListNights.clockTo(l,b,TheListNight.LIGHT-1);})
+        .thenWaitUntil(()->h.assertTrue(TheListNight.phase(s,b)==TheListNights.OVER,"first light"))
+        .thenIdle(20).thenExecute(()->q[0]=CameBackTests.back(f,q[0])).thenIdle(40)
+        .thenExecute(()->{for(var r:new ServerPlayer[]{p,q[0],q[1]})h.assertTrue(outOfTheStand(l,b,r),r.getScoreboardName()+" is not shut in the stand: "+CameBackTests.where(r,b));
+            h.assertTrue(shut(l,b,TheListHunt.STAND_DOOR),"and its door is shut");TheListNight.end(l,b);done();h.succeed();});
+    }
+    private static boolean outOfTheStand(ServerLevel l,BlockPos b,ServerPlayer p){return walked(l,b,p.blockPosition().subtract(b),20,-160,60,-118).stream().anyMatch(c->c.getX()>42);}
+    @AfterBatch(batch="the_list_stand") public static void standDone(ServerLevel l){done();}
+    /**
+     * Night two, in Amber's den: both leave the game for the evening, and the friend is the first of them back. The night goes on as it was, nobody's nights are begun again, and it is still the first one's when they are back too. Then the four nights are over, and the friend, who had quit in the den, is
+     * back in a town that begins again round them: her doors are shut, and they are out in front of her house.
+     */
+    @GameTest(template="empty",batch="the_list_friend_first",timeoutTicks=6000)
+    public static void theFriendIsTheFirstOfThemBackInTheGame(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var s=l.getServer();ServerPlayer[] c={f.player("list_whose_night",P),f.player("list_first_back",P)};
+        hold(f,b,TheListDen.DEN_AT,new BlockPos(-3,0,-3));TheListNight.quiet(s,b,false);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground"))
+        .thenExecute(()->{f.at(c[0],P,-3.5,0,-3.5);f.at(c[1],P,-2.5,0,-3.5);h.assertTrue(TheListDen.begin(c[0],b),"night two begins round the one who went in");})
+        .thenWaitUntil(()->{TheListPeople.ensure(l,b);h.assertTrue(near(l,b,TheListPeople.AMBER,Vec3.atBottomCenterOf(TheListDen.DEN_AT)),"waiting for Amber in her den");})
+        .thenExecute(()->{f.click(c[0],P,TheListSite.AMBER_BACK);h.assertTrue(TheListNight.phase(s,b)==TheListNight.DEN,"her back door is open to them");
+            f.at(c[0],P,DEN_STAND.x,0,DEN_STAND.z);f.at(c[1],P,DEN_STAND.x+1,0,DEN_STAND.z);for(var p:c)CameBackTests.quits(f,p);})
+        .thenIdle(150).thenExecute(()->c[1]=CameBackTests.back(f,c[1])).thenIdle(60)
+        .thenExecute(()->{h.assertTrue(c[0].getUUID().equals(TheListNight.slasher(s,b))&&TheListNight.phase(s,b)>=TheListNight.DEN,"the friend back alone, the night is still whose it was, and where it was: "+TheListNight.NAMES[TheListNight.phase(s,b)]);
+            c[0]=CameBackTests.back(f,c[0]);})
+        .thenIdle(60).thenExecute(()->{h.assertTrue(c[0].getUUID().equals(TheListNight.slasher(s,b))&&f.own(c[0],P).getInt("Night")==1&&TheListBody.live(c[0]),"and the one who went in comes back to their own second night: Night "+f.own(c[0],P).getInt("Night"));
+            f.at(c[1],P,DEN_STAND.x+1,0,DEN_STAND.z);CameBackTests.quits(f,c[1]);
+            f.at(c[0],P,-3.5,0,-3.5);h.assertTrue(TheListNights.begin(c[0],b,4),"night four");TheListNights.dawn(l,b);CameBackTests.quits(f,c[0]);})
+        .thenIdle(150).thenExecute(()->c[1]=CameBackTests.back(f,c[1])).thenIdle(60)
+        .thenExecute(()->{h.assertTrue(TheListNight.phase(s,b)==TheListNight.PARTY&&c[1].getUUID().equals(TheListNight.slasher(s,b)),"the four nights over, the town begins again round the friend: "+TheListNight.NAMES[TheListNight.phase(s,b)]);
+            var r=c[1].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(!TheListSite.inAmber(r)&&walked(l,b,c[1].blockPosition().subtract(b),-40,-110,30,-60).stream().anyMatch(x->x.getZ()>-74),"and they are not locked in her house: "+CameBackTests.where(c[1],b));
+            TheListNight.end(l,b);TheListNight.quiet(s,b,true);done();h.succeed();});
+    }
+    @AfterBatch(batch="the_list_friend_first") public static void friendFirstDone(ServerLevel l){done();}
+    /** A hunt night, and the server stops in the middle of it. Back in the game, the hunt is on again, for all but the one who had been struck down by then. */
+    @GameTest(template="empty",batch="the_list_stopped",timeoutTicks=6000)
+    public static void theHuntGoesOnAfterTheServerHasStopped(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var s=l.getServer();ServerPlayer[] c={f.player("list_hunts_on",P)};
+        hold(f,b,TheListPeople.AT);hold(f,b,huddle());
+        h.startSequence().thenWaitUntil(()->{h.assertTrue(f.chunks.ready(),"waiting for the town");TheListPeople.ensure(l,b);})
+        .thenExecute(()->{f.at(c[0],P,-3.5,0,-3.5);h.assertTrue(TheListNights.begin(c[0],b,3),"night three begins");})
+        .thenIdle(100).thenExecute(()->{h.assertTrue(TheListHunt.on(b),"the hunt is on");die(b,TheListPeople.MEL);h.assertTrue(TheListHunt.dead(b,TheListPeople.MEL),"one of the five is dead");})
+        .thenIdle(5).thenExecute(()->{CameBackTests.quits(f,c[0]);LiteraryVignettes.clearAll();f.reload();h.assertTrue(!TheListHunt.on(b),"the server has stopped");c[0]=CameBackTests.back(f,c[0]);})
+        .thenIdle(100).thenExecute(()->{h.assertTrue(TheListHunt.on(b),"the hunt is on again: "+TheListNight.NAMES[TheListNight.phase(s,b)]);TheListNights.clockTo(l,b,TheListNight.LIGHT-1);})
+        .thenIdle(20).thenExecute(()->{h.assertTrue(TheListNight.phase(s,b)==TheListNights.DONE3&&LiteraryVignettes.shared(f.data(),P).getCompound("Night").getInt("Dead")==1<<TheListPeople.MEL,"and at first light the one struck down before it stopped is dead, and nobody else");
+            TheListNight.end(l,b);done();h.succeed();});
+    }
+    /** One of the five dead in the hunt that is on, as the hook would have them. */
+    @SuppressWarnings({"unchecked","rawtypes"})
+    private static void die(BlockPos b,int who){
+        try{var hunts=TheListHunt.class.getDeclaredField("HUNTS");hunts.setAccessible(true);var hunt=((java.util.Map)hunts.get(null)).get(b.asLong());var runners=hunt.getClass().getDeclaredField("runners");runners.setAccessible(true);var runner=((java.util.Map)runners.get(hunt)).get(who);
+            var state=runner.getClass().getDeclaredField("state");state.setAccessible(true);state.set(runner,TheListHunt.State.DEAD);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+    }
+    @AfterBatch(batch="the_list_stopped") public static void stoppedDone(ServerLevel l){done();}
 }

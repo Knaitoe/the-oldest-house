@@ -282,7 +282,7 @@ public final class PittGame {
         if(before==P_SAFE||before==P_WARN||before==P_CRUSH)t.putInt("Draft",t.getInt("Draft")+1);
         int ph=phase(t);
         if(ph!=before)changed(l,b,t,group,ph);
-        for(var p:group){if(SENT.add(p.getUUID())||tick%10==0||ph!=before)send(p,t);}
+        for(var p:group){boolean first=SENT.add(p.getUUID());if(first)shutOff(l,b,t,p);if(first||tick%10==0||ph!=before)send(p,t);}
         // The belay: let go when its holder walks off.
         if(t.hasUUID("Belayer")){var q=s.getPlayerList().getPlayer(t.getUUID("Belayer"));if(q==null||!group.contains(q)||q.position().distanceTo(Vec3.atCenterOf(b.offset(PittCave.BELAY)))>4.5){if(q!=null)cue(q,"You let the line go.");t.remove("Belayer");}}
         for(var p:group)reader(l,b,t,p,ph,tick);
@@ -294,6 +294,18 @@ public final class PittGame {
         if(ph==P_COLLAPSE)collapse(l,b,t,group);
         if(t.getInt("Hatch")>0){int h=t.getInt("Hatch")-1;t.putInt("Hatch",h);if(h==0){var at=b.offset(PittCave.HATCH);var hs=l.getBlockState(at);if(hs.is(Blocks.IRON_TRAPDOOR)&&hs.getValue(TrapDoorBlock.OPEN))l.setBlock(at,hs.setValue(TrapDoorBlock.OPEN,false),Block.UPDATE_ALL);}}
         set(s,t);
+    }
+    /**
+     * 0.4.852: the cave stands as somebody else's visit has it, or was laid for another since this reader was last in the game. Whoever comes back beyond something that visit has shut,
+     * a whole seam, the hole, the alcove's rock or the rubble in the first chimney, or inside it, is on the staging ledge again. A visit of their own is laid as they left it, with nothing shut that they could have got beyond.
+     */
+    static void shutOff(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p){
+        int run=t.getInt("RunVisit");var r=rel(p,b);if(PittCave.onMoor(r)||PittCave.onStaging(r))return;
+        boolean first=r.y<PittCave.ROOM_Y-.6&&r.y>-10.5&&r.x>-1.5&&r.z<-48.5,shut=run>=3?first:run==2?r.x<-5||r.y<PittCave.ROOM_Y-.6&&!first:r.z<PittCave.HOLE.getZ()+.5;
+        for(int z:PittCave.SEAMS){var s=l.getBlockState(b.offset(0,0,z));if(r.z<z+.5&&PittBlock.is(s,PittBlock.Kind.SEAM)&&s.getValue(PittBlock.STAGE)<4)shut=true;}
+        if(!shut)return;
+        HousePackets.send(p,new HouseFadePayload(0,20,30));ComingBack.set(p,l,PittCave.at(b,.5,0,-6.5),180,0);
+        cue(p,"The dark closes, and opens again over the staging ledge. The rock has moved since you were last down there.");
     }
     static void changed(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,int ph){
         for(var p:group){var r=rel(p,b);boolean under=!PittCave.onMoor(r)&&!PittCave.onStaging(r);
@@ -414,7 +426,7 @@ public final class PittGame {
         if(c>COLLAPSE_DELAY&&(c-COLLAPSE_DELAY)%COLLAPSE_STEP==0&&front<PittCave.TOMB_Z0){front++;t.putInt("Front",front);
             var over=b.offset(0,1,front);var s=l.getBlockState(over);if(PittBlock.is(s,PittBlock.Kind.SLAB))l.setBlock(over,s.setValue(PittBlock.STAGE,PINNED),F);
             sound(l,PittCave.at(b,.5,.5,front+.5),PittRegistry.GRIND.get(),1F,.5F);}
-        if(c%15==0){for(var cell:PittCave.RUBBLE_CELLS){var at=b.offset(cell);if(!l.getBlockState(at).isAir())continue;boolean taken=false;for(var p:group)if(p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))taken=true;
+        if(c%15==0){for(var cell:PittCave.RUBBLE_CELLS){var at=b.offset(cell);if(!NavigationAids.isClear(l.getBlockState(at)))continue;boolean taken=false;for(var p:group)if(p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))taken=true;
             if(!taken){l.setBlock(at,PittCave.fit(PittBlock.Kind.RUBBLE,Direction.NORTH),F);break;}}}
         if(c%40==0)sound(l,PittCave.at(b,.5,0,front+.5),PittRegistry.RUMBLE.get(),1.2F,.7F+l.getRandom().nextFloat()*.2F);
         boolean anyoneDeep=false;

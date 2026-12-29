@@ -127,7 +127,7 @@ public final class LongerReturn {
     static boolean talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         switch(stage(own)){
             case NONE->{start(p,a,own);return true;}
-            case ASKED->{Talk.resume(p,LongerRowan.TALK);return true;}
+            case ASKED->{if(!Talk.resume(p,LongerRowan.TALK))start(p,a,own);return true;}
             case ORDINARY_TIME->{if(!Talk.resume(p,LongerRowan.TALK)){begin(p);ordinary(p);}return true;}
             case WASHING,TO_CHAIR->{return true;}
             case DONE->{if(LongerTomorrow.talk(p,a,own))return true;begin(p);line(p,a,LongerTexts.STAY_LONG);Talk.end(p);return true;}

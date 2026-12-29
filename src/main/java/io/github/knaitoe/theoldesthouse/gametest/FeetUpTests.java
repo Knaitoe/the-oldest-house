@@ -754,4 +754,25 @@ public final class FeetUpTests {
             h.succeed();});
     }
     private static int count(ServerPlayer p){int n=0;for(var s:p.getInventory().items)if(s.is(LabyrinthRegistry.CHALK.get()))n+=s.getCount();return n;}
+    /** 0.4.852: a reader who has finished is in the parlour when its door shuts. A hand from within opens it, and it stays open for them. */
+    @GameTest(template="empty",batch="feet_up_parlour",timeoutTicks=3000)
+    public static void theParlourLetsOutWhoeverHasFinished(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.in;ServerPlayer[] p={null};var door=b.offset(FeetUpRooms.PARLOUR_DOOR);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+        .thenExecute(()->{p[0]=f.player("feet_up_done",P);var own=f.own(p[0],P);own.putBoolean(FeetUp.FINISHED,true);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);p[0].teleportTo(l,b.getX()-4.5,b.getY(),b.getZ()-11.5,-90,0);})
+        .thenIdle(5).thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(5)
+        .thenExecute(()->{h.assertTrue(!l.getBlockState(door).getValue(DoorBlock.OPEN),"shut on them");((DoorBlock)l.getBlockState(door).getBlock()).setOpen(p[0],l,l.getBlockState(door),door,true);})
+        .thenIdle(20).thenExecute(()->{h.assertTrue(l.getBlockState(door).getValue(DoorBlock.OPEN),"it stays open to a hand from within");p[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-11.5,90,0);})
+        .thenIdle(5).thenExecute(()->h.assertTrue(!l.getBlockState(door).getValue(DoorBlock.OPEN),"and is shut again once they are out")).thenSucceed();
+    }
+    @AfterBatch(batch="feet_up_parlour") public static void theParlourLetsOutWhoeverHasFinishedDone(ServerLevel l){close();}
+    /** 0.4.852: a string where the armchair comes to help does not keep it away. */
+    @GameTest(template="empty",batch="feet_up_chair_left",timeoutTicks=2400)
+    public static void theArmchairComesOverAString(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+        .thenExecute(()->{h.assertTrue(NavigationAids.placeLine(l,b.offset(FeetUpRooms.HELP_A_NEAR)),"a string lies where it comes to");var p=stand(f,"feet_up_after",new BlockPos(-9,2,-1));p.setYRot(90);p.setYHeadRot(90);p.setXRot(-60);})
+        .thenIdle(FeetUp.HELP_UNSEEN*3).thenExecute(()->h.assertTrue(l.getBlockState(b.offset(FeetUpRooms.HELP_A_NEAR)).equals(FeetUpRooms.helperState())&&l.getBlockState(b.offset(FeetUpRooms.HELP_A_FAR)).isAir(),"unseen, it comes a cell closer: "+l.getBlockState(b.offset(FeetUpRooms.HELP_A_NEAR)))).thenSucceed();
+    }
+    @AfterBatch(batch="feet_up_chair_left") public static void theArmchairComesOverAStringDone(ServerLevel l){close();}
 }

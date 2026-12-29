@@ -10,6 +10,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -578,4 +579,14 @@ public final class NotYetTests {
             done();h.succeed();
         });
     }
+    /** 0.4.852: the server stops while a reader is on the mending table. They had fallen, and were never mended: the plates have to open under them again, or there is no trial for them. */
+    @GameTest(template="empty",batch="not_yet_stopped",timeoutTicks=2400)
+    public static void whoeverWasOnTheTableWhenTheServerStoppedFallsAgain(GameTestHelper h){
+        var f=place(h);ServerPlayer[] p={f.player("not_yet_stopped",P)};var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(5).thenExecute(()->{var own=f.own(p[0],P);own.putBoolean("Fallen",true);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);f.at(p[0],P,-14.5,.69,-26.5);CameBackTests.quits(f,p[0]);LiteraryVignettes.clearAll();f.reload();p[0]=CameBackTests.back(f,p[0]);})
+        .thenIdle(20).thenExecute(()->{body(h,p[0]);p[0].teleportTo(l,b.getX()-1.5,b.getY(),b.getZ()-4.5,180,0);p[0].connection.resetPosition();})
+        .thenWaitUntil(()->h.assertTrue(NotYetMending.held(p[0]),"the floor opens under them and takes them: "+where(p[0],b)))
+        .thenWaitUntil(()->h.assertTrue(!NotYetMending.held(p[0])&&f.own(p[0],P).getInt("Mended")==1,"and they are mended: "+where(p[0],b))).thenExecute(()->{done();h.succeed();});
+    }
+    @AfterBatch(batch="not_yet_stopped") public static void stoppedDone(ServerLevel l){done();}
 }

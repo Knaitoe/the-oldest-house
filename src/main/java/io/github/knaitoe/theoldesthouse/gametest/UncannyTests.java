@@ -501,5 +501,14 @@ public final class UncannyTests {
             .thenSucceed();
     }
     @AfterBatch(batch="uncanny_unread_foyer") public static void unreadFoyerDone(ServerLevel l){close();}
-
+    /** 0.4.852: a mark in the way dug to the cellar's key does not keep the key from anybody. */
+    @GameTest(template="empty",batch="uncanny_key_left",timeoutTicks=2400)
+    public static void aMarkInTheDugOutWayDoesNotKeepTheKey(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("cellar_after",place);var l=f.level(place);var b=f.base(place);f.chunks.hold(l,IndianLakeRooms.bounds(b,place));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"cellar loaded")).thenExecute(()->{f.source(p,place);f.at(p,place,.5,-5,-17);
+            for(int z=-18;z>=UncannyRooms.KEY_CAVITY.getZ();z--)for(int y=-5;y<=-4;y++)l.setBlock(b.offset(0,y,z),Blocks.AIR.defaultBlockState(),3);
+            boolean drawn=false;for(int z=-18;z>=UncannyRooms.KEY_CAVITY.getZ()&&!drawn;z--)for(var side:List.of(Direction.EAST,Direction.WEST,Direction.DOWN))if(!drawn)drawn=NavigationAids.placeChalk(l,b.offset(0,-4,z),side,Direction.NORTH);h.assertTrue(drawn,"somebody has drawn on the wall of it");})
+        .thenIdle(12).thenExecute(()->h.assertTrue(f.own(p,place).getBoolean("KeyReleased"),"the key is there")).thenSucceed();
+    }
+    @AfterBatch(batch="uncanny_key_left") public static void aMarkInTheDugOutWayDoesNotKeepTheKeyDone(ServerLevel l){close();}
 }

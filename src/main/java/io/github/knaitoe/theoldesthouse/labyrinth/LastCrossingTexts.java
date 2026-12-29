@@ -106,6 +106,7 @@ public final class LastCrossingTexts {
     public static final String SURGE_CALL="Below! Somebody get down to the intake!";
     public static final String GRIPPED_CALL="It's got hold of someone! Get them up!";
     public static final String UP_HERE="Get them up here, into the light.";
+    public static final String GALLERY_OUT="The old gallery is shut up again behind you. You come up the stair into the gauge room.";
     public static final String FLOODED_CALL="We've lost the lower floor. Shut the isolation valve by the landing!";
     public static final String ISOLATED="That'll hold us. Stay up here.";
     public static final String NIGHT_ANSWER="Keep the upper landing. Keep each other where you can see them. It'll get light.";

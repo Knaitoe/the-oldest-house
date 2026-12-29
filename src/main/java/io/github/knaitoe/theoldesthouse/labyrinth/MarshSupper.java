@@ -542,7 +542,7 @@ public final class MarshSupper {
         var l=server.getLevel(HouseDimensions.OUTSIDE);if(l==null)return;
         var b=SceneInstances.base(server,PLACE,Math.max(0,SceneInstances.kept(LabyrinthData.get(server),carrier,PLACE)));if(b==null)return;var s=supper(b);
         if(s==null||s.stage>=OVER||!s.propsOut||!Chunks.here(l,b.offset(MarshSupperSite.KEYS)))return;
-        if(l.getBlockState(b.offset(MarshSupperSite.KEYS)).isAir())l.setBlock(b.offset(MarshSupperSite.KEYS),MarshBlock.of(MarshBlock.Kind.KEYS,Direction.EAST),Block.UPDATE_CLIENTS);
+        if(NavigationAids.isClear(l.getBlockState(b.offset(MarshSupperSite.KEYS))))l.setBlock(b.offset(MarshSupperSite.KEYS),MarshBlock.of(MarshBlock.Kind.KEYS,Direction.EAST),Block.UPDATE_CLIENTS);
     }
     private static final Set<UUID> CLAPPER=new HashSet<>();
     /** A reader carrying the Marsh dinner bell's clapper: the doors to outside places come up for them a little more often. */

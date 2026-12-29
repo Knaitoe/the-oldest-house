@@ -341,7 +341,7 @@ public final class HouseReadPorch {
             if(!t.contains("MilkFrom")){int from=Math.min(t.contains("SatAt")?t.getInt("SatAt")+40:Integer.MAX_VALUE,t.contains("InAt")?t.getInt("InAt")+MILK_UNSAT:Integer.MAX_VALUE);if(age>=from)t.putInt("MilkFrom",age);}
             if(t.contains("MilkFrom")&&age<t.getInt("MilkFrom")+100){
                 if(!walk(cook,b,at(b,SHOULDER),90)){cook.gesture(CARRY);return;}
-                if(!t.getBoolean("Milk")){var cell=b.offset(MILK_AT);if(p.serverLevel().getBlockState(cell).isAir()){put(p.serverLevel(),b,MILK_AT,HouseReadRooms.part(HouseReadPropBlock.Part.MILK));heard(p,SoundEvents.GLASS_PLACE,cell,.5f,1.3f);}t.putBoolean("Milk",true);}
+                if(!t.getBoolean("Milk")){var cell=b.offset(MILK_AT);if(NavigationAids.isClear(p.serverLevel().getBlockState(cell))){put(p.serverLevel(),b,MILK_AT,HouseReadRooms.part(HouseReadPropBlock.Part.MILK));heard(p,SoundEvents.GLASS_PLACE,cell,.5f,1.3f);}t.putBoolean("Milk",true);}
                 cook.gesture(STILL);look(cook,Vec3.atCenterOf(b.offset(MILK_AT)),true);return;
             }
             boolean shoulder=t.contains("SatAt")&&age>=t.getInt("SatAt")+40&&age<t.getInt("SatAt")+120;
@@ -596,7 +596,7 @@ public final class HouseReadPorch {
     /** Somewhere for the ball: on the grass, thrown, in the dog's mouth or in the reader's things. If it is none of those (it lay
      *  where the dog would not go until it was gone), it is back on the grass where it started. */
     private static void keepBall(ServerPlayer p,BlockPos b,CompoundTag t){
-        var l=p.serverLevel();var at=b.offset(BALL_AT);if(l.getBlockState(at).is(HouseReadRegistry.FITTING.get())||!l.getBlockState(at).isAir())return;
+        var l=p.serverLevel();var at=b.offset(BALL_AT);if(l.getBlockState(at).is(HouseReadRegistry.FITTING.get())||!NavigationAids.isClear(l.getBlockState(at)))return;
         var w=dog(p,t);if(w!=null&&!w.getMainHandItem().isEmpty())return;
         if(!l.getEntitiesOfClass(ItemEntity.class,HouseReadRooms.bounds(b,HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())).isEmpty())return;
         for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(HouseReadRegistry.BALL.get()))return;
@@ -608,7 +608,7 @@ public final class HouseReadPorch {
         var l=p.server.getLevel(HouseReadSites.Room.PORCH.dimension());if(l==null)return;var b=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);
         if(t.hasUUID("Dog")&&l.getEntity(t.getUUID("Dog")) instanceof Wolf w)w.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         for(var e:l.getEntitiesOfClass(ItemEntity.class,HouseReadRooms.bounds(b,HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())))e.discard();
-        if(l.getBlockState(b.offset(BALL_AT)).isAir())put(l,b,BALL_AT,HouseReadRooms.part(HouseReadPropBlock.Part.BALL));
+        if(NavigationAids.isClear(l.getBlockState(b.offset(BALL_AT))))put(l,b,BALL_AT,HouseReadRooms.part(HouseReadPropBlock.Part.BALL));
     }
 
     /** The mailbox's letter, on the action bar. */

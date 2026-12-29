@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -131,6 +132,8 @@ public final class TheListNight {
         int dead;
         /** 0.4.729: which of the five have left town on an earlier night, warned off; the town does not make them again either. */
         int left;
+        /** 0.4.852: and which of them have died, or gone, in the hunt that is on: it is written into the two above at first light, or when the hunt has to be begun again. */
+        int fell,fled;
         final Set<UUID> riders=new LinkedHashSet<>();@Nullable UUID pickup,sedan;int sent;
         /** 0.4.852: ticks that the one he picked has been in the seed house with somebody else. */
         int crowd;
@@ -145,14 +148,14 @@ public final class TheListNight {
         var n=NIGHTS.get(b.asLong());if(n!=null)return n;
         var t=LiteraryVignettes.shared(LabyrinthData.get(s),TheList.PLACE,copy(s,b)).getCompound("Night");
         if(!t.contains("Phase"))return null;
-        n=new Night(b);n.slasher=t.hasUUID("Slasher")?t.getUUID("Slasher"):null;n.phase=t.getInt("Phase");n.since=t.getInt("Since");n.time=t.getDouble("Time");n.asked=t.getBoolean("Asked");n.bed=t.getBoolean("Bed");n.dead=t.getInt("Dead");n.left=t.getInt("Left");
+        n=new Night(b);n.slasher=t.hasUUID("Slasher")?t.getUUID("Slasher"):null;n.phase=t.getInt("Phase");n.since=t.getInt("Since");n.time=t.getDouble("Time");n.asked=t.getBoolean("Asked");n.bed=t.getBoolean("Bed");n.dead=t.getInt("Dead");n.left=t.getInt("Left");n.fell=t.getInt("Fell");n.fled=t.getInt("Fled");
         for(var r:t.getList("Riders",Tag.TAG_INT_ARRAY))n.riders.add(NbtUtils.loadUUID(r));
         NIGHTS.put(b.asLong(),n);return n;
     }
     static void save(MinecraftServer s,Night n){
         var d=LabyrinthData.get(s);int copy=copy(s,n.base);var w=LiteraryVignettes.shared(d,TheList.PLACE,copy);
         var t=new CompoundTag();if(n.slasher!=null)t.putUUID("Slasher",n.slasher);
-        t.putInt("Phase",n.phase);t.putInt("Since",n.since);t.putDouble("Time",n.time);t.putBoolean("Asked",n.asked);t.putBoolean("Bed",n.bed);t.putInt("Dead",n.dead);t.putInt("Left",n.left);
+        t.putInt("Phase",n.phase);t.putInt("Since",n.since);t.putDouble("Time",n.time);t.putBoolean("Asked",n.asked);t.putBoolean("Bed",n.bed);t.putInt("Dead",n.dead);t.putInt("Left",n.left);t.putInt("Fell",n.fell);t.putInt("Fled",n.fled);
         var r=new ListTag();for(var id:n.riders)r.add(NbtUtils.createUUID(id));t.put("Riders",r);
         w.put("Night",t);LiteraryVignettes.shared(d,TheList.PLACE,copy,w);
     }
@@ -229,7 +232,8 @@ public final class TheListNight {
         if(TheListNights.owed(p,n,own)){TheListNights.begin(p,n);return;}
         // 0.4.721: a town whose four nights are over, come into by a reader who has theirs to come and nobody else in, begins again round
         // them. 0.4.826: and one whose reader is not on the server, when they were let in to it (closed); no other is taken from its reader.
-        boolean given=n.phase==TheListNights.OVER||n.slasher==null||!n.slasher.equals(p.getUUID())&&p.server.getPlayerList().getPlayer(n.slasher)==null;
+        // 0.4.852: and where the server allows no more towns only, as closed has it: a friend who is the first of them back in the game goes on in the night that is on, and nobody's nights are lost for it.
+        boolean given=n.phase==TheListNights.OVER||n.slasher==null||!n.slasher.equals(p.getUUID())&&p.server.getPlayerList().getPlayer(n.slasher)==null&&SceneInstances.copies(LabyrinthData.get(p.server),TheList.PLACE)>=SceneInstances.cap();
         if(given&&owed&&TheList.readers(p.serverLevel(),b).stream().allMatch(q->q==p)){end(p.serverLevel(),b);anew(p,b,own);return;}
         if(n.phase>=HOME2){TheListDen.hour(p,n);return;}
         if(n.phase==PARTY)TheList.cue(p,TheListTexts.PARTY_HEARD);
@@ -366,7 +370,7 @@ public final class TheListNight {
         for(int i=0;i<PROPS.length;i++){
             var at=b.offset(PROPS[i]);var st=l.getBlockState(at);
             var want=PROP_STAGE[i]<0?TheListBlock.of(TheListBlock.Kind.LOT,PROP_FACE[i],4):TheListBlock.of(TheListBlock.Kind.PARTY,PROP_FACE[i],PROP_STAGE[i]);
-            if(out){if(!st.equals(want)&&(st.isAir()||TheListBlock.is(st,TheListBlock.Kind.WEED)))l.setBlock(at,want,3);}
+            if(out){if(!st.equals(want)&&(NavigationAids.isClear(st)||TheListBlock.is(st,TheListBlock.Kind.WEED)))l.setBlock(at,want,3);}
             else if(st.equals(want))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
         }
         var beam=b.offset(BEAM);var st=l.getBlockState(beam);
@@ -439,14 +443,21 @@ public final class TheListNight {
     }
     /** In there, or in the doorway, where the door would roll shut on them. */
     static boolean inOrUnderDoor(Vec3 r){return inSeedHouse(r)||r.x>DOOR_X-1.3&&r.x<DOOR_X+2.3&&r.z>=TheListSite.SEED_S&&r.z<TheListSite.SEED_S+1.3&&r.y>-.5&&r.y<3;}
+    /** Whether a door in town stands shut, and whole. */
+    private static boolean shut(ServerLevel l,BlockPos b,BlockPos lower){var s=l.getBlockState(b.offset(lower));return s.getBlock() instanceof DoorBlock&&!s.getValue(DoorBlock.OPEN)&&!s.is(TheListRegistry.BROKEN_DOOR.get());}
     /** Whether that door is shut, all three columns of it. */
     static boolean doorShut(ServerLevel l,BlockPos b){for(int i=-1;i<=1;i++)if(!TheListBlock.is(l.getBlockState(b.offset(DOOR_X+i,0,TheListSite.SEED_S)),TheListBlock.Kind.SEED))return false;return true;}
     /**
      * 0.4.852: behind that door, while it is shut, nobody is but the one it was shut on. Nothing else in town ever opens it, so that a friend who had slipped in at the last moment was in there for good. Whoever is too quick for the count, or will not come out, or is back in the game in there on
      * another night, is out in front of the door again; and if Deek is there to see it he says so.
+     * So it is with the drive-in's stand, whose door stands shut again at first light, and with Amber's house until the night she opens it: whoever is in there then, or is back in the game in there, is out in front.
      */
     static void out(ServerLevel l,BlockPos b,List<ServerPlayer> here){
+        var now=night(l.getServer(),b);boolean amber=now==null||now.phase<=HOME2;
         for(var q:here){
+            var r=q.position().subtract(Vec3.atLowerCornerOf(b));
+            if(amber&&TheListSite.inAmber(r)&&shut(l,b,TheListSite.AMBER_FRONT)&&shut(l,b,TheListSite.AMBER_BACK))ComingBack.set(q,l,Vec3.atBottomCenterOf(b.offset(TheListSite.AMBER_FRONT.south(2))),q.getYRot(),q.getXRot());
+            else if(TheListHunt.inStand(r)&&(!TheListHunt.on(b)||ComingBack.justNow(q))&&shut(l,b,TheListHunt.STAND_DOOR))ComingBack.set(q,l,Vec3.atBottomCenterOf(b.offset(TheListHunt.STAND_DOOR.offset(1,0,1))),q.getYRot(),q.getXRot());
             if(!inSeedHouse(q.position().subtract(Vec3.atLowerCornerOf(b)))||locked(q)||!doorShut(l,b))continue;
             var to=at(b,RIDERS[0]);q.teleportTo(l,to.x,to.y,to.z,q.getYRot(),q.getXRot());q.setDeltaMovement(Vec3.ZERO);
             var n=night(l.getServer(),b);var deek=n!=null&&n.phase==SHUT?TheListPeople.find(l,b,TheListPeople.DEEK):null;
@@ -464,7 +475,7 @@ public final class TheListNight {
             var cell=b.offset(west+i,y,z);var want=i<open?Blocks.AIR.defaultBlockState():panel;
             if(!l.getBlockState(cell).equals(want))l.setBlock(cell,want,Block.UPDATE_ALL);
             var rail=b.offset(DOOR_X+2+i,y,z+1);var st=l.getBlockState(rail);
-            if(i<open&&st.isAir())l.setBlock(rail,panel,Block.UPDATE_ALL);
+            if(i<open&&NavigationAids.isClear(st))l.setBlock(rail,panel,Block.UPDATE_ALL);
             else if(i>=open&&st.equals(panel))l.setBlock(rail,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
         }
     }

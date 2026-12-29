@@ -352,4 +352,17 @@ public final class LastSwimmerTests {
             .thenSucceed();
     }
     @AfterBatch(batch="swim_friend") public static void friendDone(ServerLevel l){close();}
+    /** 0.4.852: the ten seconds are from the first time they are told, however slowly the strap is pulled. Told again after more than twenty, they were given another ten each time, and somebody treading water kept the pool open for good. */
+    @GameTest(template="empty",batch="swim_slow_hand",timeoutTicks=2400)
+    public static void aSlowHandOnTheStrapIsNotKeptWaitingForGood(GameTestHelper h){
+        var f=fixture(h);var p=f.player("slow_hauls",P);var q=f.player("slow_treads",P);var b=f.base(P);var l=f.level(P);
+        h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-16,b.getY()-8,b.getZ()-47,b.getX()+16,b.getY()+11,b.getZ()+2)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the pool is resident")).thenExecute(()->{at(f,p,.5,-10.5,180);at(f,q,-12.5,-20.5,90);})
+            .thenWaitUntil(()->h.assertTrue(LastSwimmer.tick(b)>5&&swimmers(l,b)==1,"the pool is closing"))
+            .thenExecute(()->{q.teleportTo(l,b.getX()-5.5,b.getY()-1.5,b.getZ()-33.5,180,0);for(int i=1;i<SwimmerSite.COLUMNS;i++){LastSwimmer.hurry(b,LastSwimmer.HAUL_GAP+1);haul(f,p);}
+                LastSwimmer.hurry(b,LastSwimmer.HAUL_GAP+1);haul(f,p);h.assertTrue(!LastSwimmer.closed(b),"it waits for whoever is in the water");})
+            .thenIdle(5).thenExecute(()->{h.assertTrue(SwimmerSite.inWater(q.position().subtract(Vec3.atLowerCornerOf(b))),"they stay in it");LastSwimmer.hurry(b,420);haul(f,p);h.assertTrue(LastSwimmer.closed(b),"the next pull, twenty-one seconds on, closes it");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="swim_slow_hand") public static void aSlowHandOnTheStrapIsNotKeptWaitingForGoodDone(ServerLevel l){close();}
 }

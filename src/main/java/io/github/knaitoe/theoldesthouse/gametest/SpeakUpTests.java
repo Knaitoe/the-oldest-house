@@ -177,4 +177,19 @@ public final class SpeakUpTests {
             })
             .thenSucceed();
     }
+    /** 0.4.852: whoever loses the connection at the table finds it laid again, and not an empty room. */
+    @GameTest(template="empty",batch="speak_up_back",timeoutTicks=3000)
+    public static void theTableIsLaidAgainForWhoeverComesBackToIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=SpeakUp.PLACE;var l=f.in;var b=f.base(place);
+        var a=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(l,new AABB(a.minX(),a.minY(),a.minZ(),a.maxX()+1,a.maxY()+1,a.maxZ()+1));
+        ServerPlayer[] p={NativeTestPlayers.survival(h,"supper_gone")};f.players.add(p[0]);
+        java.util.function.IntSupplier there=()->l.getEntitiesOfClass(LiteraryActor.class,SpeakUp.room(b).inflate(2),x->x.owner().map(p[0].getUUID()::equals).orElse(false)).size();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the dining room is resident")).thenExecute(()->{
+            SpeakUp.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);enterEveryQuietRoom(f.data(),p[0].getUUID());
+            p[0].teleportTo(l,b.getX()-2.5,b.getY(),b.getZ()-8.5,-90,0);p[0].hasChangedDimension();p[0].setDeltaMovement(Vec3.ZERO);SpeakUp.arrived(p[0],place);})
+        .thenWaitUntil(()->h.assertTrue(there.getAsInt()==5&&SpeakUp.record(f.data(),p[0].getUUID()).getInt("T")>30,"supper is on"))
+        .thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(10).thenExecute(()->{h.assertTrue(there.getAsInt()==0,"nobody sits there for a reader who has gone");p[0]=CameBackTests.back(f,p[0]);})
+        .thenIdle(100).thenExecute(()->{var t=SpeakUp.record(f.data(),p[0].getUUID());h.assertTrue(there.getAsInt()==5&&t.getBoolean("Here")&&t.getInt("T")>0,"all of them are there again, and it goes on: "+there.getAsInt()+" "+t);}).thenSucceed();
+    }
+    @AfterBatch(batch="speak_up_back") public static void theTableIsLaidAgainForWhoeverComesBackToItDone(ServerLevel l){if(active!=null){active.close();active=null;}Talk.clearAll();}
 }

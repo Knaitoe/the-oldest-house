@@ -146,6 +146,8 @@ public final class TallGrass {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var f=FIELDS.computeIfAbsent(b.asLong(),k->new Field(b));
         if(f.end>=LETTING_OUT&&!own.getBoolean("Completed"))own.putBoolean("Partway",true);
+        // 0.4.852: let out once, and then gone before the end of it: the road is another day's, and the grass has them to lose again. It counted no more for them, and no car ever came.
+        if(f.end<LETTING_OUT&&!own.getBoolean("Completed"))own.remove("LetOut");
         var d=LabyrinthData.get(p.server);
         var age=HouseRead.value(d,p.getUUID(),HouseRead.Trait.AGE,false);own.putString("GrassRadio",age.equals("ANALOG")||age.equals("TRANSITIONAL")?"tape":"phone");
         var home=HouseRead.value(d,p.getUUID(),HouseRead.Trait.HOME,true);if(!home.isEmpty())own.putString("GrassHome",home);

@@ -101,7 +101,7 @@ public final class ClosingHallSite {
         int closed=0;
         for(int z=FAR_Z;z<=NEAR_Z;z++)for(int x=-HALF;x<=HALF;x++)for(int y=0;y<HIGH;y++){
             if(!closed(stage,x,y,z))continue;var at=b.offset(x,y,z);
-            if(!l.getBlockState(at).isAir()||spared.test(at))continue;
+            if(!NavigationAids.isClear(l.getBlockState(at))||spared.test(at))continue;
             l.setBlock(at,ash(),F);closed++;
         }
         if(stage>=1&&stage<9&&l.getBlockState(b.offset(TUNNEL_IN,0,SQUEEZE_Z)).is(ash().getBlock()))l.setBlock(b.offset(TUNNEL_IN,0,SQUEEZE_Z),Blocks.AIR.defaultBlockState(),F);

@@ -1508,4 +1508,13 @@ public final class GoodNightOutTests {
         h.assertTrue(DanielEntity.softened(DanielEntity.RECOGNIZE,0)==0,"it comes up slowly");
         h.assertTrue(looking>.99F&&Math.abs(looking-whimpering)<.01F,"and does not drop back as the sound begins: "+looking+" then "+whimpering);h.succeed();
     }
+    /** 0.4.852: strings where the crates are dragged to do not keep them before the service door. */
+    @GameTest(template="empty",batch="good_night_left",timeoutTicks=2400)
+    public static void aCrateIsDraggedOverAString(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_after",P)).thenIdle(10).thenExecute(()->{var l=f.level(P);var b=f.base(P);
+            for(var cell:ClubSite.ASIDE){l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),3);h.assertTrue(NavigationAids.placeChalk(l,b.offset(cell),Direction.UP,Direction.NORTH),"somebody has drawn at "+cell);}
+            stand(p[0],10.5,-6.5);h.assertTrue(hand(p[0],ClubSite.CRATES[0]),"a hand on a crate");h.assertTrue(at(f,ClubSite.CRATES[0]).isAir(),"it is dragged aside: "+at(f,ClubSite.CRATES[0]));ClubSite.put(l,b);}));
+    }
+    @AfterBatch(batch="good_night_left") public static void aCrateIsDraggedOverAStringDone(ServerLevel l){close();}
 }

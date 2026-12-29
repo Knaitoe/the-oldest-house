@@ -202,4 +202,18 @@ public final class ClosingHallTests {
             }).thenSucceed();
     }
     @AfterBatch(batch="closing_pair") public static void pairDone(ServerLevel l){close();}
+    /** 0.4.852: two quit in the hall, and it closes behind their friend: the one back before the squeeze has filled and the one back after it stand on the step inside the way in. */
+    @GameTest(template="empty",batch="closing_came_back",timeoutTicks=4000)
+    public static void nobodyComesBackIntoTheClosedHall(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("closing_gone_a",P),f.player("closing_gone_b",P)};var friend=f.player("closing_friend",P);var b=f.base(P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+        .thenExecute(()->{kid(friend,"Chad");kid(friend,"Daisy");f.at(p[0],P,.5,0,-30.5);f.at(p[1],P,.5,0,-30.5);begin(f,friend);})
+        .thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Run"),"it has started"))
+        .thenExecute(()->{ClosingHall.TEST_HOLD=true;ClosingHall.stage(friend,1);f.at(p[0],P,.5,0,-20.5);f.at(p[1],P,-6.5,0,-2.5);}).thenIdle(2)
+        .thenExecute(()->{for(var one:p)CameBackTests.quits(f,one);f.at(friend,P,-12.5,0,-3.5);}).thenIdle(2).thenExecute(()->{ClosingHall.stage(friend,9);h.assertTrue(!set(f).getBoolean("Over"),"shut, and the squeeze is not");p[0]=CameBackTests.back(f,p[0]);})
+        .thenIdle(80).thenExecute(()->h.assertTrue(p[0].isAlive()&&!p[0].isInWall()&&p[0].getHealth()==p[0].getMaxHealth(),"the one back before it is over: "+CameBackTests.where(p[0],b)))
+        .thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Over"),"the squeeze is filled")).thenExecute(()->p[1]=CameBackTests.back(f,p[1])).thenIdle(100)
+        .thenExecute(()->h.assertTrue(p[1].isAlive()&&!p[1].isInWall()&&p[1].getHealth()==p[1].getMaxHealth()&&friend.isAlive(),"the one back after it: "+CameBackTests.where(p[1],b))).thenSucceed();
+    }
+    @AfterBatch(batch="closing_came_back") public static void nobodyComesBackIntoTheClosedHallDone(ServerLevel l){close();}
 }

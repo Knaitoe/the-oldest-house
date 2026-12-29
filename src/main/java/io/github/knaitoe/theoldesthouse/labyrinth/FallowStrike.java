@@ -471,6 +471,13 @@ public final class FallowStrike {
         FallowRoad.afresh(l,b);
         if(Chunks.here(l,b.offset(FallowSite.WELL_W,0,FallowSite.WELL_S))&&Fallow.cellarOpen(l,b))Fallow.cellarDoors(l,b,false);
     }
+    /** 0.4.852: nobody is meant in a pad's shaft, and nothing in it is a way up: whoever is down there all the same, or is back in the game down there under the lid of another afternoon, is on the track before the gate. */
+    static void outOfTheShaft(ServerLevel l,Fallow.Site s,List<ServerPlayer> here){
+        for(var p:here){
+            var r=rel(s,p);if(r.y>-1.5||r.y<-6||p.isSpectator())continue;
+            for(var pad:new BlockPos[]{FallowSite.PAD_A,FallowSite.PAD_B})if(r.x>pad.getX()-3&&r.x<pad.getX()+4&&r.z>pad.getZ()-3&&r.z<pad.getZ()+4){ComingBack.set(p,l,Vec3.atBottomCenterOf(s.base.offset(pad.south(FallowSite.PAD_HALF+2))),p.getYRot(),p.getXRot());break;}
+        }
+    }
     static void tv(ServerLevel l,BlockPos b,int stage){
         var at=b.offset(FallowSite.TV);if(!Chunks.here(l,at))return;var st=l.getBlockState(at);
         if(FallowBlock.is(st,FallowBlock.Kind.TV)&&st.getValue(FallowBlock.STAGE)!=stage)l.setBlock(at,st.setValue(FallowBlock.STAGE,stage),3);

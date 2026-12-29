@@ -1404,5 +1404,17 @@ public final class GoatmanTests {
             int count=WitnessAccount.count(current,a.getUUID());GoatmanVignette.tick(f.server);h.assertTrue(WitnessAccount.count(current,a.getUUID())==count,"the ending cannot farm repeated resolutions");h.succeed();
         });
     }
-
+    private static Fixture another0852;
+    /** 0.4.852: somebody who had their own evening quits in the trailer in the morning, and comes back in another's night. The door is shut then, and no hand of theirs opens it: they are at the head of the trail. */
+    @GameTest(template="empty",batch="goat_anothers_night",timeoutTicks=2400)
+    public static void whoeverComesBackIntoAnothersNightIsAtTheHeadOfTheTrail(GameTestHelper h){
+        another0852=new Fixture(h,31300);var f=another0852;ServerPlayer[] a={f.nativePlayer("goat_had_theirs")};var friend=f.nativePlayer("goat_has_theirs");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
+        WitnessAccount.resolve(LabyrinthData.get(f.server),a[0].getUUID(),WitnessAccount.Story.GOATMAN,"counted_right");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the scene's native entity sections are ready")).thenExecute(()->{f.indoors(a[0]);var at=a[0].position();var id=a[0].getUUID();f.players.remove(a[0]);f.nativePlayers.remove(a[0]);NativeTestPlayers.remove(a[0]);
+            h.assertTrue(GoatmanVignette.enter(friend),"another's evening begins");f.night(List.of(friend),200,true);
+            a[0]=NativeTestPlayers.survival(h,"goat_had_theirs",id);f.players.add(a[0]);f.nativePlayers.add(a[0]);a[0].teleportTo(f.l,at.x,at.y,at.z,180,0);a[0].hasChangedDimension();})
+        .thenIdle(20).thenExecute(()->{var r=f.rel(a[0]);h.assertTrue(f.run().getInt("Phase")==GoatmanVignette.VIGIL&&!f.run().getCompound("Cohort").contains(a[0].getUUID().toString()),"it is that evening's night, and not theirs");
+            h.assertTrue(r.z>-3&&Math.abs(r.x-.5)<1&&!a[0].isInWall(),"they are at the head of the trail: "+r);h.assertTrue(f.rel(friend).z<-50,"and the one whose night it is is not");}).thenSucceed();
+    }
+    @AfterBatch(batch="goat_anothers_night") public static void cleanAnothersNight(ServerLevel l){if(another0852!=null){another0852.close();another0852=null;}}
 }

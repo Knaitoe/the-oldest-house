@@ -87,7 +87,7 @@ public final class LabyrinthLighting {
         if(level.players().stream().anyMatch(p->p.getCamera().distanceToSqr(from.getCenter())<16*16))return false;
         var state=level.getBlockState(from);
         if(state.is(Blocks.LECTERN)&&level.getBlockEntity(from) instanceof LecternBlockEntity original){
-            if(!level.isEmptyBlock(to)||level.getBlockState(to.below()).getCollisionShape(level,to.below()).isEmpty())return false;
+            if(!NavigationAids.isClear(level.getBlockState(to))||level.getBlockState(to.below()).getCollisionShape(level,to.below()).isEmpty())return false;
             var book=original.getBook();int page=original.getPage();
             original.setBook(ItemStack.EMPTY);level.setBlock(from,Blocks.AIR.defaultBlockState(),FLAGS|Block.UPDATE_SUPPRESS_DROPS);
             level.setBlock(to,state.setValue(LecternBlock.FACING,Direction.EAST),FLAGS);

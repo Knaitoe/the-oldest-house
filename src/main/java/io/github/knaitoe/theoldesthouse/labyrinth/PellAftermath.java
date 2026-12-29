@@ -93,6 +93,7 @@ public final class PellAftermath {
             if(!h.fresh||!loaded(l,b))return false;
             dress(l,b,h,want);now=want;
         }
+        if(now==Kind.EMPTY&&l.getGameTime()%20==0)ladders(l,b);
         for(var p:here){
             if(p.isSpectator()||!Aftermath.counted(p,PLACE))continue;
             var own=PellHouse.own(p);
@@ -132,6 +133,7 @@ public final class PellAftermath {
             PellWeek.rope(l,b,false);
             for(int x=PellSite.WATER_W;x<=PellSite.WATER_E;x++)for(int z=PellSite.WATER_N;z<=PellSite.WATER_S;z++)
                 for(int y=PellSite.floor(z)+1;y<=-1;y++)BuildBlocks.set(l,b.offset(x,y,z),AIR,F);
+            ladders(l,b);
             gate(l,b,2);
             BuildBlocks.set(l,b.offset(SIGN),PellThing.of(PellThing.Kind.FOR_SALE,Direction.SOUTH,0),F);
             BuildBlocks.set(l,b.offset(MARKS),PellThing.of(PellThing.Kind.MARKS_AFTER,Direction.SOUTH,0),F);
@@ -142,6 +144,11 @@ public final class PellAftermath {
             gate(l,b,1);
             BuildBlocks.set(l,b.offset(MARKS),PellThing.of(PellThing.Kind.MARKS_AFTER,Direction.SOUTH,1),F);
         }
+    }
+    /** 0.4.852: the pool with no water in it is two blocks deep, and four, and its walls are tile: a ladder stands at either end. A house left empty before has them set up the next time somebody is there. */
+    private static void ladders(ServerLevel l,BlockPos b){
+        for(int z:new int[]{-82,-89})for(int y=PellSite.floor(z)+1;y<=-1;y++){var at=b.offset(PellSite.WATER_E,y,z);
+            if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,net.minecraft.world.level.block.Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING,Direction.WEST),F);}
     }
     /** The house as it always was, for somebody who has not had their ending: the visit, beginning again, dresses it for its day. */
     static void undress(ServerLevel l,BlockPos b,PellPeople.Household h,Kind kind){
@@ -196,6 +203,11 @@ public final class PellAftermath {
         if(!st.is(PellRegistry.FITTING.get()))return false;
         var door=PellSite.doorAt(l,b,rel);
         if(door==null||!PellSite.onLot(new Vec3(door.getX()+.5,0,door.getZ()+.5))||door.equals(PellSite.SLIDER.west()))return false;
+        // 0.4.852: from inside, they let whoever is in there out.
+        if(kind==Kind.KEPT){
+            if(PellHouse.letOut(p,l,b,door))return true;
+            if(door.equals(PellSite.JUNE_DOOR)&&PellSite.inJunesRoom(p.position().subtract(b.getX(),b.getY(),b.getZ()))){PellHouse.toggle(l,b,door);return true;}
+        }
         if(door.equals(PellSite.POOL_GATE)){
             if(kind==Kind.KEPT){PellHouse.cue(p,PellTexts.POOL_GATE);return true;}
             boolean open=PellBlock.open(st);gate(l,b,open?0:2);

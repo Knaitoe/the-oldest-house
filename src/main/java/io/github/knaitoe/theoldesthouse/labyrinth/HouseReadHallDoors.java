@@ -151,7 +151,7 @@ public final class HouseReadHallDoors {
     }
     private static void turn(net.minecraft.server.level.ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.TURNED,true),F);}
     private static void put(net.minecraft.server.level.ServerLevel l,BlockPos at,HouseReadPropBlock.Part part,HouseReadHall.Flat flat){
-        if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);
+        if(NavigationAids.isClear(l.getBlockState(at)))BuildBlocks.set(l,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);
     }
 
     // ------------------------------------------------------------------------------------------------ 0.4.783: the door behind

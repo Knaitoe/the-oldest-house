@@ -242,7 +242,7 @@ public final class PittCave {
     /** The collapse's rubble, dropped along the round room's sides (never its middle, never on anyone), or cleared. */
     public static final List<BlockPos> RUBBLE_CELLS=List.of(new BlockPos(5,ROOM_Y,-43),new BlockPos(4,ROOM_Y,-45),new BlockPos(5,ROOM_Y,-47),new BlockPos(-3,ROOM_Y,-49),new BlockPos(4,ROOM_Y,-49),
         new BlockPos(5,ROOM_Y+1,-43),new BlockPos(5,ROOM_Y,-49),new BlockPos(3,ROOM_Y,-50),new BlockPos(-4,ROOM_Y,-41),new BlockPos(5,ROOM_Y,-44));
-    public static void rubble(ServerLevel l,BlockPos b,boolean fallen){for(var c:RUBBLE_CELLS){var s=BuildBlocks.state(l,b.offset(c));if(fallen?s.isAir():PittBlock.is(s,RUBBLE))set(l,b,c,fallen?fit(RUBBLE,Direction.NORTH):AIR);}}
+    public static void rubble(ServerLevel l,BlockPos b,boolean fallen){for(var c:RUBBLE_CELLS){var s=BuildBlocks.state(l,b.offset(c));if(fallen?NavigationAids.isClear(s):PittBlock.is(s,RUBBLE))set(l,b,c,fallen?fit(RUBBLE,Direction.NORTH):AIR);}}
 
     // ------------------------------------------------------------------------------------------------ where the reader is
     /** Every cell crawled on hands and knees: the Tomb, and the three squeezes of each chimney. */

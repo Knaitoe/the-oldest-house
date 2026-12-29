@@ -1152,6 +1152,12 @@ public final class HarriganVignette {
             return;
         }
 
+        // 0.4.852: his study was laid again for the next reader over the chapel somebody quit the game in. What is left of it behind the back wall has no way out.
+        if (!data.state(room()).getBoolean("FuneralHome0505")) for (ServerPlayer player : visitors)
+            if (player.isAlive() && !player.isSpectator() && player.getZ() < base.getZ() + FUNERAL_DOOR.getZ()) {
+                io.github.knaitoe.theoldesthouse.network.HousePackets.send(player, new io.github.knaitoe.theoldesthouse.network.HouseFadePayload(0, 10, 24));
+                ComingBack.set(player, interior, Vec3.atBottomCenterOf(base.north(2)), 180, 0);
+            }
         ensureProps(interior,base,visit);
         var harrigan = harrigan(interior, base, phaseFor(data, visit));
         if (visit == 1 && !completed(data)) {

@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -430,4 +431,20 @@ public final class ColdRoomTests {
             done();
         }).thenSucceed();
     }
+    /** 0.4.852: the one taken leaves the game at the foot of the steps, from where nothing leads into the house. When they are back while the night is still kept, they are brought in as they would have been; and whoever is back down there when there is no such night any more is in the kitchen too. */
+    @GameTest(template="empty",batch="cold_room_foot",timeoutTicks=3000)
+    public static void whoeverIsTakenAndQuitsAtTheFootOfTheStepsIsBroughtIn(GameTestHelper h){
+        var f=place(h);ServerPlayer[] p={f.player("cold_quits",P)};var q=f.player("cold_sits_up",P);var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(5).thenExecute(()->{ColdRoom.ensure(l,b);ColdRoom.arrive(p[0],b,f.own(p[0],P));ColdRoom.arrive(q,b,f.own(q,P));})
+        .thenWaitUntil(()->h.assertTrue(ColdRoom.find(l,b,ColdRoom.PRIEST)!=null,"the priest is in the house"))
+        .thenExecute(()->{kneel(p[0],l,b,-16.5);f.click(p[0],P,ColdSite.BOOK);}).thenIdle(2).thenExecute(()->toPage(l,b,ColdRite.PAGES,p[0]))
+        .thenExecute(()->p[0].teleportTo(l,b.getX()+1.5,b.getY()+5,b.getZ()-16.5,90,30)).thenIdle(2)
+        .thenExecute(()->{ColdNight.riteNow(l,b);if(Talk.waiting(p[0],ColdEnd.OFFER))Talk.choose(p[0],ColdTexts.KEEP_READING);h.assertTrue(Talk.waiting(p[0],ColdEnd.LAST),"they are asked");Talk.choose(p[0],ColdTexts.TAKE_ME);})
+        .thenIdle(ColdEnd.AT_FOOT+4).thenExecute(()->{h.assertTrue(Math.abs(p[0].getY()-b.getY()-ColdSite.FOOT_Y)<1.01,"at the foot of the steps: "+CameBackTests.where(p[0],b));CameBackTests.quits(f,p[0]);})
+        .thenIdle(ColdEnd.IN_KITCHEN).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(20)
+        .thenExecute(()->{h.assertTrue(in(p[0],b,ColdSite.KITCHEN),"back in the game, they are in the kitchen: "+CameBackTests.where(p[0],b));
+            f.at(p[0],P,ColdSite.FOOT.getX()+.5,ColdSite.FOOT.getY(),ColdSite.FOOT.getZ()+.5);CameBackTests.quits(f,p[0]);LiteraryVignettes.clearAll();ColdNight.stopped(null);f.reload();p[0]=CameBackTests.back(f,p[0]);})
+        .thenIdle(20).thenExecute(()->{h.assertTrue(in(p[0],b,ColdSite.KITCHEN),"and so they are after the server has stopped: "+CameBackTests.where(p[0],b));done();h.succeed();});
+    }
+    @AfterBatch(batch="cold_room_foot") public static void footDone(ServerLevel l){done();}
 }

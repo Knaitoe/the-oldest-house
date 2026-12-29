@@ -1525,6 +1525,9 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             var thread=pawThread(f,p);story=thread.getCompound("Story");story.putInt("KnockT",ThreeFingers.KNOCK_AT);thread.put("Story",story);savePaw(f,p,thread);
             f.click(peer,place,ThreeFingers.FRONT_DOOR);
             h.assertTrue(pawStory(f,p).getInt("Stage")==ThreeFingers.KNOCKING&&heard(peer,"He isn't knocking for you"),"it is not the friend's door to open");
+            // 0.4.852: a friend who was out on the mill road when the knocking began is let in by it all the same; there is no other way off the road.
+            f.at(peer,place,2.5,0,-18.5);f.look(peer,f.base(place).offset(ThreeFingers.FRONT_DOOR));NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(peer,InteractionHand.MAIN_HAND,f.base(place).offset(ThreeFingers.FRONT_DOOR),new BlockHitResult(f.base(place).offset(ThreeFingers.FRONT_DOOR).getCenter(),Direction.NORTH,f.base(place).offset(ThreeFingers.FRONT_DOOR),false)));
+            h.assertTrue(peer.getZ()-f.base(place).getZ()>-16&&peer.getZ()-f.base(place).getZ()<-15&&f.in.noCollision(peer,peer.getBoundingBox())&&pawStory(f,p).getInt("Stage")==ThreeFingers.KNOCKING&&!f.in.getBlockState(f.base(place).offset(ThreeFingers.FRONT_DOOR)).getValue(DoorBlock.OPEN),"a friend left out on the road is let in, the door is shut and the knocking goes on: "+peer.position().subtract(Vec3.atLowerCornerOf(f.base(place))));
             f.click(p,place,ThreeFingers.FRONT_DOOR);var own=f.own(p,place);story=pawStory(f,p);
             h.assertTrue(own.getBoolean("Ready")&&"opened_the_door_onto_the_empty_road".equals(own.getString("Outcome"))&&story.getInt(ThreeFingers.FINGERS)==0&&WitheredPawItem.fingers(pawOf(p,story))==0&&story.getInt("Stage")==ThreeFingers.DONE,"the holder opens it onto nobody, and the last finger goes down without a wish");
             var tf=WitnessAccount.Story.THREE_FINGERS;
@@ -2155,6 +2158,19 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         h.onEachTick(()->{if(!watching[0])return;var a=elkKiller(f,p);if(a!=null&&a.swinging&&a.swingTime==1)chops[0]++;});
     }
     @AfterBatch(batch="literary_elk_work") public static void elkWorkDone(ServerLevel l){close();}
-
-
+    /** 0.4.852: the killer is ashore already, and nobody else is there any more. One who had left the game in the cabin at the very beginning is hunted when they are back in it, and not left aboard with nothing after them. */
+    @GameTest(template="empty",batch="literary_elk_aboard",timeoutTicks=2400)
+    public static void aReaderWhoComesBackAboardAloneIsHuntedToo(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("ashore_and_gone",place);var peer=f.player("asleep_aboard",place);var shore=ElkCarcassMap.standAt(-32,-100);var b=f.base(place);
+        f.chunks.hold(f.out,new AABB(Vec3.atLowerCornerOf(b.offset(shore)),Vec3.atLowerCornerOf(b.offset(shore))).inflate(40,10,40));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null,"the one killer and the shore are here")).thenExecute(()->{
+            elkAshore(f,p);f.at(p,place,shore.getX()+.5,shore.getY(),shore.getZ()+.5);p.setOnGround(true);
+            ElkHunt.group(List.of(p));h.assertTrue(elkKiller(f,p).getPersistentData().getBoolean("ElkOnLand"),"he has come ashore after the first");
+            f.leave(p);var own=f.own(peer,place);own.putInt("ElkStage",ElkHunt.ABOARD);own.putBoolean("ElkResetPending",false);LiteraryVignettes.save(f.data(),peer.getUUID(),place,own);
+            f.at(peer,place,.5,ElkCarcassMap.MAIN,-3.5);ElkHunt.group(List.of(peer));
+            h.assertTrue(f.own(peer,place).getInt("ElkStage")==ElkHunt.HUNTED,"the one who was aboard all along is hunted: "+f.own(peer,place)+", "+elkKiller(f,peer).getPersistentData());
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="literary_elk_aboard") public static void elkAboardDone(ServerLevel l){close();}
 }

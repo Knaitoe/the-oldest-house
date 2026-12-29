@@ -392,7 +392,7 @@ public final class DeerRoad {
         var s=scene(p.server);if(s==null||!onRoad(p))return false;var l=(ServerLevel)s.getLevel();
         var at=clicked.above();var r=Vec3.atBottomCenterOf(at).subtract(Vec3.atLowerCornerOf(s.base()));
         boolean road=r.x>DeerRoadSite.ROAD_W-1&&r.x<DeerRoadSite.SHOULDER+2&&r.z>s.carZ+3&&r.z<s.carZ+16&&Math.abs(r.y)<.6;
-        if(!road||!l.getBlockState(at).isAir()){say(p,"It wants the road behind the car, where traffic will come up on it.");return true;}
+        if(!road||!NavigationAids.isClear(l.getBlockState(at))){say(p,"It wants the road behind the car, where traffic will come up on it.");return true;}
         l.setBlock(at,DeerRoadBlock.of(DeerRoadBlock.Kind.TRIANGLE,Direction.SOUTH),F);stack.shrink(1);s.triangleSet=true;
         var o=own(p);o.putBoolean("DeerSetTriangle",true);save(p,o);say(p,"The triangle stands on the road behind the car, its face to the bend.");s.sync();return true;
     }

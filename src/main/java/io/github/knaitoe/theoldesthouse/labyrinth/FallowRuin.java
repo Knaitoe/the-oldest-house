@@ -169,7 +169,7 @@ public final class FallowRuin {
     /** A leaf of the cellar doors, shut or thrown back, with the fall of the store on it; its curb on its own side. */
     private static void cover(ServerLevel l,BlockPos b,int x,int z,Direction facing){
         var p=b.offset(x,0,z);if(!Chunks.here(l,p))return;var s=l.getBlockState(p);
-        if(!(s.isAir()||FallowBlock.is(s,FallowBlock.Kind.CELLAR)||FallowBlock.is(s,FallowBlock.Kind.CELLAR_OPEN)))return;
+        if(!(NavigationAids.isClear(s)||FallowBlock.is(s,FallowBlock.Kind.CELLAR)||FallowBlock.is(s,FallowBlock.Kind.CELLAR_OPEN)))return;
         // Left open, the doors' well has nothing over it; a head come up the steps into it keeps it clear.
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(p),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
         BuildBlocks.set(l,p,FallowBlock.of(FallowBlock.Kind.RUBBLE,facing,FallowBlock.ON_DOORS),F);
@@ -257,7 +257,7 @@ public final class FallowRuin {
     }
     /** Rubble put only where there is nothing, and never where a body stands. */
     private static void put(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){
-        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||!l.getBlockState(p).isAir())return;
+        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||!NavigationAids.isClear(l.getBlockState(p)))return;
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(p),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
         BuildBlocks.set(l,p,s,F);
     }

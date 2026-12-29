@@ -189,7 +189,7 @@ public final class DareInTheDark {
         if(s.getBlock() instanceof DoorBlock d)d.setOpen(null,l,s,door,true);
         p.connection.send(new ClientboundStopSoundPacket(DareRegistry.BREATH.getId(),SoundSource.AMBIENT));cue(p,DareRegistry.SLAM.get(),Vec3.atCenterOf(door),1,.9F);
         for(var kid:new LiteraryActor[]{kidA(p),kidB(p)})if(kid!=null)kid.discard();
-        int i=0;for(var rel:List.of(DareRooms.KID_A,DareRooms.KID_B)){var cell=b.offset(rel);if(l.getBlockState(cell).isAir())l.setBlock(cell,DareFittingBlock.of(DareFittingBlock.Kind.SHEET,i==0?Direction.NORTH:Direction.EAST,i),Block.UPDATE_ALL);i++;}
+        int i=0;for(var rel:List.of(DareRooms.KID_A,DareRooms.KID_B)){var cell=b.offset(rel);if(NavigationAids.isClear(l.getBlockState(cell)))l.setBlock(cell,DareFittingBlock.of(DareFittingBlock.Kind.SHEET,i==0?Direction.NORTH:Direction.EAST,i),Block.UPDATE_ALL);i++;}
         own.putBoolean(BURST,true);own.putBoolean(HOLDING,false);own.putDouble(LAST_X,p.getX());
     }
     /** Back into the hall: the glass breaks behind the reader, the stairwell door opens, and the account is ready. */

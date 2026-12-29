@@ -271,4 +271,17 @@ public final class DeliveryPassageTests {
         h.assertTrue(stuck==0,stuck+" moves of "+moves+" shut somebody in, e.g. "+example);
         h.succeed();
     }
+    /** 0.4.852: a string on the cages' track stops none of them, and does not keep them from being put back. */
+    @GameTest(template="empty",batch="delivery_left",timeoutTicks=2400)
+    public static void aStringOnTheTrackStopsNoCage(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();h.assertTrue(cage(f,-1,-5)&&NavigationAids.placeLine(f.level,f.at(-1,0,-6)),"a string lies behind the first cage");
+            var p=f.reader("cage_after",-.5,-3.5);DeliveryPassage.handle(f.level,f.at(-1,1,-5),p);h.assertTrue(!cage(f,-1,-5)&&cage(f,-1,-6),"it goes a block north over it");
+            h.assertTrue(NavigationAids.placeLine(f.level,f.at(-1,0,-5)),"and a string where it stood");p.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()+.5,0,0);
+            f.level.getEntities((net.minecraft.world.entity.Entity)null,new AABB(f.at(-1,0,-5)).expandTowards(0,1,0),e->true).forEach(net.minecraft.world.entity.Entity::discard);
+            h.assertTrue(DeliveryPassage.canReset(f.level,f.base),"the empty hall can put its cages back");
+        });
+    }
+    @AfterBatch(batch="delivery_left") public static void aStringOnTheTrackStopsNoCageDone(ServerLevel l){close();}
 }

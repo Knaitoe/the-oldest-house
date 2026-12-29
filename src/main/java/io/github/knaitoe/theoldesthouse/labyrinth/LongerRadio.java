@@ -189,6 +189,9 @@ public final class LongerRadio {
         Talk.line(p,"",LongerTexts.LISTENING);line(p,a,LongerTexts.HAVE_BEEN);Talk.line(p,"",LongerTexts.CHANGING);line(p,a,LongerTexts.I_KNOW);
         line(p,a,LongerTexts.SHARP);
         stage(p,own,PUSHED);w.leg=0;w.via=0;a.gesture(LongerRowan.WALK);
+        askPushed(p);
+    }
+    private static void askPushed(ServerPlayer p){
         Talk.ask(p,Talk.reply(LongerTexts.NOT_MUSIC,r->pushed(r)),Talk.reply(LongerTexts.WHY_MATTER,r->pushed(r)),
             Talk.act(LongerTexts.LET_PASS,LongerRadio::letPass),Talk.reply(LongerTexts.SORRY,r->pushed(r)));
     }
@@ -240,7 +243,7 @@ public final class LongerRadio {
         switch(st){
             case NONE->{askOn(p,a,own);return true;}
             case ASK_ON->{Talk.begin(p,LongerRowan.TALK,LongerTexts.ROWAN);line(p,a,LongerTexts.PUT_IT_ON);Talk.end(p);return true;}
-            case LEAVE_ASK,PUSHED,REPAIR_ASK,INVITE_ASK->{if(!Talk.resume(p,LongerRowan.TALK)){if(st==LEAVE_ASK)leaveAsk(p,a,own);else if(st==REPAIR_ASK)repair(p,a,own);else if(st==INVITE_ASK)invite(p,a,own);}return true;}
+            case LEAVE_ASK,PUSHED,REPAIR_ASK,INVITE_ASK->{if(!Talk.resume(p,LongerRowan.TALK)){if(st==LEAVE_ASK)leaveAsk(p,a,own);else if(st==PUSHED){Talk.begin(p,LongerRowan.TALK,LongerTexts.ROWAN);line(p,a,LongerTexts.SHARP);askPushed(p);}else if(st==REPAIR_ASK)repair(p,a,own);else if(st==INVITE_ASK)invite(p,a,own);}return true;}
             case PASSING->{repair(p,a,own);return true;}
             case TO_INVITE->{invite(p,a,own);return true;}
             case UP->{return true;}

@@ -252,7 +252,7 @@ public final class LodgingComplete {
             l.sendParticles(ParticleTypes.WHITE_ASH,from.getX()+.5,from.getY()+.6,from.getZ()+.2,12,.3,.3,.1,0);in.putInt("ChairSteps",9);return;
         }
         var to=from.north();
-        if(!l.getBlockState(to).isAir()||!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new net.minecraft.world.phys.AABB(to)).isEmpty())return;
+        if(!NavigationAids.isClear(l.getBlockState(to))||!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new net.minecraft.world.phys.AABB(to)).isEmpty())return;
         l.setBlock(to,st,3);l.setBlock(from,Blocks.AIR.defaultBlockState(),3);in.putInt("ChairSteps",in.getInt("ChairSteps")+1);
         l.playSound(null,to,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,.8F,.5F);
     }

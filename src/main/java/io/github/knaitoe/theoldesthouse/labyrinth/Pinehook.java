@@ -485,6 +485,8 @@ public final class Pinehook {
     }
     static void started(ServerPlayer p){var r=runOf(p);if(r!=null&&r.firstPart<0)r.firstPart=r.tick;}
     static void arrival(ServerLevel l,Run r,List<ServerPlayer> here){
+        // 0.4.852: the slip gate opens from outside and the iron door to nobody's hand. Whoever quit in the boathouse and is back in the game on another weekend is out in front of it.
+        if(!r.slipOpen)for(var p:here){var q=p.position().subtract(Vec3.atLowerCornerOf(r.base));if(!p.isSpectator()&&q.y<3&&PinehookSite.inBoathouse(q))ComingBack.set(p,l,Vec3.atLowerCornerOf(r.base).add(PinehookSite.BOAT_FRONT),p.getYRot(),p.getXRot());}
         if(r.firstPart<0)return;
         boolean all=true;for(var p:here)if(!p.isSpectator()&&!own(p).contains("Part"))all=false;
         if(all||r.tick-r.firstPart>=GATHER_WAIT){r.phase=EVENING;r.evening=0;}
@@ -752,7 +754,7 @@ public final class Pinehook {
         r.evidence=true;
     }
     /** Nothing in the way: air, or a tuft of grass or a fern, which gives way. */
-    static boolean open(net.minecraft.world.level.block.state.BlockState st){return st.isAir()||st.is(net.minecraft.tags.BlockTags.REPLACEABLE);}
+    static boolean open(net.minecraft.world.level.block.state.BlockState st){return NavigationAids.isClear(st)||st.is(net.minecraft.tags.BlockTags.REPLACEABLE);}
     static void decal(ServerLevel l,Run r,BlockPos rel,Kind kind,Direction f){if(open(at(l,r,rel)))set(l,r.base,rel,PinehookBlock.of(kind,f,0));}
 
     // ------------------------------------------------------------------------------------------------ 0.4.367, the crisis
@@ -1098,7 +1100,7 @@ public final class Pinehook {
                 case "tie"->{r.tieTaken=false;decal(l,r,PinehookSite.DOCK_TIE,Kind.TIE,Direction.NORTH);}
                 case "oars"->{var st=at(l,r,PinehookSite.RACK);stage(l,r,PinehookSite.RACK,PinehookBlock.stage(st)&~1);}
                 case "hook"->{var st=at(l,r,PinehookSite.RACK);stage(l,r,PinehookSite.RACK,PinehookBlock.stage(st)&~2);}
-                case "paddle"->{r.paddleTaken=false;if(at(l,r,PinehookSite.PADDLE).isAir())set(l,r.base,PinehookSite.PADDLE,PinehookBlock.of(Kind.PADDLE,Direction.WEST,0));}
+                case "paddle"->{r.paddleTaken=false;if(NavigationAids.isClear(at(l,r,PinehookSite.PADDLE)))set(l,r.base,PinehookSite.PADDLE,PinehookBlock.of(Kind.PADDLE,Direction.WEST,0));}
                 case "key"->r.keyTaken=false;
                 case "envelope"->{r.envelopeTaken=false;stage(l,r,PinehookSite.SAFE,1);}
                 default->{}

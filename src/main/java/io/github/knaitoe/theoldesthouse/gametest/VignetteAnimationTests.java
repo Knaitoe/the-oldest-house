@@ -704,4 +704,16 @@ public final class VignetteAnimationTests {
             });
     }
     @AfterBatch(batch="literary_movie_original") public static void movieOriginalDone(ServerLevel l){close();}
+    /** 0.4.852: pulled through the ice, and gone from the game under it. The hole is mended when nobody is at the lake; back in the water under whole ice, they find it open over them. */
+    @AfterBatch(batch="literary_winter_came_back") public static void winterCameBackDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="literary_winter_came_back",timeoutTicks=3000)
+    public static void theHoleIsOpenOverWhoeverComesBackUnderTheIce(GameTestHelper h){
+        var f=fixture(h);var place=LabyrinthPlace.WINTER_LAKE;ServerPlayer[] p={f.player("winter_under",place)};var b=f.base(place);winterChunks(f,b);var cell=new BlockPos(-13,-1,-25);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lake is resident")).thenIdle(20)
+            .thenExecute(()->{var k=WinterPropBlock.kind(f.out.getBlockState(b.offset(cell)));h.assertTrue(k!=null&&k.ice(),"whole ice there: "+f.out.getBlockState(b.offset(cell)));f.at(p[0],place,-12.5,-3,-24.5);h.assertTrue(p[0].isInWater()||!f.out.getFluidState(p[0].blockPosition()).isEmpty(),"in the water under it");CameBackTests.quits(f,p[0]);})
+            .thenIdle(150).thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);p[0].setNoGravity(true);})
+            .thenIdle(20).thenExecute(()->{for(int y=-2;y<=1;y++)h.assertTrue(f.out.getBlockState(b.offset(cell.getX(),y,cell.getZ())).getCollisionShape(f.out,b.offset(cell.getX(),y,cell.getZ())).isEmpty(),"the way up is open over them at "+y+": "+f.out.getBlockState(b.offset(cell.getX(),y,cell.getZ())));
+                CameBackTests.quits(f,p[0]);})
+            .thenIdle(160).thenExecute(()->{var k=WinterPropBlock.kind(f.out.getBlockState(b.offset(cell)));h.assertTrue(k!=null&&k.ice(),"and it is mended once they have gone: "+f.out.getBlockState(b.offset(cell)));}).thenSucceed();
+    }
 }

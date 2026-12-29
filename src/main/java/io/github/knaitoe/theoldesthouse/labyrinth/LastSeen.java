@@ -875,6 +875,12 @@ public final class LastSeen {
     static boolean free(ServerLevel l,BlockPos at,net.minecraft.world.level.block.state.BlockState st){
         return st.isAir()||st.canBeReplaced()||st.getCollisionShape(l,at).isEmpty()&&!st.hasBlockEntity()&&!(st.getBlock() instanceof LastSeenBlock);
     }
+    /** 0.4.852: once the ring is whole, with nobody in it, whoever is back in the game in the playground is outside it, by where the gap in the hedge was. Nothing in there opens, and it stands through the night. */
+    static void outOfTheRing(ServerLevel l,Day d,List<ServerPlayer> here){
+        if(!d.meshed||!d.fence.isEmpty()||d.tick%10!=0)return;
+        for(var p:here){var r=p.position().subtract(Vec3.atLowerCornerOf(d.base));
+            if(r.x>6&&r.x<21&&r.z>-38&&r.z<-21&&r.y>-1&&LastSeenBlock.is(l.getBlockState(d.base.offset(13,0,-21)),LastSeenBlock.Kind.FENCE))ComingBack.set(p,l,Vec3.atBottomCenterOf(d.base.offset(13,0,-19)),p.getYRot(),p.getXRot());}
+    }
     static boolean ringed(Vec3 r){return r.x>5&&r.x<22&&r.z>-39&&r.z<-20;}
     /** One cell of the fence put up: 1 if it went up, 0 if something built there leaves it out (a post, a bench: the fence meets it), -1 if
      * someone is standing in it (not one standing at its edge, as Lautaro stands at the old gap) and it must wait. */
@@ -1379,6 +1385,7 @@ public final class LastSeen {
             if(fresh){if(!loaded(l,d))continue;d.fresh=false;start(l,d,here);}
             d.tick++;d.since++;
             if(fresh||d.tick%20==0)strays(l,d);
+            outOfTheRing(l,d,here);
             walk(l,d,here);
             if(d.number<2)morning(l,d,here);else if(d.number>=AFTER)after(l,d,here);else if(d.number>=NIGHT)night(l,d,here);else secondDay(l,d,here);
             holding(l,d);

@@ -261,7 +261,7 @@ public final class NightCollection {
                 open=open||Occupancy.anyone(l,new AABB(b.getX()+x,b.getY(),b.getZ()+z,b.getX()+x+1,b.getY()+3,b.getZ()+z+1).deflate(1e-3));
                 for(int y=0;y<=2;y++){var c=new BlockPos(x,y,z);var at=b.offset(c);var s=l.getBlockState(at);int w=c.equals(CollectionSite.panel(k,0))?0:c.equals(CollectionSite.panel(k,1))?1:-1;
                     if(open){if(s.is(Blocks.BARRIER)||CollectionBlock.is(s,CollectionBlock.Kind.PANEL))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
-                    else if(s.isAir()||w>=0&&s.is(Blocks.BARRIER))l.setBlock(at,w>=0?CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,(t.getInt("Panels")&bit(w))!=0?1:0):Blocks.BARRIER.defaultBlockState(),Block.UPDATE_CLIENTS);}}
+                    else if(NavigationAids.isClear(s)||w>=0&&s.is(Blocks.BARRIER))l.setBlock(at,w>=0?CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,(t.getInt("Panels")&bit(w))!=0?1:0):Blocks.BARRIER.defaultBlockState(),Block.UPDATE_CLIENTS);}}
             gap|=open;}
         if(gap)t.putBoolean("Gap",true);else t.remove("Gap");
     }
@@ -473,7 +473,7 @@ public final class NightCollection {
             default->{}
         }
     }
-    static void place(ServerLevel l,BlockPos b,BlockPos rel){var at=b.offset(rel);if(l.getBlockState(at).isAir())l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.BIN,net.minecraft.core.Direction.SOUTH),Block.UPDATE_CLIENTS);}
+    static void place(ServerLevel l,BlockPos b,BlockPos rel){var at=b.offset(rel);if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.BIN,net.minecraft.core.Direction.SOUTH),Block.UPDATE_CLIENTS);}
     static void sound(List<ServerPlayer> group,Vec3 at,SoundEvent s,float volume,float pitch){for(var q:group)if(q.position().distanceTo(at)<24)heard(q,at,s,volume,pitch);}
     /** Something the collectors have in hand: the bin, or the thing put out. */
     static void held(ServerLevel l,BlockPos b,CompoundTag t,String key,BlockState state){
@@ -616,7 +616,7 @@ public final class NightCollection {
         if(held>=0){
             if(l.getBlockState(b.offset(rel)).getBlock() instanceof FenceGateBlock)return false;
             var home=Vec3.atBottomCenterOf(CollectionSite.binHome(held));var r=rel(p,b);
-            if(Math.hypot(r.x-home.x,r.z-home.z)>2.5||!l.getBlockState(b.offset(CollectionSite.binHome(held))).isAir()){cue(p,CollectionTexts.NOT_HERE);return true;}
+            if(Math.hypot(r.x-home.x,r.z-home.z)>2.5||!NavigationAids.isClear(l.getBlockState(b.offset(CollectionSite.binHome(held))))){cue(p,CollectionTexts.NOT_HERE);return true;}
             setDown(p,b,t,held,own);world(p.server,t);return true;
         }
         if(t.getBoolean("AtStop"))for(int w=0;w<2;w++)if(rel.equals(CollectionSite.panel(t.getInt("Stop"),w))){boolean r=panel(p,b,t,w,own);world(p.server,t);return r;}

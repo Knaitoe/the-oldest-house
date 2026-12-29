@@ -233,10 +233,10 @@ public final class SettlingFloor {
         boolean inside=rel.getX()>=-3&&rel.getX()<=3&&rel.getZ()<=-2&&rel.getZ()>=-25&&rel.getY()==0;
         var under=l.getBlockState(dest.below());
         boolean floor=SettlingBlock.is(under,BOARD)||under.is(Blocks.STONE_BRICKS);
-        boolean clear=l.getBlockState(dest).isAir()&&l.getEntitiesOfClass(LivingEntity.class,new AABB(dest),e->e.isAlive()&&!e.isSpectator()).isEmpty();
+        boolean clear=NavigationAids.isClear(l.getBlockState(dest))&&l.getEntitiesOfClass(LivingEntity.class,new AABB(dest),e->e.isAlive()&&!e.isSpectator()).isEmpty();
         if(!inside||!floor||!clear){PuzzleRooms.say(p,"The cabinet won't go that way.");return;}
         int depth=SettlingBlock.is(under,BOARD)?under.getValue(SettlingBlock.STAGE):0;
-        l.setBlock(pos,air(),FLAGS);l.setBlock(dest,s.setValue(SettlingBlock.STAGE,depth),FLAGS);
+        l.setBlock(pos,air(),FLAGS);l.setBlock(dest,s.setValue(SettlingBlock.STAGE,depth),FLAGS);NavigationAids.wipe(l,pos);
         l.playSound(null,dest,PuzzleRegistry.SETTLING_SCRAPE.get(),SoundSource.BLOCKS,.8F,.9F+l.random.nextFloat()*.2F);
         PuzzleRooms.say(p,"You lean into the cabinet. It grinds a foot along the boards. It is very heavy.");
     }

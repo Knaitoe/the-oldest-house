@@ -4,6 +4,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -233,4 +234,17 @@ public final class FoldingRoomTests {
         return (spot==null?seq:Afoot.walk(h,seq,"to pull the sideboard from "+from.toShortString(),()->new Afoot(who[0],b).to(spot[0],0,spot[1]))).thenExecute(()->{Hand.on(h,who[0],b.offset(from),"the sideboard on "+from.toShortString());
             h.assertTrue(is(who[0].serverLevel(),b.offset(to),FoldBlock.Kind.SIDEBOARD),"pulled from "+who[0].position().subtract(Vec3.atLowerCornerOf(b))+", the sideboard comes from "+from.toShortString()+" to "+to.toShortString());});
     }
+    /** 0.4.852: a string on the floor of the partition's next place, and a mark drawn on the partition itself, hold nothing up. It said that something stopped it, for good. */
+    @GameTest(template="empty",batch="folding_room_left",timeoutTicks=2400)
+    public static void neitherAStringNorAMarkStopsAPartition(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var p=NativeTestPlayers.survival(h,"folding_after");f.players.add(p);var q=FoldingRooms.EARLY_P;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            FoldingRooms.buildEarly(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);h.assertTrue(FoldingRooms.at(l,b,q)==-13,"it stands against its north stop");
+            h.assertTrue(NavigationAids.placeLine(l,b.offset(0,0,-12))&&NavigationAids.placeChalk(l,b.offset(q.x0(),0,-12),Direction.UP,Direction.NORTH),"a string and a mark lie on the floor before it");
+            var drawn=b.offset(1,1,-14);h.assertTrue(NavigationAids.placeChalk(l,drawn,Direction.NORTH,Direction.EAST),"and somebody has drawn on it");
+            stand(p,l,b,.5,-15.5,0);hand(h,p,b,q,look->true,-12,"it rumbles along its track over both");
+            h.assertTrue(!l.getBlockState(drawn).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get()),"what was drawn on it is not left hanging where it stood");
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="folding_room_left") public static void neitherAStringNorAMarkStopsAPartitionDone(ServerLevel l){deepDone(l);}
 }

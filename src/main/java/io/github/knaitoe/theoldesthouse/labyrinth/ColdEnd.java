@@ -147,7 +147,8 @@ public final class ColdEnd {
         var r=n.rite;if(r.taken==null||r.home)return;
         long k=l.getGameTime()-r.takenAt;
         var p=l.getServer().getPlayerList().getPlayer(r.taken);
-        if(p==null||p.level()!=l){if(k>IN_KITCHEN)r.home=true;return;}
+        // 0.4.852: whoever leaves the game while they are out there is not home; they are brought in when they are back.
+        if(p==null||p.level()!=l)return;
         if(k==AT_WINDOW){put(p,b,WINDOW,net.minecraft.core.Direction.NORTH.toYRot());ColdRoom.cue(p,ColdTexts.AT_WINDOW);}
         else if(k==FADE_OUT)HousePackets.send(p,new HouseFadePayload(10,30,30));
         else if(k==AT_FOOT){put(p,b,ColdSite.FOOT,net.minecraft.core.Direction.SOUTH.toYRot());ColdRoom.cue(p,ColdTexts.AT_FOOT);}

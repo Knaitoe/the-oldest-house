@@ -568,4 +568,15 @@ public final class WaxworksTests {
             done();h.succeed();
         });
     }
+    /** 0.4.852: whoever saves and quits in the middle of the night shift is back in a museum that had forgotten it was there: the lent light was taken from them, and every new shift was dropped two seconds after it had begun. */
+    @GameTest(template="empty",batch="waxworks_came_back",timeoutTicks=3000)
+    public static void theNightShiftIsThereForWhoeverComesBack(GameTestHelper h){
+        var f=place(h);ServerPlayer[] p={f.player("wax_comes_back",P)};var l=f.level(P);var b=f.base(P);WaxShift.forget(l,b);
+        Runnable hands=()->{p[0].setNoGravity(true);f.click(p[0],P,WaxSite.LOCKERS[0]);f.click(p[0],P,WaxSite.TIMECLOCK);};
+        h.startSequence().thenIdle(5).thenWaitUntil(()->{Waxworks.ensure(l,b);for(int who=0;who<Waxworks.FIGURES;who++)h.assertTrue(Waxworks.find(l,b,who)!=null,"figure "+who);})
+            .thenExecute(hands).thenIdle(40).thenExecute(()->{h.assertTrue(WaxNight.has(p[0])&&WaxShift.night(b)!=null,"the first evening goes on");CameBackTests.quits(f,p[0]);})
+            .thenIdle(260).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+            .thenIdle(100).thenExecute(hands).thenIdle(60).thenExecute(()->{h.assertTrue(WaxNight.has(p[0])&&WaxShift.night(b)!=null,"back in the game, a light and a card again, the evening goes on: light "+WaxNight.has(p[0])+", night "+(WaxShift.night(b)!=null));done();h.succeed();});
+    }
+    @net.minecraft.gametest.framework.AfterBatch(batch="waxworks_came_back") public static void cameBackDone(ServerLevel l){done();}
 }

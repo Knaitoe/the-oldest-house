@@ -742,4 +742,15 @@ public final class NightCollectionTests {
                 .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(NightCollection.FAVOR),"the favor, this evening: "+own.getString("Outcome"));
                     h.assertTrue(own.getInt("Bins")==3&&own.getInt("Opened")==0,"only what they did tonight: "+own.getInt("Bins")+" bins, "+own.getInt("Opened")+" panels");});});
     }
+    /** 0.4.852: a string on number five's place for its bin does not keep the bin from being brought back. */
+    @GameTest(template="empty",batch="collection_left",timeoutTicks=3000)
+    public static void aBinIsSetDownOverAString(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_after",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));var l=f.level(P);var home=f.base(P).offset(CollectionSite.binHome(4));
+                l.setBlock(home,Blocks.AIR.defaultBlockState(),3);l.setBlock(f.base(P).offset(CollectionSite.kerbSpot(4)),CollectionBlock.of(CollectionBlock.Kind.BIN,Direction.SOUTH),3);
+                h.assertTrue(NavigationAids.placeChalk(l,home,Direction.UP,Direction.NORTH),"somebody has drawn where the bin goes");
+                stand(p[0],CollectionSite.path(4)-1.5,0,-8.5);h.assertTrue(hand(p[0],CollectionSite.kerbSpot(4)),"a hand on the bin at the curb");stand(p[0],CollectionSite.path(4)-1.5,0,-13.5);})
+            .thenIdle(2).thenExecute(()->{hand(p[0],CollectionSite.binHome(4).below());h.assertTrue(bin(f,CollectionSite.binHome(4)),"set down by its porch: "+at(f,CollectionSite.binHome(4)));}));
+    }
+    @AfterBatch(batch="collection_left") public static void aBinIsSetDownOverAStringDone(ServerLevel l){close();}
 }
