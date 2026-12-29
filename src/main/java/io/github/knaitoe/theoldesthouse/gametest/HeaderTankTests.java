@@ -200,7 +200,7 @@ public final class HeaderTankTests {
         var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var pit=HeaderTanks.EARLY_PIT;var p=NativeTestPlayers.survival(h,"tank_after");f.players.add(p);var valve=b.offset(HeaderTanks.EARLY_VALVE);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
             HeaderTanks.buildEarly(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);h.assertTrue(HeaderTanks.level(l,b,pit)==1,"a layer of water in the pit");
-            h.assertTrue(NavigationAids.placeChalk(l,b.offset(-2,pit.platformY(1)+2,-7),Direction.EAST,Direction.NORTH),"somebody has drawn on the wall over the platform");
+            h.assertTrue(NavigationAids.placeChalk(l,b.offset(-2,-2,-7),Direction.EAST,Direction.NORTH),"somebody has drawn on the wall over the platform");
             stand(p,l,b,3.5,0,-2.5);press(l,p,valve);press(l,p,valve);h.assertTrue(HeaderTanks.valveOpen(l,b,place),"the water runs");})
         .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,pit)>=4,"the platform rises past the mark: "+HeaderTanks.level(l,b,pit))).thenSucceed();
     }

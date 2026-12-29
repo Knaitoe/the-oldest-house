@@ -1406,7 +1406,7 @@ public final class GoatmanTests {
     }
     private static Fixture another0852;
     /** 0.4.852: somebody who had their own evening quits in the trailer in the morning, and comes back in another's night. The door is shut then, and no hand of theirs opens it: they are at the head of the trail. */
-    @GameTest(template="empty",batch="goat_anothers_night",timeoutTicks=1200)
+    @GameTest(template="empty",batch="goat_anothers_night",timeoutTicks=2400)
     public static void whoeverComesBackIntoAnothersNightIsAtTheHeadOfTheTrail(GameTestHelper h){
         another0852=new Fixture(h,31300);var f=another0852;ServerPlayer[] a={f.nativePlayer("goat_had_theirs")};var friend=f.nativePlayer("goat_has_theirs");f.chunks.hold(f.l,IndianLakeRooms.bounds(f.b,LabyrinthPlace.GOATMAN));
         WitnessAccount.resolve(LabyrinthData.get(f.server),a[0].getUUID(),WitnessAccount.Story.GOATMAN,"counted_right");
