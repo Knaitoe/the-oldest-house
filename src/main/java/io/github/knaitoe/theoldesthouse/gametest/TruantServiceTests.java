@@ -963,7 +963,7 @@ public final class TruantServiceTests {
     public static void whoeverComesBackInTheCarsFloorIsSetOnTopOfIt(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var first=NativeTestPlayers.survival(h,"boards_first");f.players.add(first);ServerPlayer[] p={first};
         var seq=lift(h,f,()->at(first,l,b,.5,LANDING,-9.5,false));seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(first,b).to(.5,LANDING,-12.4));
-        seq.thenWaitUntil(()->h.assertTrue(on(l,b,first,BOTTOM),"it takes them down: "+where(l,b,first))).thenIdle(20).thenExecute(()->{first.setPos(b.getX()+.5,b.getY()+BOTTOM+1-.125,b.getZ()-12.4);quits(f,first);p[0]=back(h,f,first);})
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,first,BOTTOM),"it takes them down: "+where(l,b,first))).thenIdle(20).thenExecute(()->{first.setPos(b.getX()+.5,b.getY()+BOTTOM+1-.125,b.getZ()-12.4);quits(f,first);}).thenIdle(5).thenExecute(()->p[0]=back(h,f,first))
             .thenIdle(10).thenExecute(()->h.assertTrue(on(l,b,p[0],BOTTOM)&&p[0].getY()-b.getY()>=BOTTOM+1-.001&&l.noCollision(p[0]),"they stand on its boards: "+where(l,b,p[0]))).thenSucceed();
     }
     @AfterBatch(batch="truant_lift_boards") public static void whoeverComesBackInTheCarsFloorIsSetOnTopOfItDone(ServerLevel l){done();}

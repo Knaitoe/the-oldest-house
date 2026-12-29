@@ -1140,11 +1140,11 @@ public final class LongerTests {
         var f=shop(h);ServerPlayer[] p={f.player("longer_now_again",P)};
         h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p[0])!=null,"Rowan is made")).thenExecute(()->{benchDone(f,p[0]);var own=f.own(p[0],P);own.putInt(LongerKettle.STAGE,LongerKettle.NOW);own.putBoolean(LongerKettle.NOTICED,true);own.putString(LongerKettle.TOAST,LongerKettle.TEASED);own.putInt(LongerKettle.MUSIC,1);
             LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);var r=rowan(h,p[0]).position();p[0].teleportTo(r.x,r.y,r.z+1.2);CameBackTests.quits(f,p[0]);})
-        .thenIdle(20).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40).thenExecute(()->LiteraryVignettes.talk(p[0],rowan(h,p[0])))
+        .thenIdle(20).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40).thenExecute(()->{var r=rowan(h,p[0]).position();p[0].teleportTo(r.x,r.y,r.z+1.2);LiteraryVignettes.talk(p[0],rowan(h,p[0]));})
         .thenIdle(10).thenExecute(()->h.assertTrue(Talk.replies(p[0]).equals(LongerTexts.ANSWERS_NOW.get(1))&&Talk.choose(p[0],LongerTexts.ANSWERS_NOW.get(1).get(1)),"the second question: "+Talk.replies(p[0])+", the tea at "+kettle(f,p[0])+", "+Talk.lines(p[0])))
         .thenIdle(10).thenExecute(()->h.assertTrue(Talk.replies(p[0]).equals(LongerTexts.ANSWERS_NOW.get(2))&&Talk.choose(p[0],LongerTexts.ANSWERS_NOW.get(2).get(1)),"the third: "+Talk.replies(p[0])))
         .thenIdle(10).thenExecute(()->{h.assertTrue(kettle(f,p[0])==LongerKettle.DONE,"the tea had: "+kettle(f,p[0]));
-            var own=f.own(p[0],P);own.putString(LongerKettle.STAY,"YES");own.putInt(LongerRadio.STAGE,LongerRadio.PUSHED);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);Talk.close(p[0]);Talk.clearAll();
+            var own=f.own(p[0],P);own.putString(LongerKettle.STAY,"YES");own.putInt(LongerRadio.STAGE,LongerRadio.PUSHED);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);Talk.close(p[0]);Talk.clearAll();var r=rowan(h,p[0]).position();p[0].teleportTo(r.x,r.y,r.z+1.2);
             LiteraryVignettes.talk(p[0],rowan(h,p[0]));}).thenIdle(10).thenExecute(()->{h.assertTrue(!Talk.replies(p[0]).isEmpty(),"about the radio, too: "+Talk.lines(p[0]));Talk.close(p[0]);done();h.succeed();});
     }
     /** 0.4.852: the server stops while they are up there with Rowan. The evening goes on by itself when they are back. */

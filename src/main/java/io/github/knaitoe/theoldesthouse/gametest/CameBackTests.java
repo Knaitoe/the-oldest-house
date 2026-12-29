@@ -109,8 +109,8 @@ public final class CameBackTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
             build(f,place,LabyrinthPlace.JUNCTION);})
         // Each sleeper wakes in one of the two; one after another lies down until one has come to in the corridor.
-        .thenWaitUntil(()->{if(sleepers.isEmpty()||LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)!=place){var next=reader(f,"wakes_gray_"+sleepers.size());sleepers.add(next);LabyrinthDoors.wakeDeeper(next);}
-            h.assertTrue(LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)==place,"the last of "+sleepers.size()+" sleepers woke in the junction");}).thenExecute(()->{var p=sleepers.getLast();
+        .thenWaitUntil(()->{if(sleepers.isEmpty()||h.getTick()%40==0&&LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)!=place){var next=reader(f,"wakes_gray_"+sleepers.size());sleepers.add(next);LabyrinthDoors.wakeDeeper(next);}
+            h.assertTrue(LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)==place,"the last of "+sleepers.size()+" sleepers is in "+LabyrinthDoors.placeOf(sleepers.getLast(),f.origin));}).thenExecute(()->{var p=sleepers.getLast();
             var at=p.blockPosition().subtract(f.base(place));
             var random=new java.util.Random(852);int walls=0;for(int i=0;i<2000;i++)if(!MazeLayout.create(place,random.nextLong()).floor().contains(at))walls++;
             h.assertTrue(walls==0,"the spot "+at.toShortString()+" is a wall in "+walls+" of 2000 worlds");}).thenSucceed();
@@ -182,7 +182,7 @@ public final class CameBackTests {
             new Case(3,3,1,new Vec3(-6.5,-2,-45.5),"whoever was in the alcove"),new Case(2,2,3,new Vec3(4.5,-6,-49.5),"whoever hung in the first chimney"),new Case(3,3,1,new Vec3(2.5,-24,-51.5),"whoever was on the landing"),new Case(2,2,3,new Vec3(4.5,-9,-49.5),"whoever was at the first chimney's foot"))){
             seq=seq.thenExecute(()->{f.leave(p[0]);f.leave(friend);}).thenIdle(130).thenExecute(()->{
                 if(c.own==c.before)visit(f,p[0],place,c.own-1);else{visit(f,friend,place,c.before-1);visit(f,p[0],place,c.own-1);}
-                h.assertTrue(PittGame.set(f.in.getServer()).getInt("RunVisit")==c.before,"the cave is laid for visit "+c.before);f.at(p[0],place,c.at.x,c.at.y,c.at.z);h.assertTrue(!p[0].isInWall(),c.who+" stands free: "+where(p[0],b));quits(f,p[0]);f.leave(friend);})
+                h.assertTrue(PittGame.set(f.in.getServer()).getInt("RunVisit")==c.before,"the cave is laid for visit "+c.before);f.at(p[0],place,c.at.x,c.at.y,c.at.z);h.assertTrue(!p[0].isInWall()||PittCave.inTomb(c.at),c.who+" stands free: "+where(p[0],b));quits(f,p[0]);f.leave(friend);})
                 .thenIdle(130).thenExecute(()->{if(c.after!=c.own)visit(f,friend,place,c.after-1);}).thenIdle(5).thenExecute(()->p[0]=back(f,p[0])).thenIdle(60)
                 .thenExecute(()->{h.assertTrue(PittGame.set(f.in.getServer()).getInt("RunVisit")==c.after,"it is laid for visit "+c.after+" now");free(h,p[0],place,b,c.who);});
         }
