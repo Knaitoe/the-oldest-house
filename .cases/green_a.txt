@@ -1,2 +1,1 @@
-3500m TheListTests#theFryer
-3500m PellHouseTests#afterTillyAnsweredTheHouseComesBackOnceLivedInWithOneMoreMark
+3500m SphinxTests#theSphinxsFirstCrossingIsTestedAnsweredAndForced,SphinxTests#nobodyIsShutInTheChambersBehindTheWrongDoors
