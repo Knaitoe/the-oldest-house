@@ -275,6 +275,17 @@ public final class FeetUp {
         save(p,h.place,own);
     }
     /**
+     * 0.4.851: whether this reader has to leave this seat alone. Whoever sits down is taken to the seat from up to four blocks away and gets up there, past every gap in between. So while the game is on for them they have to stand on it or
+     * right beside it, with a part of their own body over its cell, and no leap of the way begins that near to a seat. And nobody sits down in the air before they have finished: they would go from one seat to the next without ever coming
+     * down on one, and that is when the game begins.
+     */
+    public static boolean outOfReach(ServerPlayer p,BlockPos seat){
+        for(var place:HOUSES.keySet())if(LiteraryVignettes.inside(p,place)){var own=own(p,place);
+            boolean beside=Math.abs(p.getX()-seat.getX()-.5)<.79&&Math.abs(p.getZ()-seat.getZ()-.5)<.79&&p.getY()>seat.getY()-.1&&p.getY()<seat.getY()+1.1;
+            return !done(own)&&(!p.onGround()||own.getBoolean(STARTED)&&!beside);}
+        return false;
+    }
+    /**
      * 0.4.383: the dark under the house later is deep, and nothing climbs out of it. A reader who goes into it while the game is
      * not on for them (before they started, or after they finished) is let go at the front door, on the doormat.
      */
@@ -368,7 +379,10 @@ public final class FeetUp {
         var at=b.offset(now);var from=stood==null?at:b.offset(stood);if(l.getBlockState(at)==piece)return true;
         if(stood!=null&&l.getBlockState(from)!=before||!now.equals(stood)&&!free(l.getBlockState(at)))return false;
         for(var cell:List.of(at,from))if(seen(l,Vec3.atCenterOf(cell))||!l.getEntitiesOfClass(LivingEntity.class,new AABB(cell).inflate(.05).expandTowards(0,1.5,0)).isEmpty())return false;
-        l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(at,piece,F);return true;
+        l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(at,piece,F);
+        // What somebody has drawn on it goes with it.
+        for(var side:Direction.values()){var on=from.relative(side);var mark=l.getBlockState(on);if(mark.is(HouseBlocks.CHALK_MARK.get())&&mark.getValue(ChalkMarkBlock.FACE)==side)l.setBlock(on,Blocks.AIR.defaultBlockState(),F);}
+        return true;
     }
     /** Nothing stands there. A string or a chalk mark on the floor keeps no piece away: nobody can take up a string, and a mark is only rubbed out by whoever drew it. */
     private static boolean free(BlockState s){return s.isAir()||s.is(HouseBlocks.TRAIL_LINE.get())||s.is(HouseBlocks.CHALK_MARK.get());}

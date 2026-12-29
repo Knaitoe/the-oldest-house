@@ -182,7 +182,7 @@ public final class Truant {
         // A place newly come into finds him starting over.
         for(var place:TruantPlaces.PLACES){
             boolean now_=here.containsKey(place);
-            if(now_&&!OCCUPIED.contains(place)&&place==at)scene=null;
+            if(now_&&!OCCUPIED.contains(place)){if(place==at)scene=null;if(place==TruantService.LIFT)TruantService.comeInto();}
             if(now_)OCCUPIED.add(place);else OCCUPIED.remove(place);
         }
         for(var entry:here.entrySet()){
@@ -190,7 +190,9 @@ public final class Truant {
             var box=RoomActors.box(b,place);if(!RoomActors.ready(l,box))continue;
             var readers=entry.getValue().stream().filter(Truant::reader).toList();
             if(place==TruantPlaces.DOOR)closer(l,b,readers,place==at);
-            if(place!=at){RoomActors.clear(l,box,Truant::isTruant);continue;}
+            // 0.4.851: whoever is in the lift's hall is kept in sight wherever he is and whatever he does, and between its ends the lift goes without him too.
+            if(place==TruantService.LIFT)TruantService.whereFrom(l,b,readers);
+            if(place!=at){RoomActors.clear(l,box,Truant::isTruant);if(place==TruantService.LIFT)TruantService.alone(l,b,readers);continue;}
             if(scene==null||scene.place!=place){scene=new Scene(place);TruantService.newScene();TruantYard.newScene();TruantSentence.newScene();}
             s=state(server);var before=s.hasUUID("Body")?s.getUUID("Body"):null;var a=RoomActors.one(l,box,s,"Body",Truant::isTruant);
             if(a!=null&&!box.contains(a.position())){a.bind(place,null);place(a,b,home(place),0);}

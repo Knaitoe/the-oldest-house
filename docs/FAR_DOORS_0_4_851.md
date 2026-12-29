@@ -65,7 +65,13 @@ it hangs over them until they are out, or goes back up after five seconds if som
 The car's own brake had stopped it only as he let go. Set by anyone aboard it holds the car wherever it is now, at either end too; once nobody is aboard it holds nothing, so
 that nobody shuts the lift to the others by leaving it set. Up at the landing the car is open to the ledge in the shaft's wall on one side. Whoever stood half in that opening, or half
 over the landing, was carried down into the wall under it, and is drawn in onto the car now. And a torch that a reader had set down in the shaft was gone once the car had come
-by. It lies on the car's floor for them to pick up, and an arrow they have chalked there goes up and down with it.
+by. It lies on the car's floor for them to pick up, and an arrow they have chalked there goes up and down with it. The floor went up through a dog that was told to stay on it, and
+came down onto it again. The dog rides along now.
+
+Whoever quits the game comes back to where they were, and the car may be elsewhere by then. Up at the landing they came back over the open shaft and fell its eight blocks. They are set
+onto the landing now; whoever walks into the shaft still falls. Whoever comes back under the car, or on it halfway, cannot walk away from there. It goes up off the one, its own brake
+set or not, and on with the other, even while Johnny is in another of his halls. And when he means to let the car go under somebody, he held the brake for good once they had come back
+into the game at the back of it. He lets go for them too now, after three seconds.
 
 ## The twin lift
 
@@ -85,12 +91,15 @@ their base. The wall closed over the shaft two blocks above the cage at its high
 cage stays up as long as somebody is in it. So nobody got as far as the attic, and nobody was ever offered [the house later](FEET_UP_LATER_0_4_383.md), which is for whoever has.
 The shaft is open to the height of the arches beside it now, in both houses.
 
-Two gaps between the furniture were too wide as well. From the radiator no straight leap led through the arch onto the kitchen table, not even at a sprint: one had to run along
-the radiator's edge and turn in the air. There is a stool in the arch now, and the radiator has its back to the wall: it had stood two thirds of a block out in the room with its
-face to the wall. At a walk only the chair that comes leads to it, as it is meant, and no longer the chairs along the table. And whoever has rested on the window seat is put back on
-it for a foot on the floor, but the chair next to it and the console after that were a sprint away each, and a hungry reader cannot sprint. The chair stands a cell nearer the
-console now, and a footstool between it and the seat. A body with a player's own keys has gone all the way up on the furniture, without a sprint and without a touch, and on from
-the window seat.
+Two gaps between the furniture were almost too wide as well. From the radiator one got through the arch onto the kitchen table only from a few spots, and at a walk only with the
+jump at the very last moment. There is a stool in the arch now, and the radiator has its back to the wall: it had stood two thirds of a block out in the room with its face to the
+wall. At a walk only the chair that comes leads to it, as it is meant, and no longer the chairs along the table. And whoever has rested on the window seat is put back on it for a
+foot on the floor, but the chair next to it and the console after that took a sprint each, which a hungry reader does not have, or again a jump at the very last moment. The chair
+stands a cell nearer the console now, and a footstool between it and the seat. A body with a player's own keys has gone all the way up on the furniture, without a sprint and
+without a touch, and on from the window seat.
+
+Nor is sitting down a way over a gap. An empty hand on a seat takes a reader there from up to four blocks away, and the stool in the arch is that near to the chairs along the
+table. While the game is on for them a reader sits down only on what they stand on or right beside, and nobody who has not finished sits down in the air.
 
 ## The still light and the soft floor
 
@@ -186,10 +195,11 @@ the doors of the still hall. In a shelf or an attic that stands, the roof is cut
 but none of them where somebody has their head. A lantern that a reader has hung in one of those places themselves stays where it is. The last cable room is given its ladder once
 its platform is up, and that platform its springs while somebody is near. The lift goes by its new rule at once, the gallery of the twin lift is railed once nobody is in the way, and
 a grille that stands folded is laid to the walls as soon as somebody is there. The shaft in both of Feet Up's houses is opened as somebody comes in. The stool, the footstool and
-the chair come there, and the radiator turns, while nobody sees it and nobody is in the way. The boards over the stairs go when nobody is on them, and the wall behind the yard
-is opened at its two side doors once nobody is behind it. The hall that pulls sideways is given its two landings as somebody comes in, each once nobody is where it goes. The
-closing walls, the turning pull and the water on the rising stair go by their new rules at once. A torch that a reader has left where the gallery's rail and lantern, a landing or the
-steps under the floor go, or on a board that is taken away, drops as it would under their own hand, and what they have chalked or strung there goes.
+the chair come there, and the radiator turns, while nobody sees it and nobody is in the way. What is chalked on the old chair or the radiator goes with it. The boards over the
+stairs go when nobody is on them, and the wall behind the yard is opened at its two side doors once nobody is behind it. The hall that pulls sideways is given its two landings as
+somebody comes in, each once nobody is where it goes. The closing walls, the turning pull and the water on the rising stair go by their new rules at once. A torch that a reader has
+left where the gallery's rail and lantern, a landing or the steps under the floor go, or on a board that is taken away, drops as it would under their own hand, and what they have
+chalked or strung there goes.
 
 An elk lot from before [the Last Stop](LAST_STOP_0_4_78.md) is laid anew the first time its ground is there with nobody near. If it had been given
 [its way on](ONWARD_DOORS_0_4_144.md) by then, the bar's wall went over it, and nothing brought it back. It is put back now, in a lot that was walled up before as well, while nobody
@@ -219,17 +229,22 @@ can see it go in.
   in `twoReadersAtOppositeEndsBothGetDownAndBothGetUp` one of the two is always at the end where the car is not.
 - A third look added `whoeverIsBroughtBackUpGoesDownOnceThePitIsClear`, where a rider waits on the car for a friend to climb out of the pit, and
   `whoeverComesBackIntoTheGameOnTheCarAtTheFootIsLeftThere`, where one leaves the game on it and comes back.
+- A fourth look added fourteen, and all but one failed on the lift as the third had left it. In eight somebody leaves the game on the car or under it and comes back, four times with
+  him in another of his halls (`whoeverComesBackOverTheOpenShaftIsSetOntoTheLanding`, `theCarGoesUpOffWhoeverIsUnderItWhileHeIsElsewhere`), and in three a dog has been told to stay.
+  `whoeverGoesIntoTheOpenShaftThemselvesFallsDownIt` is the one that did not fail: it sees to it that nobody is set back who goes over the edge themselves.
 - `ExplorationPassTests#nobodyWalksOffTheEndOfTheTwinLiftsGallery`. In `aReadersTorchAtTheGallerysEndDropsAndIsNotLost`,
   `aTorchNobodyIsKnownToHaveHungAtTheGallerysEndDoesNotKeepItOpen` and `aMarkOnTheWallAtTheGallerysEndDoesNotKeepItOpen` a reader has left something where the rail goes.
 - `OtherPlatformTests#theGrilleFoldedBackLetsAReaderUpTheExitStairs`.
 - `SecondPersonTests#irissSleeveIsTakenBackOffTheArmByAnEmptyHand`, `aSleeveTakenFromUnderTheirEyesIsNotFound` and `nothingOfTheirsIsSetDownOnTheAirOverAnother`.
 - `FeetUpTests#aReadersOwnBodyGoesOverTheFurnitureFromTheFrontDoorToTheAttic` and `theSameLeapsLeadUpThroughTheHouseLaterAndOneThatStoodBefore` go up both houses in one piece.
   `aReadersOwnBodyMakesTheLeapsOfTheRouteAtAWalkFromMostOfWhereItCanStand` tries every leap from all over the footing before it, in both, and
-  `neitherTheTableNorTheChairsAlongItLeadToTheArchAtAWalk` the ones that would cut the way short.
+  `neitherTheTableNorTheChairsAlongItLeadToTheArchAtAWalk` the ones from the table and the chairs along it to the arch.
+  `aHandOnASeatAcrossAGapCarriesNobodyOverItWhileTheGameIsOn`, `whoeverGetsUpComesDownOnTheSeatAndTheGameIsOnBeforeTheySitAgain` and
+  `whileTheGameIsOnASeatTakesNobodyWhereTheirFeetWouldNot` sit down, or try to.
   `whoeverIsPutBackOnTheWindowSeatGetsOffItAgainAtAWalk` and `whoeverIsPutBackOnTheWindowSeatOfTheHouseLaterGetsOffItAgainAtAWalk` put a foot on the floor first, and go on
   from where the House sets them down. `aHouseBuiltBeforeGetsTheStoolAndTheFootstoolAndItsHallChairMoved` has both houses as they were. In
   `theNewPiecesWaitForWhoeverIsInTheirWay` somebody stands where the pieces go, in `theNewPiecesComeOnlyWhileNobodySeesThem` somebody looks there, and in
-  `neitherAStringNorAChalkMarkKeepsTheNewPiecesAway` a reader has left something.
+  `neitherAStringNorAChalkMarkKeepsTheNewPiecesAway` a reader has left something. In `whatIsDrawnOnAnOldPieceGoesWithIt` they have drawn on the old ones.
 - `HazardVarietyTests#whoeverGoesThroughAFloorClimbsOutAgainByEveryWayUp` stands at the foot of each stair in both rooms, new ones and ones from before.
   `aFallingRoomFromBeforeItsSideStepsIsGivenThemAndThenTheHolesOverThem` has two readers fall in rooms that have none, and
   `aReadersTorchesDropWhereAnOlderFallingRoomIsOpened` has theirs in the way.

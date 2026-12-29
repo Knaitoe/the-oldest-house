@@ -62,9 +62,9 @@ public final class FeetUpRooms {
     /** The two armchairs that come closer while nobody looks: where each stands at first and where it stops. */
     public static final BlockPos HELP_A_FAR=new BlockPos(-5,0,-1),HELP_A_NEAR=new BlockPos(-6,0,-1),HELP_B_FAR=new BlockPos(10,0,-8),HELP_B_NEAR=new BlockPos(10,0,-7);
     /**
-     * 0.4.851: three pieces that close gaps of the way. The stool in the arch: no straight leap led from the radiator onto the kitchen table, at a walk or at a sprint. It stands between the walls and not out in the dining room, where one got
-     * to it at a walk from the chairs along the table, past the fan and the second base. The footstool by the window seat, and the hall chair a cell nearer the console, to make room for it: whoever was put back on that base got off it again
-     * only at a sprint, which a hungry reader does not have. A house that stood before is given them (FeetUp.furnish).
+     * 0.4.851: three pieces that close gaps of the way. At a walk, which is all a hungry reader has, one got over those only with the jump at the very last moment. The stool in the arch, between the radiator and the kitchen table: it stands
+     * between the walls and not out in the dining room, where one would get to it at a walk from the chairs along the table, past the fan and the second base. The footstool by the window seat, for whoever is put back on that base, and the
+     * hall chair a cell nearer the console, to make room for it. A house that stood before is given them (FeetUp.furnish).
      */
     public static final BlockPos ARCH_STOOL=new BlockPos(7,0,-9),SEAT_STOOL=new BlockPos(1,6,-24),HALL_CHAIR=new BlockPos(1,6,-22);
     /** The radiator beside the arch. Until 0.4.851 it stood with its face to the wall, two thirds of a block out in the room, and the chairs along the table led to it as well. */
@@ -103,9 +103,9 @@ public final class FeetUpRooms {
      * The way over the furniture, each cell the reader stands on, from the big chair to the press, with the helping chairs where
      * they stop. Arches and the ladder are not footings: the game goes through them in the air.
      *
-     * 0.4.851: every leap of it is made at a walk, for a hungry reader has no sprint, but one: under the first house's ceiling the leap
-     * down from the shelf over the fire to the chair that comes takes a sprint. Nobody needs it: one goes back by the bookcase, the way
-     * one came.
+     * 0.4.851: every leap of it is made at a walk with a little to spare, for a hungry reader has no sprint, but one: under the first
+     * house's ceiling the leap down from the shelf over the fire to the chair that comes takes a sprint, or the jump at the very last
+     * moment. Nobody needs it: one goes back by the bookcase, the way one came.
      */
     public static final List<BlockPos> ROUTE=List.of(
         // The front room: the big chair, the footstool, the sofa, the bookcase, the mantel over the fire, the chair that comes, the side table, and back to the big chair.

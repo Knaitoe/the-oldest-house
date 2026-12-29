@@ -73,6 +73,8 @@ public final class HouseSitting {
                 || io.github.knaitoe.theoldesthouse.labyrinth.HouseReadShelter.dancing(player)) return false;
         // 0.4.824: a hall's own bench or chair is sat on only on the House's own ground, never in a copy of it in a story's strip.
         if(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.seat(state)&&!io.github.knaitoe.theoldesthouse.labyrinth.HouseHands.works(player,pos))return false;
+        // 0.4.851: where the floor is lava, sitting down is no way over a gap.
+        if(io.github.knaitoe.theoldesthouse.labyrinth.FeetUp.outOfReach(player,pos))return false;
         if(state.is(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry.ROADHOUSE.get())&&!player.level().getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,new AABB(pos),a->a.isAlive()&&a.blockPosition().equals(pos)).isEmpty())return false;
         SeatEntity seat = SEAT.get().create(player.serverLevel());
         if (seat == null) return false;

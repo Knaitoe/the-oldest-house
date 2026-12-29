@@ -59,6 +59,8 @@ Everyone on the road when the padlock opens is resolved and given their own acco
 
 The co-op line is "…on the 9 with me that night."
 
+The road lies dark, with the gate open, while any of them is still there. Once none of them is, the night begins again, for a reader who came after them and waits on the starting shoulder as well (0.4.851).
+
 ## Variant accounts
 
 Each account says only what that reader's own record holds:

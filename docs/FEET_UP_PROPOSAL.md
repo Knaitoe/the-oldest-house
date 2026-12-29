@@ -62,7 +62,7 @@ Blankets, a lantern with no oil, the ladder pulled up, cobwebs that catch anythi
 
 ## Difficulty and reach
 
-- **No sprint is required** anywhere on the required line. (Tried in 0.4.851 with a body that only walks, and true since the gaps it found [were closed](FEET_UP_0_4_200.md#tests). One leap off that line still takes a sprint: from the shelf over the fire down to the armchair. One can go back by the bookcase instead.) Hunger exists in the House and a hungry reader cannot sprint; the course's difficulty comes from precision (the rail, the pots), timing (the fan, the boards, the dark) and height, not distance. The one sprint jump is a shortcut.
+- **No sprint is required** anywhere on the required line. (Tried in 0.4.851 with a body that only walks. The gaps where that took the jump at the very last moment [were closed](FEET_UP_0_4_200.md#tests). One leap off that line still takes a sprint or such a jump: from the shelf over the fire down to the armchair. One can go back by the bookcase instead.) Hunger exists in the House and a hungry reader cannot sprint; the course's difficulty comes from precision (the rail, the pots), timing (the fan, the boards, the dark) and height, not distance. The one sprint jump is a shortcut.
 - Required jumps: gaps of one or two, steps of one, one-up-two-across at most. The hatch is a two-board timing hop.
 - The rail is the hardest precision passage and has an easier, longer alternative. The pot rack has none; it is five half-blocks in a line with nothing to fall onto but the floor (which only counts).
 - Three touches is the children's rule. If playtesting says it is cruel, five is a one-line change; the rules page would say five.

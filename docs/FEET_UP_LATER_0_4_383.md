@@ -46,6 +46,7 @@ The same house, built from the same plan (`FeetUpRooms.buildLater`), then taken 
 The same controller runs both houses. `FeetUp` now keeps each house's moment-to-moment state apart (`FeetUp.House`), so a reader in one and a reader in the other never share boards, chairs or cage.
 
 - **The game.** It is on from the first thing climbed, as before. The doormat is not a start.
+- **Sitting down** is no way over a gap here either ([since 0.4.851](FEET_UP_0_4_200.md#the-rules-in-play)).
 - **The count.** A fall into the dark counts. The dark is deep, so it is the floor here. Nobody whispers the count: *One. Nobody says it but you.* A beat later the reader is back on their base. No fall into the dark hurts anyone.
 - **Out.** Three touches and the reader lies in the dark for a moment while the hatch shuts somewhere above. Then they are at the doormat with the count at nothing.
   - Nobody whispers from under the stair. They remember for themselves where it went wrong (`FeetUpTexts.hintLater`, which knows there is no hall floor or stair).
