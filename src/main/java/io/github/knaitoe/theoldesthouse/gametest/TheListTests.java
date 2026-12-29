@@ -1630,7 +1630,8 @@ public final class TheListTests {
             TheListPeople.ensure(l,b);
             for(int who:TheListBody.LISTED)h.assertTrue(TheListPeople.find(l,b,who)!=null,"waiting for "+TheListTexts.NAMES[who]);
             h.assertTrue(TheListPeople.find(l,b,TheListPeople.JENNA)!=null,"waiting for Jenna");
-        }).thenExecute(()->{
+        // The stand is locked, and since 0.4.852 whoever has only just come into the game in there is set out in front of it.
+        }).thenIdle(320).thenExecute(()->{
             h.assertTrue(fitting(l,b,fryer,Kind.FRYER,TheListFryer.OFF),"the fryer stands in the stand, off");
             h.assertTrue(TheListBody.give(p),"the body is given");
             TheListHunt.start(l,b);

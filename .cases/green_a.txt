@@ -1,1 +1,2 @@
-3500m CameBackTests#theWayBackToTheirBedLeadsToWhereOneCanStand,CameBackTests#anothersRoomLaidOverWhoeverQuitInTheirs
+3500m TheListTests#theFryer
+3500m PellHouseTests#afterTillyAnsweredTheHouseComesBackOnceLivedInWithOneMoreMark
