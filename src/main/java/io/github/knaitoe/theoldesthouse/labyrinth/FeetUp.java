@@ -217,7 +217,8 @@ public final class FeetUp {
             // While any reader is out, the parlour door stands open and the lamps are down for everyone in the house.
             boolean anyOut=false;for(var p:readers)anyOut|=own(p,h.place).getInt(OUT_AT)>0;
             // 0.4.852: nor is it shut on a reader who has walked in there meanwhile, or is back in the game in there: a hand from within leaves it open.
-            if(anyOut||readers.stream().noneMatch(p->inParlour(p.position().subtract(Vec3.atLowerCornerOf(b)))))parlour(l,b,anyOut);
+            boolean within=false;for(var p:readers)within|=inParlour(p.position().subtract(b.getX(),b.getY(),b.getZ()));
+            if(anyOut||!within)parlour(l,b,anyOut);
             lamps(l,h,b,w.getLong(DARK_UNTIL)>clock||anyOut);
         }
         world(s,h.place,w);
