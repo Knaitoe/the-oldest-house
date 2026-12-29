@@ -177,6 +177,9 @@ public final class LeftRightGame {
         if(!t.getBoolean("Run")||t.getLong("Base")!=b.asLong()){t=start(l,b,own(group.get(0)).getInt("Visit"));}
         t.putInt("Empty",0);
         if(tick%40==0)for(var p:group){int f=fogFor(t);HousePackets.send(p,new LeftRightFogPayload(f));FOG.put(p.getUUID(),f);}
+        // 0.4.852: whoever quit on the salt, or at the bottom of the hole the road fell into, and came back once the road had been laid again: nothing leads off the salt but her, and the hole was filled over them.
+        for(var p:group){var r=rel(p,b);if(!(r.x>=LeftRightRoad.SAC_X0-1&&t.getInt("Mode")!=SAC||r.y<-.5&&t.getInt("Mode")!=END))continue;
+            HousePackets.send(p,new HouseFadePayload(0,10,24));ComingBack.set(p,l,LeftRightRoad.at(b,.5,0,-16.5),180,0);cue(p,"It is the road again, and the fork ahead.");}
         switch(t.getInt("Mode")){
             case ROAD->t=roadTick(s,l,b,t,group,tick);
             case SAC->t=saltTick(s,l,b,t,group);

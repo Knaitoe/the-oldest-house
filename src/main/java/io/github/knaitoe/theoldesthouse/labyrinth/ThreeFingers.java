@@ -545,6 +545,9 @@ public final class ThreeFingers {
         }
         if(rel.equals(FRONT_DOOR)||rel.equals(FRONT_DOOR.above())){
             // The door opens as any door does; once the knocking has begun, the paw's holder opens it onto nobody. It is not anyone else's to open.
+            // 0.4.852: a friend who was out on the mill road when the knocking began is let in, and the door does not stand open for it. There was no other way off the road.
+            if(stage==KNOCKING&&n.story.getInt("KnockT")>=KNOCK_AT&&!n.holds(p)&&p.getZ()-n.b.getZ()<FRONT_DOOR.getZ()){
+                ComingBack.set(p,n.l,Vec3.atBottomCenterOf(n.b.offset(FRONT_DOOR.south())),0,0);p.displayClientMessage(Component.literal("The door gives as far as it has to, and shuts again behind you."),true);return true;}
             if(stage==KNOCKING&&n.story.getInt("KnockT")>=KNOCK_AT&&!n.holds(p)){speak(n,cast(n.l,n.story,"CastMother"),"Ruth Dunning","Not you. He isn't knocking for you.");return true;}
             if(stage==KNOCKING&&n.story.getInt("KnockT")>=KNOCK_AT){
                 n.story.putInt(FINGERS,0);WitheredPawItem.refresh(p,n.story,true);

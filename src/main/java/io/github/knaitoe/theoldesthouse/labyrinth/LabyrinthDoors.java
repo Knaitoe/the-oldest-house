@@ -541,10 +541,7 @@ public final class LabyrinthDoors {
             return true;
         }
         LabyrinthData data = LabyrinthData.get(player.server);
-        LabyrinthData.Door entry = place==LabyrinthPlace.SILO?SiloSites.entry(player):place==LabyrinthPlace.BACKSEAT?BackseatSites.entry(player):place==LabyrinthPlace.BORRASCA?BorrascaSites.entry(player):place==LabyrinthPlace.FAMILY_COPY||place==LabyrinthPlace.OLD_CABIN?LiteraryCopies.entry(player,place):SceneInstances.entryAt(player,place);
-        // 0.4.239: a reader who came in by another door, past a wedged entry, goes back out by that door.
-        var reunion=YardReturns.entry(player,place);if(reunion!=null)entry=reunion;
-        if (entry != null) entry = Wedges.entryFor(player, place, entry);
+        LabyrinthData.Door entry = wayIn(player, place);
         if (entry == null) {
             return true;
         }
@@ -604,6 +601,15 @@ public final class LabyrinthDoors {
             }
         }
         return true;
+    }
+
+    /** The door a reader came into the place they stand in by, their own copy's where it has copies. */
+    static @Nullable LabyrinthData.Door wayIn(ServerPlayer player, LabyrinthPlace place) {
+        LabyrinthData.Door entry = place==LabyrinthPlace.SILO?SiloSites.entry(player):place==LabyrinthPlace.BACKSEAT?BackseatSites.entry(player):place==LabyrinthPlace.BORRASCA?BorrascaSites.entry(player):place==LabyrinthPlace.FAMILY_COPY||place==LabyrinthPlace.OLD_CABIN?LiteraryCopies.entry(player,place):SceneInstances.entryAt(player,place);
+        // 0.4.239: a reader who came in by another door, past a wedged entry, goes back out by that door.
+        var reunion=YardReturns.entry(player,place);if(reunion!=null)entry=reunion;
+        if (entry != null) entry = Wedges.entryFor(player, place, entry);
+        return entry;
     }
 
     /** The place a player actually stands in, its private sites and copies included; null in the manor or outside every place. */
@@ -669,6 +675,13 @@ public final class LabyrinthDoors {
                     && crossing.y >= -.5 && crossing.y < 2) return gate;
         }
         return null;
+    }
+
+    /** 0.4.852: whether somebody stands behind an entry door, in the hall that was laid there for whoever came last, and has not walked in. */
+    static boolean behind(ServerPlayer player, LabyrinthData.Door entry) {
+        double into = intoRoom(player, entry), aside = entry.facing.getAxis() == Direction.Axis.Z ? player.getX() - entry.lower.getX() - .5 : player.getZ() - entry.lower.getZ() - .5;
+        return entry.dimension.equals(player.level().dimension()) && into < THRESHOLD && into > -LabyrinthPlaces.VESTIBULE_DEPTH - 1.5
+                && Math.abs(aside) <= LabyrinthPlaces.VESTIBULE_HALF_WIDTH + 1 && Math.abs(player.getY() - entry.lower.getY()) < 3;
     }
 
     /** How far the player is past an entry door into its room (negative: out in the vestibule). */
@@ -929,7 +942,8 @@ public final class LabyrinthDoors {
         }
         var back = new LabyrinthData.Waypoint(player.serverLevel().dimension(), player.position(), player.getYRot(), false);
         HousePackets.send(player, new HouseFadePayload(0, 40, 60));
-        Vec3 to = Vec3.atBottomCenterOf(base.offset(0, 0, place == LabyrinthPlace.JUNCTION ? -9 : -21));
+        // 0.4.852: in the gray corridor a block farther on, where every one of its mazes is open; the block before is a wall in more than half of them.
+        Vec3 to = Vec3.atBottomCenterOf(base.offset(0, 0, place == LabyrinthPlace.JUNCTION ? -9 : -22));
         travelAbsolute(player,new LabyrinthData.Waypoint(level.dimension(),to,Direction.NORTH.toYRot(),false),p->{
             var current=LabyrinthData.get(p.server);current.pushReturn(p.getUUID(),back);
             if(!othersAtDoor(level,entry.lower,p)&&!Wedges.at(level,entry.lower))setDoorOpen(level,entry.lower,false,null);
@@ -963,7 +977,7 @@ public final class LabyrinthDoors {
     }
 
     /** Two blocks inside a place from its entry door, facing into the room. */
-    private static LabyrinthData.Waypoint insideRoom(LabyrinthData.Door entry) {
+    static LabyrinthData.Waypoint insideRoom(LabyrinthData.Door entry) {
         Direction toRoom = entry.facing.getOpposite();
         return new LabyrinthData.Waypoint(entry.dimension, Vec3.atBottomCenterOf(entry.lower.relative(toRoom, 2)), toRoom.toYRot(), false);
     }
@@ -1191,7 +1205,8 @@ public final class LabyrinthDoors {
                         || !player.serverLevel().dimension().equals(pending.dimension()) || HouseTransitionEvents.isPending(player)) {
                     continue;
                 }
-                Vec3 pos = pending.target().pos();
+                // 0.4.852: the bed they slept in may stand in another reader's room by now, or in the wall around it.
+                Vec3 pos = ComingBack.landing(player, level, pending.target().pos());
                 var companions = io.github.knaitoe.theoldesthouse.opening.CompanionOrders.followingAll(player);
                 player.stopRiding();
                 player.teleportTo(level, pos.x, pos.y, pos.z, pending.target().yaw(), 0.0F);

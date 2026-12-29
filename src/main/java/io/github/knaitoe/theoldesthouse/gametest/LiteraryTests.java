@@ -1525,6 +1525,9 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             var thread=pawThread(f,p);story=thread.getCompound("Story");story.putInt("KnockT",ThreeFingers.KNOCK_AT);thread.put("Story",story);savePaw(f,p,thread);
             f.click(peer,place,ThreeFingers.FRONT_DOOR);
             h.assertTrue(pawStory(f,p).getInt("Stage")==ThreeFingers.KNOCKING&&heard(peer,"He isn't knocking for you"),"it is not the friend's door to open");
+            // 0.4.852: a friend who was out on the mill road when the knocking began is let in by it all the same; there is no other way off the road.
+            f.at(peer,place,2.5,0,-18.5);f.look(peer,f.base(place).offset(ThreeFingers.FRONT_DOOR));NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(peer,InteractionHand.MAIN_HAND,f.base(place).offset(ThreeFingers.FRONT_DOOR),new BlockHitResult(f.base(place).offset(ThreeFingers.FRONT_DOOR).getCenter(),Direction.NORTH,f.base(place).offset(ThreeFingers.FRONT_DOOR),false)));
+            h.assertTrue(peer.getZ()-f.base(place).getZ()>-16&&peer.getZ()-f.base(place).getZ()<-15&&f.in.noCollision(peer,peer.getBoundingBox())&&pawStory(f,p).getInt("Stage")==ThreeFingers.KNOCKING&&!f.in.getBlockState(f.base(place).offset(ThreeFingers.FRONT_DOOR)).getValue(DoorBlock.OPEN),"a friend left out on the road is let in, the door is shut and the knocking goes on: "+peer.position().subtract(Vec3.atLowerCornerOf(f.base(place))));
             f.click(p,place,ThreeFingers.FRONT_DOOR);var own=f.own(p,place);story=pawStory(f,p);
             h.assertTrue(own.getBoolean("Ready")&&"opened_the_door_onto_the_empty_road".equals(own.getString("Outcome"))&&story.getInt(ThreeFingers.FINGERS)==0&&WitheredPawItem.fingers(pawOf(p,story))==0&&story.getInt("Stage")==ThreeFingers.DONE,"the holder opens it onto nobody, and the last finger goes down without a wish");
             var tf=WitnessAccount.Story.THREE_FINGERS;
