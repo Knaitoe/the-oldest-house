@@ -3685,7 +3685,9 @@ public final class PellHouseTests {
             var heard=told(p);
             h.assertTrue(heard.contains(PellTexts.AFTER_KEPT)&&heard.stream().noneMatch(t->t.startsWith("The last account is here.")),"told once what it is now, with nothing to read: "+heard);
             h.assertTrue(Aftermath.returns(d,p.getUUID(),P)==1&&!Aftermath.canDeal(d,p.getUUID(),P)&&LabyrinthDealer.finishedFor(d,p.getUUID(),P),"it comes back once");
-            f.click(p,P,PellAftermath.MARKS);f.click(p,P,PellSite.JUNE_DOOR);f.click(p,P,PellSite.POOL_GATE);f.click(p,P,new BlockPos(-17,-1,-62));
+            f.click(p,P,PellAftermath.MARKS);
+            // From the hall: since 0.4.852 it opens to a hand from inside.
+            f.at(p,P,8.5,0,-65.5);hand(p,b.offset(PellSite.JUNE_DOOR));f.click(p,P,PellSite.POOL_GATE);f.click(p,P,new BlockPos(-17,-1,-62));
         }).thenIdle(2).thenExecute(()->{
             var heard=told(p);
             h.assertTrue(heard.containsAll(List.of(PellTexts.MARKS_KEPT,PellTexts.JUNES_DOOR,PellTexts.POOL_GATE)),"a hand on the marks, June's door and the gate: "+heard);

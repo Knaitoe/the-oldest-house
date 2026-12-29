@@ -363,9 +363,9 @@ public final class Sphinx {
                     }
                 }
             }
-            // 0.4.852: behind a door that is shut, or closed for good, there is nothing but the dark: whoever goes under her arm right behind another is put down past her like the first, and whoever is back in the game in there after she has gone is at the sill.
+            // 0.4.852: behind a door that is shut (its boards are at the near side of the doorway), or closed for good, there is nothing but the dark: whoever goes under her arm right behind another is put down past her like the first, and whoever is back in the game in there after she has gone is at the sill.
             x=p.getX()-b.getX();z=p.getZ()-b.getZ();
-            for(int i=0;i<3;i++)if(z<DOOR_Z+.6&&z>CHAMBER_MID-2.5&&Math.abs(x-DOORS[i]-.5)<2.6&&(sealed(l,i)||!doorOpen(l,b,i))){
+            for(int i=0;i<3;i++)if(z<DOOR_Z+.52&&z>CHAMBER_MID-2.5&&Math.abs(x-DOORS[i]-.5)<2.6&&(sealed(l,i)||!doorOpen(l,b,i))){
                 if(sealed(l,i)){HouseInternalTeleport.translate(p,b.getX()+ONWARD_X+.5-p.getX(),0,b.getZ()-16.5-p.getZ());PuzzleRooms.say(p,"You go under her arm. Behind you the doorway closes like a mouth.");}
                 else{HouseInternalTeleport.translate(p,b.getX()+.5-p.getX(),0,b.getZ()+SILL_Z-p.getZ());PuzzleRooms.say(p,"The dark gives you back at the sill.");}
                 break;}
