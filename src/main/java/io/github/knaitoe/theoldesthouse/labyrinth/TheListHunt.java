@@ -344,6 +344,8 @@ public final class TheListHunt {
         TheListJack.reset(l,b);
         TheListPeople.ensure(l,b);
     }
+    /** Inside the drive-in's stand (TheListNight.out). */
+    static boolean inStand(Vec3 r){return r.x>34&&r.x<41&&r.z>-140&&r.z<-133&&r.y>-.5&&r.y<3;}
     /** The three doors as they were built: shut, and nobody's bolt on them. */
     static void doors(ServerLevel l,BlockPos b){
         TheListSite.steelDoor(l,b,FIELD_DOOR,Direction.NORTH,false);TheListSite.steelDoor(l,b,FIELD_DOOR.east(),Direction.NORTH,true);

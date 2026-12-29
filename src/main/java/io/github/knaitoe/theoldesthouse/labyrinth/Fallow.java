@@ -323,6 +323,7 @@ public final class Fallow {
             }
             s.empty=0;s.tick++;
             if(s.tick%20==0){FallowRuin.leftover(l,s,here);if(s.strike.toneAt<0)FallowRoad.afresh(l,s.base,here);FallowAsh.leftover(l,s,l.players().stream().filter(p->FallowSite.inScene(FallowStrike.rel(s,p))).toList());car(l,s.base);ensure(l,s.base,s);}
+            FallowStrike.outOfTheShaft(l,s,here);
             afternoon(l,s,here);
             FallowStrike.tick(l,s,here);
             var rnd=l.getRandom();var one=here.get(rnd.nextInt(here.size()));

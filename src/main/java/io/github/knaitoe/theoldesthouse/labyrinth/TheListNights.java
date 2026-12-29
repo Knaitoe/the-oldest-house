@@ -48,7 +48,7 @@ public final class TheListNights{
         return true;
     }
     static void hunt(ServerLevel l,TheListNight.Night n,int night){
-        n.phase=night==2?HUNT2:night==3?HUNT3:HUNT4;n.since=0;
+        n.phase=night==2?HUNT2:night==3?HUNT3:HUNT4;n.since=0;n.fell=n.fled=0;
         TheListHunt.start(l,n.base,night);
     }
 
@@ -56,6 +56,10 @@ public final class TheListNights{
     static boolean tick(ServerLevel l,TheListNight.Night n,List<ServerPlayer> here){
         n.time=Math.min(TheListNight.LIGHT,n.time+TheListNight.RATE);
         if(!hunting(n.phase))return false;
+        // 0.4.852: a night whose hunt stopped with the server: the hunt is begun again for what is left of it, without those who had died or gone by then.
+        if(!TheListHunt.on(n.base)){n.dead|=n.fell;n.left|=n.fled;n.fell=n.fled=0;TheListNight.save(l.getServer(),n);TheListHunt.start(l,n.base,nightOf(n.phase));}
+        int fell=0,fled=0;for(int who:TheListBody.LISTED){if(TheListHunt.dead(n.base,who))fell|=1<<who;if(TheListHunt.left(n.base,who))fled|=1<<who;}
+        if(fell!=n.fell||fled!=n.fled){n.fell=fell;n.fled=fled;TheListNight.save(l.getServer(),n);}
         // 0.4.724: the deputy's round, on nights three and four.
         if(n.phase==HUNT3||n.phase==HUNT4){TheListDeputy.tick(l,n,here);TheListCruiser.tick(l,n,here);TheListSearch.tick(l,n,here);}
         // 0.4.726: Stace's plan, on night four; she may end the night.

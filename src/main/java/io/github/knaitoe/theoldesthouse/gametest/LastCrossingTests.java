@@ -1315,4 +1315,19 @@ public final class LastCrossingTests {
             }).thenSucceed();
     }
     @AfterBatch(batch="last_crossing_copy") public static void copyDone(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();close();}
+    /**
+     * 0.4.852: the station is set back while nobody is there, and with it the old gallery is shut and the chamber behind its gate fills; the passages under the cable house are always full, and let nobody out but the turned. Whoever quit in any of them comes back to a station that has not begun: they are up
+     * the stair, or beside the hatch or the grate, in the air. So is one who is still down there when the night lets go of them.
+     */
+    @GameTest(template="empty",batch="last_crossing_below",timeoutTicks=6000)
+    public static void nobodyIsLeftBelowWhenTheStationIsSetBack(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c={f.player("lc_below",P)};
+        Object[][] spots={{"the old gallery",new Vec3(40.5,-11,-53.5)},{"the chamber behind the feed gate",new Vec3(42.5,-11,-53.5)},{"the passage under the hatch",LastCrossingSite.BELOW_HATCH},{"the spur",LastCrossingSite.BELOW_FLOOR}};
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(LastCrossing.phase(b)==LastCrossing.GATHERING,"the station, before the roll"));
+        for(var at:spots){var v=(Vec3)at[1];
+            seq=seq.thenExecute(()->{f.at(c[0],P,v.x,v.y,v.z);CameBackTests.quits(f,c[0]);}).thenIdle(10).thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(60)
+                .thenExecute(()->{var r=c[0].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(c[0].isAlive()&&r.y>-.1&&l.noCollision(c[0])&&l.getFluidState(c[0].blockPosition()).isEmpty(),"back in "+at[0]+", they are up out of it: "+CameBackTests.where(c[0],b));});}
+        seq.thenExecute(()->{LastCrossing.resetNow(l,b);h.succeed();});
+    }
+    @AfterBatch(batch="last_crossing_below") public static void belowDone(ServerLevel l){close();}
 }

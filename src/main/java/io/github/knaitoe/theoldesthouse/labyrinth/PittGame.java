@@ -297,10 +297,10 @@ public final class PittGame {
     }
     /**
      * 0.4.852: the cave stands as somebody else's visit has it, or was laid for another since this reader was last in the game. Whoever comes back beyond something that visit has shut,
-     * a whole seam, the hole, the alcove's rock or the rubble in the first chimney, or inside it, is on the staging ledge again. On their own visit it is laid as they left it.
+     * a whole seam, the hole, the alcove's rock or the rubble in the first chimney, or inside it, is on the staging ledge again. A visit of their own is laid as they left it, with nothing shut that they could have got beyond.
      */
     static void shutOff(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p){
-        int run=t.getInt("RunVisit");var r=rel(p,b);if(run==own(p).getInt("Visit")||PittCave.onMoor(r)||PittCave.onStaging(r))return;
+        int run=t.getInt("RunVisit");var r=rel(p,b);if(PittCave.onMoor(r)||PittCave.onStaging(r))return;
         boolean first=r.y<PittCave.ROOM_Y-.6&&r.y>-10.5&&r.x>-1.5&&r.z<-48.5,shut=run>=3?first:run==2?r.x<-5||r.y<PittCave.ROOM_Y-.6&&!first:r.z<PittCave.HOLE.getZ()+.5;
         for(int z:PittCave.SEAMS){var s=l.getBlockState(b.offset(0,0,z));if(r.z<z+.5&&PittBlock.is(s,PittBlock.Kind.SEAM)&&s.getValue(PittBlock.STAGE)<4)shut=true;}
         if(!shut)return;

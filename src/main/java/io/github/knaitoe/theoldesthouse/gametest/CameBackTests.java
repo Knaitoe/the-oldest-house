@@ -107,7 +107,8 @@ public final class CameBackTests {
     public static void aSleeperWakesOnOpenFloorInEveryGrayCorridor(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.GRAY_CORRIDOR;var p=reader(f,"wakes_gray");slot(f,place,LabyrinthPlace.JUNCTION);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
-            build(f,place,LabyrinthPlace.JUNCTION);for(int i=0;i<64&&LabyrinthDoors.placeOf(p,f.origin)!=place;i++)LabyrinthDoors.wakeDeeper(p);
+            build(f,place,LabyrinthPlace.JUNCTION);})
+        .thenWaitUntil(()->{if(LabyrinthDoors.placeOf(p,f.origin)!=place)LabyrinthDoors.wakeDeeper(p);h.assertTrue(LabyrinthDoors.placeOf(p,f.origin)==place,"woken in the junction, and not in the corridor yet");}).thenExecute(()->{
             var at=p.blockPosition().subtract(f.base(place));h.assertTrue(LabyrinthDoors.placeOf(p,f.origin)==place,"woken in the corridor");
             var random=new java.util.Random(852);int walls=0;for(int i=0;i<2000;i++)if(!MazeLayout.create(place,random.nextLong()).floor().contains(at))walls++;
             h.assertTrue(walls==0,"the spot "+at.toShortString()+" is a wall in "+walls+" of 2000 worlds");}).thenSucceed();
@@ -146,7 +147,7 @@ public final class CameBackTests {
             seq=away(seq,f,p,place,c.at,true,()->{},130,c.who);
         }
         // A guest of a friend's later visit, who comes back once the friend has gone home, or while another's first visit is on.
-        for(var c:List.of(new Case(3,DeadAirGame.STATIC,new Vec3(10.5,0,-6.5),"a guest behind the walls"),new Case(4,DeadAirGame.STATIC,new Vec3(.5,6,-20.5),"a guest in the booth"))){
+        for(var c:List.of(new Case(3,DeadAirGame.STATIC,new Vec3(-10.5,0,-6.5),"a guest behind the walls"),new Case(4,DeadAirGame.STATIC,new Vec3(.5,6,-20.5),"a guest in the booth"))){
             seq=seq.thenExecute(()->{f.leave(p[0]);var mine=f.own(p[0],place);mine.putInt("Visit",0);mine.putInt("Beat",0);LiteraryVignettes.save(f.data(),p[0].getUUID(),place,mine);visit(f,friend,place,c.visit-1);f.arrive(p[0],place);
                 h.assertTrue(DeadAirGame.set(f.in.getServer()).getInt("RunVisit")==c.visit,"it is the friend's show");});
             seq=away(seq,f,p,place,c.at,true,()->f.leave(friend),5,c.who+", for a moment");

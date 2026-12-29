@@ -908,4 +908,14 @@ public final class LastSeenTests {
             done();h.succeed();
         });
     }
+    /** 0.4.852: the city's fence round the playground never goes up round a reader. One who had quit in there was not looked for when the night began, and was in the ring until morning and after; they are outside it, by the old gap in the hedge. */
+    @GameTest(template="empty",batch="last_seen_came_back",timeoutTicks=3000)
+    public static void theRingStandsRoundNobodyWhoQuitInThePlayground(GameTestHelper h){
+        var f=place(h);ServerPlayer[] c={f.player("last_seen_swings",P)};nightOf(f,c[0],2);var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(2).thenExecute(()->{f.at(c[0],P,13.5,0,-29.5);CameBackTests.quits(f,c[0]);})
+        .thenIdle(150).thenExecute(()->c[0]=CameBackTests.back(f,c[0]))
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT&&fitting(l,b,new BlockPos(13,0,-21),LastSeenBlock.Kind.FENCE),"the night, the ring up"))
+        .thenIdle(40).thenExecute(()->{var r=c[0].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(!(r.x>5&&r.x<22&&r.z>-39&&r.z<-20.9)&&l.noCollision(c[0]),"they are not in the ring: "+CameBackTests.where(c[0],b));done();h.succeed();});
+    }
+    @AfterBatch(batch="last_seen_came_back") public static void cameBackDone(ServerLevel l){done();}
 }

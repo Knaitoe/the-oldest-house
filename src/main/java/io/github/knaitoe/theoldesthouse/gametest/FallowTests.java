@@ -1203,4 +1203,25 @@ public final class FallowTests {
         .thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)==null,"the afternoon ends"))
         .thenExecute(()->{done();h.succeed();});
     }
+    /** 0.4.852: the fence round a pad cannot be jumped; and whoever quits in a crater, or in the shaft under the lid, after the light comes back to a fresh afternoon on open ground, not in the earth the crater was filled with, nor under the lid. */
+    @GameTest(template="empty",batch="fallow_came_back",timeoutTicks=6000)
+    public static void aFreshAfternoonIsLaidOverNobody(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);Fallow.forget(b);
+        f.chunks.hold(l,new AABB(b.getX()+FallowSite.WEST-1,b.getY()-8,b.getZ()+FallowSite.NORTH-1,b.getX()+FallowSite.EAST+1,b.getY()+16,b.getZ()+1));
+        ServerPlayer[] c={f.player("fallow_crater",P),f.player("fallow_shaft",P)};var crater=FallowAsh.CRATERS[0];double fence=FallowSite.PAD_A.getZ()+FallowSite.PAD_HALF;
+        h.startSequence().thenIdle(5).thenExecute(()->{for(var p:c)f.at(p,P,2.5,0,-2.5);})
+        .thenWaitUntil(()->{var gone=notYet(l,b);h.assertTrue(gone.isEmpty(),"the afternoon is on, all five there; not yet: "+gone);})
+        .thenExecute(()->{f.at(c[1],P,FallowSite.PAD_A.getX()+3.5,0,fence+2.5);c[1].setNoGravity(false);})
+        .thenExecuteFor(60,()->Leap.keys(c[1],180,true,true)).thenExecute(()->h.assertTrue(c[1].getZ()-b.getZ()>fence,"nobody jumps the fence round a pad: "+CameBackTests.where(c[1],b)))
+        .thenExecute(()->FallowStrike.begin(b)).thenWaitUntil(()->h.assertTrue(FallowStrike.since(b)>=1,"the tone comes on"))
+        .thenExecute(()->{for(var p:c)f.at(p,P,-12.5,-3,-13.5);FallowStrike.skip(b,FallowStrike.LIGHT-2);})
+        .thenWaitUntil(()->h.assertTrue(FallowStrike.since(b)>=FallowStrike.LIGHT+2,"the light"))
+        .thenWaitUntil(()->h.assertTrue(FallowAsh.done(b),"the outside burns: "+FallowStrike.since(b)))
+        .thenExecute(()->{f.at(c[0],P,crater[0]+.5,-3,crater[1]+.5);f.at(c[1],P,FallowSite.PAD_A.getX()-.5,-5,FallowSite.PAD_A.getZ()+.5);h.assertTrue(l.noCollision(c[0])&&l.noCollision(c[1]),"both stand free");for(var p:c)CameBackTests.quits(f,p);})
+        .thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)==null,"once the readers have gone, the afternoon is over"))
+        .thenIdle(20).thenExecute(()->{for(int i=0;i<2;i++)c[i]=CameBackTests.back(f,c[i]);})
+        .thenIdle(200).thenExecute(()->{for(var p:c){var r=p.position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(p.isAlive()&&!p.isInWall()&&r.y>-1&&l.noCollision(p),"back on a fresh afternoon they are up on the ground: "+CameBackTests.where(p,b));}
+            done();h.succeed();});
+    }
+    @AfterBatch(batch="fallow_came_back") public static void cameBackDone(ServerLevel l){done();}
 }

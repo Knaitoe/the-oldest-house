@@ -308,6 +308,7 @@ public final class LastCrossing {
             if(!Chunks.here(l,anchor)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(anchor)))continue;
             if(r.fresh){r.fresh=false;reset(l,r);}
             ensureVera(l,r);ensureWrench(l,r);
+            LastCrossingNightTwo.outOfTheWater(l,r,here);
             walk(l,r);
             switch(r.phase){
                 case GATHERING->gather(l,r,here);
