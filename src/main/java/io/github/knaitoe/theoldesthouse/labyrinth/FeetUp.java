@@ -353,20 +353,25 @@ public final class FeetUp {
         for(int y=FeetUpRooms.CAGE_HIGH+3;y<=FeetUpRooms.SHAFT_TOP;y++){var at=b.offset(FeetUpRooms.SHAFT_X,y,FeetUpRooms.SHAFT_Z);if(l.getBlockState(at).is(FeetUpRegistry.material("paper")))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);}
     }
     /**
-     * 0.4.851: a house built before has no stool before the arch and no footstool by the window seat, and its hall chair stands a cell farther from the console. Each piece comes into air alone, and not while anybody is in its cell, on the
-     * chair or jumping over either. The chair waits for the footstool, for without that it would only be farther from the window seat than it was. False as long as one of the three is wanting, and it is tried again a second later.
+     * 0.4.851: a house built before has no stool in the arch and no footstool by the window seat; its radiator stands with its face to the wall, and its hall chair a cell farther from the console. All four are put right as everything moves in
+     * this house, while nobody sees it, and not while anybody is in the way of it, on it or jumping over it. Two of them wait for another, for alone they would only be farther off than they were: the radiator for the stool, and the hall chair
+     * for the footstool. False as long as one of the four is missing, and it is tried again a second later.
      */
     private static boolean furnish(ServerLevel l,BlockPos b){
-        boolean arch=piece(l,b,null,FeetUpRooms.ARCH_STOOL,FeetUpRooms.archStool());
-        return piece(l,b,null,FeetUpRooms.SEAT_STOOL,FeetUpRooms.seatStool())&&piece(l,b,FeetUpRooms.HALL_CHAIR_BEFORE,FeetUpRooms.HALL_CHAIR,FeetUpRooms.hallChair())&&arch;
+        boolean arch=piece(l,b,null,null,FeetUpRooms.ARCH_STOOL,FeetUpRooms.archStool())
+            &&piece(l,b,FeetUpRooms.RADIATOR,FeetUpRooms.radiator(Direction.NORTH),FeetUpRooms.RADIATOR,FeetUpRooms.radiator(Direction.SOUTH));
+        return piece(l,b,null,null,FeetUpRooms.SEAT_STOOL,FeetUpRooms.seatStool())
+            &&piece(l,b,FeetUpRooms.HALL_CHAIR_BEFORE,FeetUpRooms.hallChair(),FeetUpRooms.HALL_CHAIR,FeetUpRooms.hallChair())&&arch;
     }
-    /** One of them, set down where it goes, or brought there from where it stood if the House's own still stands there. True once it is there. */
-    private static boolean piece(ServerLevel l,BlockPos b,@Nullable BlockPos before,BlockPos now,BlockState piece){
-        var at=b.offset(now);var from=before==null?at:b.offset(before);var there=l.getBlockState(at);if(there==piece)return true;
-        if(!there.isAir()||before!=null&&l.getBlockState(from)!=piece)return false;
-        for(var cell:List.of(at,from))if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(cell).inflate(.05).expandTowards(0,1.5,0)).isEmpty())return false;
+    /** One of them, set down where it goes, or brought there from where it stood, or turned there, if the House's own still stands as it did. True once it is there. */
+    private static boolean piece(ServerLevel l,BlockPos b,@Nullable BlockPos stood,@Nullable BlockState before,BlockPos now,BlockState piece){
+        var at=b.offset(now);var from=stood==null?at:b.offset(stood);if(l.getBlockState(at)==piece)return true;
+        if(stood!=null&&l.getBlockState(from)!=before||!now.equals(stood)&&!free(l.getBlockState(at)))return false;
+        for(var cell:List.of(at,from))if(seen(l,Vec3.atCenterOf(cell))||!l.getEntitiesOfClass(LivingEntity.class,new AABB(cell).inflate(.05).expandTowards(0,1.5,0)).isEmpty())return false;
         l.setBlock(from,Blocks.AIR.defaultBlockState(),F);l.setBlock(at,piece,F);return true;
     }
+    /** Nothing stands there. A string or a chalk mark on the floor keeps no piece away: nobody can take up a string, and a mark is only rubbed out by whoever drew it. */
+    private static boolean free(BlockState s){return s.isAir()||s.is(HouseBlocks.TRAIL_LINE.get())||s.is(HouseBlocks.CHALK_MARK.get());}
     /** The parlour door: shut on the voices, thrown open when a reader is out. */
     static void parlour(ServerLevel l,BlockPos b,boolean open){var at=b.offset(FeetUpRooms.PARLOUR_DOOR);var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock d&&s.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);}
     /** Every lamp in the house, found once. */

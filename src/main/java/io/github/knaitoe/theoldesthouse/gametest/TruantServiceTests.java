@@ -62,6 +62,7 @@ public final class TruantServiceTests {
     @AfterBatch(batch="truant_lift_side_drop") public static void doneLiftSideDrop(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_ceiling") public static void doneLiftCeiling(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_hangs") public static void doneLiftHangs(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_under") public static void doneLiftUnder(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_edge") public static void doneLiftEdge(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_torch_pit") public static void doneLiftTorchPit(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_torch_up") public static void doneLiftTorchUp(ServerLevel l){done();}
@@ -70,6 +71,8 @@ public final class TruantServiceTests {
     @AfterBatch(batch="truant_lift_chalk_up") public static void doneLiftChalkUp(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_stop_up") public static void doneLiftStopUp(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift_two") public static void doneLiftTwo(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_again") public static void doneLiftAgain(ServerLevel l){done();}
+    @AfterBatch(batch="truant_lift_quit") public static void doneLiftQuit(ServerLevel l){done();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z,boolean floating){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setNoGravity(floating);p.setDeltaMovement(Vec3.ZERO);}
     private static void deepest(LiteraryTests.Fixture f,ServerPlayer p,int depth){var d=f.data();var exp=HouseExperience.record(d,p.getUUID());exp.putInt("Deepest",depth);HouseExperience.save(d,p.getUUID(),exp);}
@@ -337,7 +340,7 @@ public final class TruantServiceTests {
 
     // 0.4.851: what a second look at the lift found, each by itself. How it had been, in these comments, is how the lift was after the first of its mends in 0.4.851.
     private static final int TOP=TruantService.TOP,BOTTOM=TruantService.BOTTOM,LANDING=TruantService.LANDING;
-    private static final String HANGS="The car stops over your head and hangs there.";
+    private static final String HANGS="The car stops over your head and hangs there.",SHORT="The car stops short of the bottom. Someone is in the pit under it.";
     /** The lift as it is built, on solid ground as the House has it, and him in it to help. */
     private static void anew(LiteraryTests.Fixture f){LabyrinthBuilder.prefillGameTest(f.in,f.origin,TruantService.LIFT);setUp(f,TruantService.LIFT);Truant.force(Truant.Turn.HELP);}
     /** A case that begins there, with its readers set down in it. */
@@ -506,6 +509,65 @@ public final class TruantServiceTests {
         seq=Afoot.walk(h,seq,"out of the pit",()->new Afoot(a,b).to(.5,0,-14.5));
         seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"once the pit is clear it comes down: "+where(l,b,a,c))).thenSucceed();
     }
+    /**
+     * 0.4.851: with somebody in the pit the car takes whoever is on it up again, and it had held them there for good: they passed for somebody who has only just come up. It waits with them until the pit is clear, and then comes down. Both of
+     * them are told as it stops what it is that keeps it.
+     */
+    @GameTest(template="empty",batch="truant_lift_again",timeoutTicks=2400)
+    public static void whoeverIsBroughtBackUpGoesDownOnceThePitIsClear(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);
+        var a=NativeTestPlayers.survival(h,"again_pit");var c=NativeTestPlayers.survival(h,"again_rider");f.players.add(a);f.players.add(c);var told=new java.util.ArrayList<String>();
+        h.onEachTick(()->{if(f.chunks.ready())told.addAll(NativeTestPlayers.messages(c));});
+        var seq=lift(h,f,()->at(a,l,b,.5,0,-14.5,false));
+        seq=Afoot.walk(h,seq,"into the pit",()->new Afoot(a,b).to(.5,-1,-11.4));
+        seq=seq.thenExecute(()->{anew(f);at(c,l,b,.5,LANDING,-9.5,false);});
+        seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(c,b).to(.5,LANDING,-12.4));
+        seq=seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==2&&NativeTestPlayers.messages(a).contains(HANGS),"it hangs over the one in the pit: "+where(l,b,a,c)))
+            .thenExecute(()->h.assertTrue(told.contains(SHORT),"and whoever is on it is told why: "+told))
+            .thenWaitUntil(()->h.assertTrue(on(l,b,c,TOP),"it takes them up again: "+where(l,b,a,c))).thenIdle(200)
+            .thenExecute(()->h.assertTrue(on(l,b,c,TOP),"and stays there while somebody is in the pit: "+where(l,b,a,c)));
+        seq=Afoot.walk(h,seq,"out of the pit",()->new Afoot(a,b).to(.5,0,-14.5));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,c,BOTTOM),"once the pit is clear it comes down with them: "+where(l,b,a,c))).thenIdle(100)
+            .thenExecute(()->h.assertTrue(on(l,b,c,BOTTOM),"and leaves them there: "+where(l,b,a,c))).thenSucceed();
+    }
+    /**
+     * 0.4.851: whoever has come down with the car, stays on it and quits the game, was taken up to the landing as soon as they were back. Nobody remembers by then where they are from. At the foot they are let be, and stepping off it and on
+     * again takes them up.
+     */
+    @GameTest(template="empty",batch="truant_lift_quit",timeoutTicks=2400)
+    public static void whoeverComesBackIntoTheGameOnTheCarAtTheFootIsLeftThere(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var first=NativeTestPlayers.survival(h,"quit_foot");f.players.add(first);ServerPlayer[] p={first};
+        var seq=lift(h,f,()->at(first,l,b,.5,LANDING,-9.5,false));
+        seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(first,b).to(.5,LANDING,-12.4));
+        seq=seq.thenWaitUntil(()->h.assertTrue(on(l,b,first,BOTTOM),"he lets them down: "+where(l,b,first)))
+            .thenExecute(()->{f.players.remove(first);NativeTestPlayers.remove(first);}).thenIdle(100)
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"quit_foot",first.getUUID());f.players.add(p[0]);p[0].setNoGravity(false);
+                h.assertTrue(p[0].serverLevel()==l&&on(l,b,p[0],BOTTOM),"they are back where they were: "+where(l,b,p[0]));}).thenIdle(300)
+            .thenExecute(()->h.assertTrue(on(l,b,p[0],BOTTOM),"and are left there: "+where(l,b,p[0])));
+        seq=Afoot.walk(h,seq,"off it",()->new Afoot(p[0],b).to(.5,0,-14.5));
+        seq=Afoot.walk(h,seq,"and on again",()->new Afoot(p[0],b).to(.5,0,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,p[0],TOP),"and it takes them up: "+where(l,b,p[0]))).thenSucceed();
+    }
+    /**
+     * 0.4.851: the car comes down on nobody, but whoever quits the game in the pit is not there to be seen, and may be back when it has come down to somebody else. They can do no more than lie flat under its floor then. It goes up off
+     * them, and they climb out.
+     */
+    @GameTest(template="empty",batch="truant_lift_under",timeoutTicks=2400)
+    public static void whoeverComesBackIntoTheGameUnderTheCarCanClimbOut(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);
+        var first=NativeTestPlayers.survival(h,"under_pit");var c=NativeTestPlayers.survival(h,"under_waits");f.players.add(first);f.players.add(c);ServerPlayer[] back={null};
+        var seq=lift(h,f,()->{at(first,l,b,.5,0,-14.5,false);at(c,l,b,-.5,0,-14.5,false);});
+        seq=Afoot.walk(h,seq,"into the pit",()->new Afoot(first,b).to(.5,-1,-11.4));
+        seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==2,"the car hangs over them: "+where(l,b,first,c)))
+            .thenExecute(()->{f.players.remove(first);NativeTestPlayers.remove(first);})
+            .thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==BOTTOM,"they quit, and it comes down to the other: "+where(l,b,c)))
+            .thenExecute(()->{back[0]=NativeTestPlayers.survival(h,"under_pit",first.getUUID());f.players.add(back[0]);
+                // A second goes by before a player who joins can press a key, and they lie flat under the boards by then.
+                for(int i=0;i<20;i++)keys(back[0],180,false,false);
+                h.assertTrue(back[0].serverLevel()==l&&back[0].getY()-b.getY()<-.9&&TruantService.car(l,b)==BOTTOM,"they are back where they were, with the car over them: "+where(l,b,back[0],c));})
+            .thenWaitUntil(()->{keys(back[0],180,true,true);h.assertTrue(back[0].getY()-b.getY()>-.1&&back[0].getZ()-b.getZ()<-13.3,"it goes up off them and they climb out into the passage: "+where(l,b,back[0],c));})
+            .thenWaitUntil(()->{keys(back[0],180,false,false);h.assertTrue(TruantService.car(l,b)==BOTTOM,"and it comes down again: "+where(l,b,back[0],c));}).thenSucceed();
+    }
     /** 0.4.851: the first place to wait for the car is the very edge of the passage. Whoever stood there, no more than a shoulder over the pit, had kept it hanging over them. */
     @GameTest(template="empty",batch="truant_lift_edge",timeoutTicks=2400)
     public static void whoeverWaitsAtTheEdgeOfThePassageDoesNotKeepTheCarUp(GameTestHelper h){
@@ -590,7 +652,7 @@ public final class TruantServiceTests {
 
     /**
      * 0.4.851: two readers of one lift, and one of them always at the end where the car is not. The one down there is fetched up and the one up there let down, whoever goes first, and nobody has the car's floor or the wall of the
-     * shaft in them on the way. He holds it for whoever is still up there; so when one goes down alone, the other has gone out by the door.
+     * shaft in them on the way. He holds it for whoever is still up there; so one goes down alone only with the other at the foot.
      */
     @GameTest(template="empty",batch="truant_lift_two",timeoutTicks=2400)
     public static void twoReadersAtOppositeEndsBothGetDownAndBothGetUp(GameTestHelper h){

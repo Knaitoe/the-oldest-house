@@ -205,22 +205,25 @@ public final class TruantService {
     /** At the foot of the shaft: in the pit the car comes down into, or in the passage to the way on. */
     private static boolean below(BlockPos b,ServerPlayer p){var r=Truant.rel(b,p.position());return r.y<LANDING-1&&r.z<SHAFT_Z0+1;}
     /**
-     * 0.4.851: whoever stands in the pit, under a car that is to come down to here. It stops three over its lowest for them, where they can still climb out under it. Somebody at the edge of the passage, no more than a
-     * shoulder over the pit, is not in it.
+     * 0.4.851: whoever is in the pit, under a car that stands this low or is to come down to here. It stops three over its lowest for them, where they can still climb out under it. Somebody at the edge of the passage, no
+     * more than a shoulder over the pit, is not in it.
      */
-    private static List<ServerPlayer> under(BlockPos b,int to,List<ServerPlayer> readers,List<ServerPlayer> on){
-        if(to>=BOTTOM+3)return List.of();
-        return readers.stream().filter(p->{var r=Truant.rel(b,p.position());return !on.contains(p)&&inShaft(r)&&r.y<to+1;}).toList();
+    private static List<ServerPlayer> under(BlockPos b,int y,List<ServerPlayer> readers,List<ServerPlayer> on){
+        if(y>=BOTTOM+3)return List.of();
+        return readers.stream().filter(p->{var r=Truant.rel(b,p.position());return !on.contains(p)&&inShaft(r)&&r.y<y+1;}).toList();
     }
-    /** 0.4.851: one step the way it is going, but down onto nobody. If whoever is under it has not got out in five seconds, it goes up again, with those aboard or to whoever is on the landing. */
+    /** 0.4.851: one step the way it is going, but down onto nobody. If whoever is under it has not got out in five seconds, it goes up again, with those aboard or to whoever is on the landing, and comes down once the pit is clear. */
     private static void ride(ServerLevel l,BlockPos b,int y,List<ServerPlayer> readers,List<ServerPlayer> on,boolean landing){
         var under=WAY>0?List.<ServerPlayer>of():under(b,y-1,readers,on);
         if(!under.isEmpty()){
-            if(HELD==0)for(var p:under)PuzzleRooms.say(p,"The car stops over your head and hangs there.");
-            if((HELD+=on.isEmpty()?4:6)>=100&&(landing||!on.isEmpty())){way(l,1);setOut(on,false);}
+            if(HELD==0){
+                for(var p:under)PuzzleRooms.say(p,"The car stops over your head and hangs there.");
+                for(var p:on)PuzzleRooms.say(p,"The car stops short of the bottom. Someone is in the pit under it.");
+            }
+            if((HELD+=on.isEmpty()?4:6)>=100&&(landing||!on.isEmpty())){way(l,1);setOut(on,false);BACK=true;}
             return;
         }
-        HELD=0;if(y==TOP||y==BOTTOM)setOut(on,y==TOP);
+        HELD=0;if(y==TOP||y==BOTTOM){setOut(on,y==TOP);BACK=false;}
         step(l,b,WAY,readers);
         if(y+WAY==TOP||y+WAY==BOTTOM){RIDE=0;AWAY=0;for(var p:on)FROM.putIfAbsent(p.getUUID(),WAY<0);}
     }
@@ -255,6 +258,8 @@ public final class TruantService {
     static long KNOCK_PENDING=-1,LOWER_AT=-1;static boolean DROPPING=false;
     /** The lift: the drop's ticks; the ride's, with somebody aboard, and the empty car's; the way it goes, up (1) or down (-1), or 0 before what is saved has been asked; for how many ticks it has hung over somebody in the pit. */
     static int LURCH=0,RIDE=0,AWAY=0,WAY=0,HELD=0;
+    /** 0.4.851: it has come up again because somebody was in the pit, and whoever came back up with it is still on their way down. */
+    static boolean BACK=false;
     static final Set<UUID> SCALDED=new HashSet<>(),DROPPED=new HashSet<>();
     /**
      * 0.4.851: which end of the shaft each of them is from, the landing (true) or the foot (false): where they last stood off the car, or where it last set out from with them. It does not set out for anybody to take them
@@ -262,7 +267,7 @@ public final class TruantService {
      */
     static final Map<UUID,Boolean> FROM=new HashMap<>();
     public static void clearAll(){KNOCK_PENDING=-1;newScene();}
-    static void newScene(){LOWER_AT=-1;DROPPING=false;LURCH=0;RIDE=0;AWAY=0;WAY=0;HELD=0;SCALDED.clear();DROPPED.clear();FROM.clear();}
+    static void newScene(){LOWER_AT=-1;DROPPING=false;LURCH=0;RIDE=0;AWAY=0;WAY=0;HELD=0;BACK=false;SCALDED.clear();DROPPED.clear();FROM.clear();}
     static Vec3 home(LabyrinthPlace place){return switch(place){case TRUANT_CHALK->CHALK_SPOT;case TRUANT_KNOCK->KNOCK_SPOT;default->LIFT_SPOT;};}
 
     /** 0.4.841: a hand up to the wall or the pipe, and down again a second later. He had kept it held out ever after. */
@@ -360,7 +365,7 @@ public final class TruantService {
             if(++LURCH<10)return;
             if(held){DROPPING=false;return;}
             UUID left=target==null?null:target.getUUID();
-            if(LURCH==10){setOut(on,true);l.playSound(null,b.offset(0,y,SHAFT_Z0-1),PuzzleRegistry.TRUANT_LURCH.get(),SoundSource.BLOCKS,1F,1F);step(l,b,-1,readers,left);return;}
+            if(LURCH==10){setOut(on,true);BACK=false;l.playSound(null,b.offset(0,y,SHAFT_Z0-1),PuzzleRegistry.TRUANT_LURCH.get(),SoundSource.BLOCKS,1F,1F);step(l,b,-1,readers,left);return;}
             if(y<=BOTTOM){DROPPING=false;Truant.say(a,turned?"It does that.":"There.");return;}
             // 0.4.851: it catches over whoever is in the pit, and goes on from there as it does when it was let down gently.
             if(under(b,y-1,readers,on).isEmpty())step(l,b,-1,readers,left);else DROPPING=false;
@@ -368,7 +373,8 @@ public final class TruantService {
         }
         boolean landing=false,foot=false,all=true,fresh=false;
         for(var p:readers){
-            if(on.contains(p)){var from=FROM.get(p.getUUID());fresh|=from==null||from==(y==TOP);continue;}
+            // Whoever has just come back into the game on it is from nowhere: they are let down from the landing, and left at the foot.
+            if(on.contains(p)){var from=FROM.get(p.getUUID());fresh|=y==TOP?!Boolean.FALSE.equals(from):Boolean.FALSE.equals(from);continue;}
             // In the air of the shaft they are from where they last stood: whoever hops onto the car, or drops onto it before it is all the way up, and whoever falls down the shaft after it.
             var r=Truant.rel(b,p.position());boolean low=below(b,p);if(p.onGround()||!inShaft(r))FROM.put(p.getUUID(),!low);
             if(low)foot=true;else{all=false;landing|=r.y>LANDING-.5;}
@@ -394,6 +400,8 @@ public final class TruantService {
             var s=l.getBlockState(brake);if(TruantFittingBlock.stage(s)!=1)l.setBlock(brake,s.setValue(TruantFittingBlock.STAGE,1),FLAGS);
             Truant.gesture(a,Truant.HOLD);
         }
+        // 0.4.851: whoever quit the game in the pit may come back to it with the car down on top of them, where they can only lie flat. It goes up off them, to where it hangs over anybody in the pit.
+        if(!held&&!under(b,y,readers,on).isEmpty()){if(++AWAY%4==0)step(l,b,1,readers);return;}
         if(on.isEmpty()){
             // 0.4.851: empty, it goes to whoever waits at its other end, the landing or the foot; with somebody at both, after five seconds at each, and not down to somebody in the pit. It had come up only.
             RIDE=0;boolean here=y==TOP?landing:y==BOTTOM&&foot,there=y==TOP?foot:y!=BOTTOM||landing;
@@ -403,7 +411,8 @@ public final class TruantService {
             return;
         }
         // 0.4.851: whoever steps on at the foot is taken up; and between its ends the car goes on the way it was going, however it came to stop there. Somebody may step onto a car that another has left with its brake set.
-        AWAY=0;if(!(y==TOP?fresh&&all:y!=BOTTOM||fresh)){RIDE=0;return;}
+        // Those it has brought back up because of somebody in the pit need not step off it first: it takes them down once the pit is clear.
+        AWAY=0;if(!(y==TOP?all&&(fresh||BACK&&under(b,BOTTOM+2,readers,on).isEmpty()):y!=BOTTOM||fresh)){RIDE=0;return;}
         if(held){if(++RIDE==20&&(y==TOP||y==BOTTOM))for(var p:on)PuzzleRooms.say(p,"The floor jerks under you and stays where it is. The car's own brake is on.");return;}
         if(y==TOP)way(l,-1);else if(y==BOTTOM)way(l,1);
         if(++RIDE==20&&y==TOP){Truant.say(a,"Everyone in? Going down.");for(var p:on)Truant.helped(p,HELP_BRAKE);}

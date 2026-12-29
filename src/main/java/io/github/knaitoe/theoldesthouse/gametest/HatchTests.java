@@ -65,7 +65,7 @@ public final class HatchTests {
     }
     @AfterBatch(batch="hatch_yacht") public static void yachtDone(ServerLevel l){close();}
 
-    /** A yacht that stands since before has its two top rungs as soon as somebody is aboard. */
+    /** A yacht that was already standing has its two top rungs as soon as somebody is aboard. */
     @GameTest(template="empty",batch="hatch_yacht_old",timeoutTicks=6000)
     public static void aYachtFromBeforeThenIsGivenItsTopRungs(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("hatch_yacht_old",place);var b=f.base(place);var l=f.level(place);var rungs=List.of(b.offset(6,3,-6),b.offset(ElkCarcassMap.HATCH));

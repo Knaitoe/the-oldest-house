@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -514,18 +515,36 @@ public final class LabyrinthHazards {
         return PaintFinish.is(level.getBlockState(other)) ? PaintFinish.wallAt(base, at) : WALL;
     }
 
+    /** Whether one of the walls has closed at a cell, whatever they were made of then: nothing else that stands there is solid. */
+    private static boolean closed(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).isCollisionShapeFullBlock(level, pos);
+    }
+
+    /**
+     * Two walls come in, {@code side} cells from the middle, and close no cell that somebody is in. 0.4.851: nor the way from there to the middle. Whoever was still over at the side when the second two came had it shut before them. It is
+     * opened again, too, for somebody who is back in such a cell, because their game had stopped there while the others went on. A torch in the way of the walls drops into the middle.
+     */
     private static void closeLayer(ServerLevel level, BlockPos base, List<ServerPlayer> players, long now, int side) {
         for (int z = COMPRESSION_START_Z; z >= COMPRESSION_END_Z; z--) {
             for (int x : new int[] {-side, side}) {
                 for (int y = 0; y <= 2; y++) {
                     BlockPos pos = base.offset(x, y, z);
                     ServerPlayer caught = occupant(players, pos);
-                    if (caught != null) {
-                        pressure(caught, level, base, now);
+                    if (caught != null || side == 1 && occupant(players, base.offset(2 * x, y, z)) != null) {
+                        if (closed(level, pos)) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+                        }
+                        if (caught != null) {
+                            pressure(caught, level, base, now);
+                        }
                         continue;
                     }
+                    BlockState is = level.getBlockState(pos);
                     BlockState wall = wall(level, base, pos, base.offset(3, y, z));
-                    if (!level.getBlockState(pos).equals(wall)) {
+                    if (!is.equals(wall)) {
+                        if (LabyrinthLighting.isPortableLight(is)) {
+                            PlacedLights.drop(level, pos, base.offset(0, y, z));
+                        }
                         level.setBlock(pos, wall, FLAGS);
                     }
                 }
@@ -540,7 +559,7 @@ public final class LabyrinthHazards {
                 pos.getX() + 1.0D, pos.getY() + 1.0D, pos.getZ() + 1.0D
         );
         for (ServerPlayer player : players) {
-            if (player.getBoundingBox().intersects(block)) {
+            if (!player.isSpectator() && player.getBoundingBox().intersects(block)) {
                 return player;
             }
         }
@@ -559,12 +578,25 @@ public final class LabyrinthHazards {
         player.push(Math.max(-0.22D, Math.min(0.22D, dx)), 0.02D, 0.0D);
     }
 
+    /** The walls go back. 0.4.851: what a reader has hung on them drops into the middle, and what was drawn on them goes; neither stays in the air. */
     private static void openCompression(ServerLevel level, BlockPos base) {
         for (int z = COMPRESSION_START_Z; z >= COMPRESSION_END_Z; z--) {
             for (int x : new int[] {-2, -1, 1, 2}) {
                 for (int y = 0; y <= 2; y++) {
-                    level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
+                    BlockPos pos = base.offset(x, y, z);
+                    if (closed(level, pos)) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+                    }
                 }
+            }
+        }
+        for (BlockPos at : BlockPos.betweenClosed(base.offset(-2, 0, COMPRESSION_END_Z), base.offset(2, 2, COMPRESSION_START_Z))) {
+            BlockState is = level.getBlockState(at);
+            if (LabyrinthLighting.isPortableLight(is) && !is.canSurvive(level, at)) {
+                PlacedLights.drop(level, at.immutable(), new BlockPos(base.getX(), at.getY(), at.getZ()));
+            } else if (is.is(HouseBlocks.CHALK_MARK.get())
+                    && level.getBlockState(at.relative(is.getValue(ChalkMarkBlock.FACE).getOpposite())).isAir()) {
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
             }
         }
     }

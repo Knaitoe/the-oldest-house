@@ -323,7 +323,7 @@ public final class BorrascaRooms {
     private static void paint(ServerLevel l,BlockPos b,int x,int y,int z,Direction into){
         if(BuildBlocks.state(l,b.offset(x,y,z)).is(Blocks.LIGHT_GRAY_CONCRETE))BuildBlocks.set(l,b.offset(x,y,z),BorrascaWardBlock.course(y-6,into),F);
     }
-    /** 0.4.850: turns the hatch of a valley that stands since before to its ladder's side, once nobody is in the way of it (docs/HATCHES_0_4_850.md). */
+    /** 0.4.850: turns the hatch of a valley that was already standing to its ladder's side, once nobody is in the way of it (docs/HATCHES_0_4_850.md). */
     static void turnHatch(ServerLevel l,BlockPos b){
         var at=at(b,HATCH);if(!Chunks.here(l,at))return;
         var lid=l.getBlockState(at);var ladder=l.getBlockState(at.below());if(!(lid.getBlock() instanceof TrapDoorBlock)||!ladder.is(Blocks.LADDER))return;

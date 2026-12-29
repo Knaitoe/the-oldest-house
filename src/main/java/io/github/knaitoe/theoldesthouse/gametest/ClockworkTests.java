@@ -174,7 +174,7 @@ public final class ClockworkTests {
     /** 0.4.851: and here a beam had lain across the whole of the loft as well, a block over its floor. Nobody had got from the hatch to the far door, or back, standing or stooped. */
     @GameTest(template="empty",batch="clockwork_attics_loft",timeoutTicks=4800)
     public static void whoeverClimbsToTheDeepAtticsLoftWalksStraightOnToItsDoor(GameTestHelper h){walked(h,Clockwork.DEEP,"loft_deep");}
-    /** Lofts that stand since before are as those built now soon after somebody comes, but nothing is hung where somebody has their head. */
+    /** Lofts that were already standing are as those built now soon after somebody comes, but nothing is hung where somebody has their head. */
     @GameTest(template="empty",batch="clockwork_lofts_before",timeoutTicks=9600)
     public static void loftsFromBeforeAreClearedButNotIntoAnybodysFace(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;ServerPlayer[] p={NativeTestPlayers.survival(h,"loft_before")};var q=NativeTestPlayers.survival(h,"loft_friend");f.players.add(p[0]);f.players.add(q);

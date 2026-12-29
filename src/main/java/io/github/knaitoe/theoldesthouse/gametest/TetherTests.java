@@ -860,12 +860,14 @@ public final class TetherTests {
     }
 
     /** 0.4.781: where a scene already catches a fall (the dark halls' edge, the Sphinx stair) or caps it (the hazard rooms), the clip
-     * keeps out; the halls catch nothing of their own. */
+     * keeps out; the halls catch nothing of their own. 0.4.851: the House's first eight halls of the kind cap theirs as well. */
     @GameTest(template="empty",batch="tether_the_clip_keeps_out_of_rooms_that_catch_falls",timeoutTicks=200)
     public static void theClipKeepsOutOfRoomsThatCatchFalls(GameTestHelper h){
         h.assertTrue(TetherClip.catchesFalls(LabyrinthPlace.DARK_EDGE)&&TetherClip.catchesFalls(LabyrinthPlace.SPHINX_STAIR),"the dark halls' edge and the Sphinx stair catch their own falls");
         int n=0;for(var place:LabyrinthPlace.values())if(HazardVariety.added(place)){n++;h.assertTrue(TetherClip.catchesFalls(place),"a hazard room caps its falls: "+place);}
         h.assertTrue(n>0,"there are hazard rooms");
+        int first=0;for(var later:LabyrinthPlace.values())if(HazardVariety.sibling(later)){first++;var place=HazardVariety.original(later);h.assertTrue(!HazardVariety.added(place)&&TetherClip.catchesFalls(place),"so does the one it is made after: "+place);}
+        h.assertTrue(first==8,"there are eight of those: "+first);
         h.assertFalse(TetherClip.catchesFalls(null),"the halls catch nothing of their own");
         h.succeed();
     }

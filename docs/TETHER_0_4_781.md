@@ -27,8 +27,8 @@ The clip catches falls for its owner only:
 It never acts:
 
 - within a story, or in a story's own copy;
-- in a room that catches its own falls (the dark halls' edge, the Sphinx stair) or caps them (the hazard rooms), so a capped fall
-  never spends it;
+- in a room that catches its own falls (the dark halls' edge, the Sphinx stair) or caps them (the hazard rooms, and since 0.4.851 the
+  House's first eight halls of that kind), so a capped fall never spends it;
 - in the finale;
 - for a player in creative or watching as a spectator.
 

@@ -62,10 +62,13 @@ public final class FeetUpRooms {
     /** The two armchairs that come closer while nobody looks: where each stands at first and where it stops. */
     public static final BlockPos HELP_A_FAR=new BlockPos(-5,0,-1),HELP_A_NEAR=new BlockPos(-6,0,-1),HELP_B_FAR=new BlockPos(10,0,-8),HELP_B_NEAR=new BlockPos(10,0,-7);
     /**
-     * 0.4.851: three pieces that close gaps of the way. The stool before the arch: no straight leap led from the radiator onto the kitchen table, at a walk or at a sprint. The footstool by the window seat, and the hall chair a cell nearer
-     * the console, to make room for it: whoever was put back on that base got off it again only at a sprint, which a hungry reader has not. A house that stood before is given them (FeetUp.furnish).
+     * 0.4.851: three pieces that close gaps of the way. The stool in the arch: no straight leap led from the radiator onto the kitchen table, at a walk or at a sprint. It stands between the walls and not out in the dining room, where one got
+     * to it at a walk from the chairs along the table, past the fan and the second base. The footstool by the window seat, and the hall chair a cell nearer the console, to make room for it: whoever was put back on that base got off it again
+     * only at a sprint, which a hungry reader does not have. A house that stood before is given them (FeetUp.furnish).
      */
-    public static final BlockPos ARCH_STOOL=new BlockPos(7,0,-8),SEAT_STOOL=new BlockPos(1,6,-24),HALL_CHAIR=new BlockPos(1,6,-22);
+    public static final BlockPos ARCH_STOOL=new BlockPos(7,0,-9),SEAT_STOOL=new BlockPos(1,6,-24),HALL_CHAIR=new BlockPos(1,6,-22);
+    /** The radiator beside the arch. Until 0.4.851 it stood with its face to the wall, two thirds of a block out in the room, and the chairs along the table led to it as well. */
+    public static final BlockPos RADIATOR=new BlockPos(8,0,-8);
     /** Where the hall chair stood till then. */
     static final BlockPos HALL_CHAIR_BEFORE=new BlockPos(1,6,-23);
     /** The fan over the dining table, its blades a little above a standing reader's head. */
@@ -109,8 +112,8 @@ public final class FeetUpRooms {
         BIG_CHAIR,new BlockPos(-6,0,-5),new BlockPos(-7,0,-5),new BlockPos(-8,0,-5),new BlockPos(-9,1,-5),new BlockPos(-9,2,-3),new BlockPos(-9,2,-2),new BlockPos(-9,2,-1),HELP_A_NEAR,new BlockPos(-5,0,-3),BIG_CHAIR,
         // Across the hall on the bench, the table and the stool, through the arch to the dining chair.
         new BlockPos(-2,0,-5),new BlockPos(-1,0,-5),new BlockPos(0,0,-5),new BlockPos(1,0,-5),new BlockPos(2,0,-5),new BlockPos(4,0,-5),
-        // The dining table under the fan, the sideboard, the chair that comes, the radiator, the stool, and through the arch to the kitchen table.
-        new BlockPos(5,0,-4),new BlockPos(6,0,-4),new BlockPos(7,0,-4),new BlockPos(8,0,-4),new BlockPos(9,0,-4),SIDEBOARD,HELP_B_NEAR,new BlockPos(8,0,-8),ARCH_STOOL,new BlockPos(7,0,-10),
+        // The dining table under the fan, the sideboard, the chair that comes, the radiator, and by the stool in the arch to the kitchen table.
+        new BlockPos(5,0,-4),new BlockPos(6,0,-4),new BlockPos(7,0,-4),new BlockPos(8,0,-4),new BlockPos(9,0,-4),SIDEBOARD,HELP_B_NEAR,RADIATOR,ARCH_STOOL,new BlockPos(7,0,-10),
         // The kitchen: the table, the counters, over the stove, the fridge, the pots and the cage.
         new BlockPos(8,0,-11),new BlockPos(10,0,-12),new BlockPos(10,0,-13),new BlockPos(10,0,-15),new BlockPos(10,0,-16),new BlockPos(10,0,-17),new BlockPos(10,1,-18),
         new BlockPos(9,2,-18),new BlockPos(8,2,-18),new BlockPos(7,2,-18),new BlockPos(6,2,-18),new BlockPos(5,2,-18),new BlockPos(4,2,-18),new BlockPos(SHAFT_X,CAGE_LOW,SHAFT_Z),
@@ -154,7 +157,8 @@ public final class FeetUpRooms {
     /** The armchair that comes across the front room, and the dining chair that comes along the sideboard wall. */
     public static BlockState helperState(){return HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR).setValue(HouseholdFurnitureBlock.FACING,Direction.SOUTH);}
     public static BlockState chairHelperState(){return HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,HouseholdFurnitureBlock.Kind.CANE_CHAIR).setValue(HouseholdFurnitureBlock.FACING,Direction.NORTH);}
-    /** The stool before the arch, the footstool by the window seat and the hall chair, as they are built and as a house that stood before is given them. */
+    /** The stool in the arch, the radiator beside it, the footstool by the window seat and the hall chair, as they are built and as a house that stood before is given them. */
+    static BlockState radiator(Direction way){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.RADIATOR,way);}
     static BlockState archStool(){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.KITCHEN_STOOL,Direction.NORTH);}
     static BlockState seatStool(){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FOOTSTOOL,Direction.NORTH);}
     static BlockState hallChair(){return HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH);}
@@ -196,7 +200,7 @@ public final class FeetUpRooms {
         set(l,b,-5,1,-12,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12));set(l,b,-5,1,-13,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12));
         furniture(l,b,-7,0,-13,HouseholdFurnitureBlock.Kind.GREEN_ARMCHAIR,Direction.EAST);furniture(l,b,-7,0,-15,HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.EAST);furniture(l,b,-9,0,-14,HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH);
         fit(l,b,-9,1,-14,LAMP,Direction.EAST);
-        // The dining room: the long table under the fan, the sideboard, the chair that comes, the radiator beside the arch, the stool before it.
+        // The dining room: the long table under the fan, the sideboard, the chair that comes, the radiator beside the arch.
         box(l,b,EAST_X0,0,FRONT_Z0,EAST_X1,4,0,Blocks.AIR);box(l,b,EAST_X0,-1,FRONT_Z0,EAST_X1,-1,0,mat("floor"));
         arch(l,b,3,0,-5,3,-4);
         furniture(l,b,4,0,-5,HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.WEST);
@@ -204,10 +208,10 @@ public final class FeetUpRooms {
         LiteraryRooms.prop(l,b,FAN,LiteraryPropBlock.Kind.FAN,Direction.NORTH);set(l,b,7,3,-4,Blocks.CHAIN.defaultBlockState());set(l,b,7,4,-4,Blocks.CHAIN.defaultBlockState());
         furniture(l,b,10,0,-3,HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);furniture(l,b,SIDEBOARD.getX(),0,SIDEBOARD.getZ(),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.WEST);fit(l,b,10,1,-3,LAMP,Direction.WEST);
         set(l,b,HELP_B_FAR,chairHelperState());
-        furniture(l,b,8,0,-8,HouseholdFurnitureBlock.Kind.RADIATOR,Direction.NORTH);set(l,b,ARCH_STOOL,archStool());
-        // The kitchen: the table, the counters along the east wall, the stove, the fridge, the rack of pots and the dumbwaiter.
+        set(l,b,RADIATOR,radiator(Direction.SOUTH));
+        // The kitchen: the stool in the arch, the table, the counters along the east wall, the stove, the fridge, the rack of pots and the dumbwaiter.
         box(l,b,EAST_X0,0,Z0,EAST_X1,4,BACK_Z1,Blocks.AIR);box(l,b,EAST_X0,-1,Z0,EAST_X1,-1,BACK_Z1,mat("floor"));
-        arch(l,b,6,0,PART_Z,7,PART_Z);
+        arch(l,b,6,0,PART_Z,7,PART_Z);set(l,b,ARCH_STOOL,archStool());
         for(int x=7;x<=8;x++)for(int z=-11;z<=-10;z++)set(l,b,x,0,z,HouseholdFurnitureBlock.table(x,z,7,-11,8,-10));
         for(int z=-12;z>=-17;z--)if(z!=STOVE_AT.getZ())fit(l,b,10,0,z,COUNTER,Direction.WEST);
         set(l,b,STOVE_AT,FeetUpBlock.of(STOVE,Direction.WEST));

@@ -64,9 +64,9 @@ public final class TetherClip {
         if(place!=null&&place.isVignette()||catchesFalls(place))return false;
         return !FinaleProgress.committed(FinaleProgress.phase(p.server,p.getUUID()));
     }
-    /** Whether a place catches its own falls (the dark halls' edge, the Sphinx stair) or caps them (the hazard rooms). */
+    /** Whether a place catches its own falls (the dark halls' edge, the Sphinx stair) or caps them (the hazard rooms, and since 0.4.851 the House's first eight halls of the kind). */
     public static boolean catchesFalls(@Nullable LabyrinthPlace place){
-        return place==LabyrinthPlace.DARK_EDGE||place==SphinxStair.PLACE||HazardVariety.added(place);
+        return place==LabyrinthPlace.DARK_EDGE||place==SphinxStair.PLACE||HazardVariety.softens(place);
     }
 
     /** Notes the block under a player standing on solid ground, where the clip acts: not in water, on a ladder or riding. */

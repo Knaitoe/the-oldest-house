@@ -65,6 +65,8 @@ public final class HazardVariety {
     public static boolean added(LabyrinthPlace p){return p!=null&&(p.slot()>=78&&p.slot()<=93||ServiceHazards.is(p)||TrialRooms.is(p));}
     /** The House's first eight halls of the kind, which the siblings are made after. */
     private static final Set<LabyrinthPlace> FIRST=Arrays.stream(LabyrinthPlace.values()).filter(HazardVariety::sibling).map(HazardVariety::original).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    /** 0.4.851: whether a hall leaves whoever is in it three hearts of what it costs them ({@link #damage}): all of these, and the first eight. */
+    public static boolean softens(LabyrinthPlace p){return added(p)||p!=null&&FIRST.contains(p);}
     public static boolean newKind(LabyrinthPlace p){return added(p)&&!sibling(p);}
     public static boolean sibling(LabyrinthPlace p){return p!=null&&p.slot()>=86&&p.slot()<=93;}
     public static LabyrinthPlace original(LabyrinthPlace p){if(p==null)return null;return switch(p){
@@ -131,7 +133,7 @@ public final class HazardVariety {
     @SubscribeEvent public static void clone(PlayerEvent.Clone e){if(e.getOriginal() instanceof ServerPlayer p)clear(p);if(e.getEntity() instanceof ServerPlayer p)clear(p);}
     @SubscribeEvent public static void stopped(ServerStoppingEvent e){var w=ENGINES.remove(e.getServer());if(w!=null){w.flush();w.readers.values().forEach(r->clear(r.player));}}
     /** The room's environmental costs cannot execute a reader. Other damage retains its native meaning. 0.4.851: nor can those of the first eight; whoever ran out of breath in the flooded passage had drowned there. */
-    @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent.Pre event){if(!(event.getEntity() instanceof ServerPlayer p))return;var place=location(p,HouseSavedData.get(p.server).houseOrigin());if(place==null||!added(place)&&!FIRST.contains(place))return;
+    @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent.Pre event){if(!(event.getEntity() instanceof ServerPlayer p))return;var place=location(p,HouseSavedData.get(p.server).houseOrigin());if(!softens(place))return;
         var source=event.getSource();if(source.is(DamageTypes.FREEZE)&&place==LabyrinthPlace.COLD_STORE||source.is(DamageTypes.FALL)||source.is(DamageTypes.DROWN)||source.is(DamageTypes.IN_WALL))event.setNewDamage(Math.min(event.getNewDamage(),Math.max(0,p.getHealth()-6)));}
     public static boolean compressorOpen(long occupied){return Math.floorMod(occupied,600)>=400;}
     private static void sound(ServerLevel l,BlockPos at,net.minecraft.sounds.SoundEvent sound,float volume,float pitch){l.playSound(null,at,sound,SoundSource.BLOCKS,volume,pitch);}

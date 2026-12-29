@@ -102,7 +102,7 @@ public final class DeepTensionRooms {
         if(y==(up?UP:DOWN))return TensionBlock.of(PLATFORM,front,!sprung?TensionBlock.DECK:up?TensionBlock.DRAWN:TensionBlock.PRESSED);
         return up&&sprung?TensionBlock.of(PLATFORM,front,y==DOWN?TensionBlock.FOOT:TensionBlock.SPRING):Blocks.AIR.defaultBlockState();
     }
-    /** A platform that stands since before has every piece alike and nothing under it. */
+    /** A platform that was already standing has every piece alike and nothing under it. */
     private static void springs(ServerLevel l,BlockPos b,boolean up){
         for(int x=-1;x<=1;x++)for(int z=PIT_FAR;z<=PIT_NEAR;z++)for(int y=DOWN;y<=UP;y++){
             var at=b.offset(x,y,z);var is=l.getBlockState(at);var was=carriage(x,y,z,up);

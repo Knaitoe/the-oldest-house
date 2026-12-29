@@ -65,9 +65,11 @@ public final class PlacedLights {
         if(from.equals(to))return;var d=LabyrinthData.get(server);var lights=lights(d);String key=key(from);if(!lights.hasUUID(key))return;
         var who=lights.getUUID(key);lights.remove(key);if(to!=null)lights.putUUID(key(to),who);save(d,lights);
     }
-    /** 0.4.851: the House needs the cell. A light a reader set there is theirs, and drops where they can pick it up, as if a hand had taken it down; the House's own are left to whoever asks. */
+    /**
+     * 0.4.851: the House needs this cell, and has no light of its own there. Whatever light stands in it is a reader's, one that is not on record as well (from before 0.4.588): it is theirs, and drops where they can pick it up, as if a hand
+     * had taken it down. Where one of the House's own may stand, whoever asks has to see to that first.
+     */
     static void drop(ServerLevel l,BlockPos at,BlockPos to){
-        if(setter(l.getServer(),at)==null)return;
         var light=l.getBlockState(at);forget(l.getServer(),at);if(!LabyrinthLighting.isPortableLight(light))return;
         l.destroyBlock(at,false);Block.dropResources(light,l,to);
     }

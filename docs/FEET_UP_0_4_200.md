@@ -14,7 +14,7 @@ The reader plays the game from the big chair to the attic. The account is a note
 
 - **The hall.** Tiles, the bench, the table with the rules page, a stool, and the stair at the back. The parlour door in the west wall stays shut on the adults' voices until a reader is out.
 - **The front room.** The big chair (base one), the footstool, the sofa, the bookcase, the mantel over the real fire, and a floral armchair that comes closer while nobody looks.
-- **The dining room.** The long table under the ceiling fan, the sideboard (base two), a cane chair that comes along the wall, a radiator beside the arch to the kitchen, and a stool before the arch.
+- **The dining room.** The long table under the ceiling fan, the sideboard (base two), a cane chair that comes along the wall, a radiator beside the arch to the kitchen, and a stool in the arch.
 - **The kitchen.** The counters along the east wall, the stove (its top burns a foot), the fridge, six pots on a rail at a hand's width each, and the dumbwaiter's cage in the wall.
 - **The landing.** The cage opens onto it. The trunk, the console, a chair, a footstool and the window seat under the back window (base three).
 - **The rail.** Fence tops along the void over the stair, from the landing to the upstairs hall. The chalk says to sneak on it.
@@ -96,7 +96,7 @@ All House writing, so it never genders the reader and never names a colour or an
 
 ## Tests
 
-`FeetUpTests` (namespace `the_oldest_house_literary`) has nine cases:
+`FeetUpTests` (namespace `the_oldest_house_literary`) began with nine cases:
 
 1. The house stands, and every step of the route and the long way is a footing with room to stand (room to crouch under the fan), not far from the last or high above it. That goes by the middles of the cells. Whether a body gets across at a walk is another question, which 0.4.851 asked (below).
 2. The game starts on the big chair, a foot on the floor counts and puts the reader back, and three put them out at the front door with the house set back.
@@ -112,12 +112,16 @@ Until 0.4.851 nobody could get out of the cage at the top: the wall closed over 
 
 Then every leap of the route was tried with a body that only walks, as a hungry reader does, from all over the footing before it. Five were too far, and four of those gaps are closed now:
 
-- From the radiator through the arch onto the kitchen table no straight leap led, not even at a sprint. A stool stands before the arch now.
+- From the radiator through the arch onto the kitchen table no straight leap led, not even at a sprint. A stool stands in the arch now. Before the arch, out in the room, one would get to it at a walk from the chairs along the table, past the fan and the sideboard. For the same reason the radiator has its back to the wall now: it had stood the wrong way around, two thirds of a block out in the room, within reach of those chairs.
 - The hall chair was within reach from about a third of the spots on the console and from none on the window seat, and the console from none on the chair. So whoever was put back on the window seat got off it again at a sprint or by the floor. The chair stands a cell nearer the console now, with a footstool between it and the window seat.
 
-A house that was built before is given the three pieces once somebody is in it, each as soon as nobody is in its way, and the chair only once the footstool stands. A light that somebody has set down where a piece goes stays, and the piece waits. `aReadersOwnBodyMakesTheLeapsOfTheRouteAtAWalkFromMostOfWhereItCanStand` holds both houses to it. `whoeverIsPutBackOnTheWindowSeatGetsOffItAgainAtAWalk`, `aHouseBuiltBeforeGetsTheStoolAndTheFootstoolAndItsHallChairMoved`, `theNewPiecesWaitForWhoeverIsInTheirWay` and `aLanternWhereTheFootstoolGoesStaysAndTheHallChairWaitsToo` see to the rest.
-
 The fifth is left as it was. Down from the shelf over the fire to the armchair takes a sprint in this house, where the ceiling cuts the leap short. Nobody needs it, for one goes back by the bookcase, the way one came. The tightest leap on the way up is now the one from the sideboard to the chair that comes: at a walk a little over half of the spots on the sideboard lead there.
+
+A house that was built before is given the three pieces and its radiator is turned once somebody is in it. That goes as everything moves in this house, while nobody sees it, and it waits for whoever is in the way. The radiator turns only once the stool stands, and the hall chair moves only once the footstool does. A string or a chalk mark that a reader has left on the floor there does not keep a piece away.
+
+- `aReadersOwnBodyMakesTheLeapsOfTheRouteAtAWalkFromMostOfWhereItCanStand` holds both houses to the way as it is meant, and `neitherTheTableNorTheChairsAlongItLeadToTheArchAtAWalk` to there being no shorter one.
+- `whoeverIsPutBackOnTheWindowSeatGetsOffItAgainAtAWalk` and its twin for the later house put a foot on the floor first.
+- `aHouseBuiltBeforeGetsTheStoolAndTheFootstoolAndItsHallChairMoved`, `theNewPiecesWaitForWhoeverIsInTheirWay`, `theNewPiecesComeOnlyWhileNobodySeesThem` and `neitherAStringNorAChalkMarkKeepsTheNewPiecesAway` see to the houses that were built before.
 
 `CoopTests.everySharedStoryHasAnAccountForBeingThereWithOthers` covers the closing lines with every other shared scene's. `AdvancementTests` counts the new account advancement.
 

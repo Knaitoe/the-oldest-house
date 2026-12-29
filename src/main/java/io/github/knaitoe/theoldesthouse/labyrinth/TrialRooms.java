@@ -1,11 +1,13 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -128,9 +130,15 @@ public final class TrialRooms {
     public static boolean stairWell(int x,int z){return x>=3&&z<=-3&&z>=-5||x==HALF&&z<=-16&&z>=-18||x==-HALF&&z<=-28&&z>=-30;}
     /** Where one stands under the floor before the steps against the side walls, the east and the west. */
     private static final List<BlockPos> STILL_SIDES=List.of(new BlockPos(HALF,-3,-18),new BlockPos(-HALF,-3,-30));
-    /** 0.4.851: what a room built before still has in one of the holes, over the foot of the steps, goes as soon as nobody is in it or on it; a torch that stands on it drops. */
+    /** 0.4.851: what a room built before still has in one of the holes, over the foot of the steps, goes as soon as nobody is in it or on it; a torch that stands on it drops, and a mark on it goes with it. */
     private static void open(ServerLevel l,BlockPos at,BlockState s,TrialBlock.Kind kind){
-        if(TrialBlock.is(s,kind)&&l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+        if(!TrialBlock.is(s,kind)||!l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())return;
+        l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+        var mark=l.getBlockState(at.above());if(mark.is(HouseBlocks.CHALK_MARK.get())&&mark.getValue(ChalkMarkBlock.FACE)==Direction.UP)l.setBlock(at.above(),Blocks.AIR.defaultBlockState(),FLAGS);
+    }
+    /** The faint glow at the foot of a way up. A room from before 0.4.403 has it at none of them, and the one beside the entry is given it with the others. */
+    private static void glow(ServerLevel l,BlockPos foot){
+        if(l.getBlockState(foot).isAir())l.setBlock(foot,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,6),FLAGS);
     }
     /**
      * 0.4.851: whether the steps this hole is over are there. Those against the side walls, the holes over them and the glow at their foot came with 0.4.403. A room from before that is given the steps and the glow first, once nobody
@@ -143,7 +151,7 @@ public final class TrialRooms {
             if(steps.stream().allMatch(at->l.getBlockState(at).isCollisionShapeFullBlock(l,at)))return true;
             if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(foot).expandTowards(0,1,2)).isEmpty())return false;
             for(var at:steps){PlacedLights.drop(l,at,foot);l.setBlock(at,under,FLAGS);}
-            if(l.getBlockState(foot).isAir())l.setBlock(foot,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,6),FLAGS);
+            glow(l,foot);
         }
         return true;
     }
@@ -216,6 +224,7 @@ public final class TrialRooms {
     }
     /** Boards that gave are back, unseen, once nothing is where they were. */
     private static void settle(ServerLevel l,BlockPos b){
+        glow(l,b.offset(HALF,-3,-5));
         for(int z=FIELD_FAR;z<=FIELD_NEAR;z++)for(int x=-HALF;x<=HALF;x++){
             var at=b.offset(x,-1,z);var s=l.getBlockState(at);
             if(stairWell(x,z)){if(stepped(l,b,STILL_SIDES,x,z,mat("still_under")))open(l,at,s,TrialBlock.Kind.STILL_BOARD);continue;}
@@ -290,6 +299,7 @@ public final class TrialRooms {
     }
     /** Squares nobody is bearing down on are whole again; one that gave way only with nothing in its cell. Coming back, every square. */
     private static void softSettle(ServerLevel l,BlockPos b,boolean all){
+        glow(l,b.offset(SOFT_HALF,-3,-5));
         for(int z=SOFT_FAR;z<=SOFT_NEAR;z++)for(int x=-SOFT_HALF;x<=SOFT_HALF;x++){
             var at=b.offset(x,-1,z);var s=l.getBlockState(at);
             if(all)LOAD.remove(at.asLong());
