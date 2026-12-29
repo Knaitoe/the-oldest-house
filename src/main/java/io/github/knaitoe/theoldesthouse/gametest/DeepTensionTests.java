@@ -185,4 +185,14 @@ public final class DeepTensionTests {
             .thenWaitUntil(()->h.assertTrue(l.getBlockState(foot).is(Blocks.LADDER)&&l.getBlockState(foot.above()).is(Blocks.LADDER),"the rest of it once they have stepped aside"));
         Afoot.walk(h,seq,"up it and out",()->new Afoot(p[0],b).find(.5,0,-32.5)).thenSucceed();
     }
+    /** 0.4.852: nor does a mark hold down the platform in the last of the three rooms. */
+    @GameTest(template="empty",batch="deep_tension_left",timeoutTicks=2400)
+    public static void aMarkOnTheLastPlatformDoesNotHoldItDown(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var b=f.base(DeepTensionRooms.PLACE);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+            build(f,b);h.assertTrue(NavigationAids.placeChalk(l,b.offset(0,DeepTensionRooms.DOWN+1,DeepTensionRooms.PIT_NEAR),Direction.UP,Direction.NORTH),"somebody has drawn on the platform down in the pit");
+            var p=reader(h,f,"cable_after");wheel(p,l,b,DeepTensionRooms.ENTRY,4);wheel(p,l,b,DeepTensionRooms.MIDDLE,2);wheel(p,l,b,DeepTensionRooms.FAR,2);h.assertTrue(DeepTensionRooms.raised(l),"the platform is up");
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="deep_tension_left") public static void aMarkOnTheLastPlatformDoesNotHoldItDownDone(ServerLevel l){close();}
 }

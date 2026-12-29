@@ -55,8 +55,8 @@ public final class UncannyCellar {
         for(int i=0;i<queue.size()&&changed<1;i++){var e=queue.getCompound(i);if(e.getLong("Due")>l.getGameTime())continue;var r=BlockPos.of(e.getLong("At"));var at=b.offset(r);
             if(!inMass(r)||protectedCell(r)){queue.remove(i);continue;}
             if(body(l,at)){e.putLong("Due",l.getGameTime()+30);continue;}
-            if(l.isEmptyBlock(at)&&neighbor(l,at)){grow(l,at,r);changed++;}
-            else if(l.isEmptyBlock(at))continue;
+            if(NavigationAids.isClear(l.getBlockState(at))&&neighbor(l,at)){grow(l,at,r);changed++;}
+            else if(NavigationAids.isClear(l.getBlockState(at)))continue;
             queue.remove(i);
         }
         shared.put("Regrow",queue);
@@ -66,7 +66,7 @@ public final class UncannyCellar {
         if(age%(worked?180:age<2400?100:60)!=0)return;
         var candidates=new ArrayList<BlockPos>();
         for(int x=-6;x<=6;x++)for(int y=-5;y<=-2;y++)for(int z=-28;z<=-10;z++){
-            var r=new BlockPos(x,y,z);var at=b.offset(r);if(protectedCell(r)||!l.isEmptyBlock(at)||restingCut(shared,r,l.getGameTime()))continue;
+            var r=new BlockPos(x,y,z);var at=b.offset(r);if(protectedCell(r)||!NavigationAids.isClear(l.getBlockState(at))||restingCut(shared,r,l.getGameTime()))continue;
             for(var d:Direction.values())if(UncannyFleshBlock.is(l.getBlockState(at.relative(d)))){if(!body(l,at))candidates.add(r);break;}
         }
         // The frontier favours the stairs but grows along floors/walls too. No volume is filled in one tick.
@@ -148,7 +148,7 @@ public final class UncannyCellar {
     private static void again(ServerLevel l,BlockPos b,CompoundTag shared){
         for(int x=-6;x<=6;x++)for(int y=-5;y<=-2;y++)for(int z=-28;z<=-10;z++){
             var r=new BlockPos(x,y,z);var at=b.offset(r);boolean flesh=UncannyFleshBlock.is(l.getBlockState(at));
-            if(authored(x,y,z)){if(!flesh&&l.isEmptyBlock(at)&&!body(l,at))l.setBlock(at,UncannyFleshBlock.at(r),F);}
+            if(authored(x,y,z)){if(!flesh&&NavigationAids.isClear(l.getBlockState(at))&&!body(l,at))l.setBlock(at,UncannyFleshBlock.at(r),F);}
             else if(flesh)l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
         }
         for(var key:List.of(AGAIN,"ContainmentFailed127","ContainmentAt127","Regrow","Layers","Pulse","Growth","Age","WorkerTarget131","WorkerMiningAt131","LastPeel","LastPlayerPeel","MouthCut131","FaceCut131","EscortOwner","EscortLeg"))shared.remove(key);
@@ -198,7 +198,7 @@ public final class UncannyCellar {
         int age=shared.getInt("Age");
         if(age%(age>=400?60:100)==0){var worker=shared.hasUUID("Peeler")&&l.getEntity(shared.getUUID("Peeler")) instanceof LiteraryActor a?a:null;if(worker!=null)UncannyStories.heard(p,NovelRegistry.WELL_BREATH.get(),worker.getEyePosition(),age<400?.28F:.5F,.72F);}
         if(own.getInt("LastGrowth")!=shared.getInt("Pulse")){own.putInt("LastGrowth",shared.getInt("Pulse"));if(age%80==0)UncannyStories.heard(p,net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT,Vec3.atCenterOf(b.offset(UncannyRooms.MASS)),.28F,.55F);}
-        boolean exposed=true;for(int z=-18;z>=UncannyRooms.KEY_CAVITY.getZ();z--)if(!l.isEmptyBlock(b.offset(0,-4,z))){exposed=false;break;}
+        boolean exposed=true;for(int z=-18;z>=UncannyRooms.KEY_CAVITY.getZ();z--)if(!NavigationAids.isClear(l.getBlockState(b.offset(0,-4,z)))){exposed=false;break;}
         if(!own.getBoolean("KeyReleased")&&exposed){
             if(!own.contains("OriginalKey")){var original=new ItemStack(UncannyRegistry.CELLAR_KEY.get());CustomData.update(DataComponents.CUSTOM_DATA,original,t->{t.putUUID("UncannyKeyOwner",p.getUUID());t.putUUID("UncannyKey",UUID.randomUUID());});own.put("OriginalKey",original.save(p.registryAccess()));}
             var item=key(ItemStack.parseOptional(p.registryAccess(),own.getCompound("OriginalKey")));var at=Vec3.atCenterOf(b.offset(UncannyRooms.KEY_CAVITY));var e=new ItemEntity(l,at.x,at.y,at.z,item);e.setTarget(p.getUUID());

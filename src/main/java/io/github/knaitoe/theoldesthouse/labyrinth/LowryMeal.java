@@ -369,7 +369,7 @@ public final class LowryMeal {
     /** The bin for the cooking: lit where it stands, or set down lit before the bins stand (day 17). */
     private static void light(ServerLevel l,UntilEvening.Run r,Meal m){
         var at=r.base.offset(BIN);if(!Chunks.here(l,at))return;var s=l.getBlockState(at);
-        if(s.isAir())m.placed=true;else if(!LowryBlock.is(s,LowryBlock.Kind.BIN))return;
+        if(NavigationAids.isClear(s))m.placed=true;else if(!LowryBlock.is(s,LowryBlock.Kind.BIN))return;
         l.setBlock(at,LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,1),Block.UPDATE_CLIENTS);
     }
     /** After the cooking: a bin set down for it taken up again before day 17; from day 17 the fire keeps it as it is (LowryFire.keep). */

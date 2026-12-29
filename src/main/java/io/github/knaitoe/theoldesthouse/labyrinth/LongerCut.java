@@ -54,7 +54,7 @@ public final class LongerCut {
     public static boolean gone(CompoundTag own){return stage(own)==DONE;}
     private static BlockState seam(){return LongerSite.mat("seam");}
     /** 0.4.826: whether the cut has been in this room, whoever's story it was: the worktop's end is not there. */
-    static boolean been(ServerLevel l,BlockPos b){return l.getBlockState(b.offset(6,LongerSite.UP,Z)).isAir();}
+    static boolean been(ServerLevel l,BlockPos b){return NavigationAids.isClear(l.getBlockState(b.offset(6,LongerSite.UP,Z)));}
     private static BlockState light(int level){return Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,level);}
 
     /** A reader arrives: a cut left part way is finished, the room as it is after; Rowan is not made again. */

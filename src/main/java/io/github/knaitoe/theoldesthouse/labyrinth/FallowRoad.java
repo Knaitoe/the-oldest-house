@@ -150,7 +150,7 @@ public final class FallowRoad {
         }
         if(s.tick-st.kneelAt<KNEELING)return;
         var at=s.base.offset(st.bean);
-        if(!l.getBlockState(at).isAir()||occupied(l,at)){st.kneelAt=-1;return;}
+        if(!NavigationAids.isClear(l.getBlockState(at))||occupied(l,at)){st.kneelAt=-1;return;}
         BuildBlocks.set(l,at,FallowBlock.of(FallowBlock.Kind.BEAN,Direction.SOUTH,Math.max(0,st.beanStage)),F);
         l.playSound(null,at,SoundEvents.ROOTED_DIRT_PLACE,SoundSource.BLOCKS,.5F,1.1F);
         girl.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
@@ -162,7 +162,7 @@ public final class FallowRoad {
     static BlockPos cell(ServerLevel l,Fallow.Site s){
         for(var c:PLANT){
             var at=s.base.offset(c);
-            if(Chunks.here(l,at)&&l.getBlockState(at).isAir()&&ground(l.getBlockState(at.below()))&&!occupied(l,at))return c;
+            if(Chunks.here(l,at)&&NavigationAids.isClear(l.getBlockState(at))&&ground(l.getBlockState(at.below()))&&!occupied(l,at))return c;
         }
         return null;
     }

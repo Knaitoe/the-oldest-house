@@ -426,7 +426,7 @@ public final class PittGame {
         if(c>COLLAPSE_DELAY&&(c-COLLAPSE_DELAY)%COLLAPSE_STEP==0&&front<PittCave.TOMB_Z0){front++;t.putInt("Front",front);
             var over=b.offset(0,1,front);var s=l.getBlockState(over);if(PittBlock.is(s,PittBlock.Kind.SLAB))l.setBlock(over,s.setValue(PittBlock.STAGE,PINNED),F);
             sound(l,PittCave.at(b,.5,.5,front+.5),PittRegistry.GRIND.get(),1F,.5F);}
-        if(c%15==0){for(var cell:PittCave.RUBBLE_CELLS){var at=b.offset(cell);if(!l.getBlockState(at).isAir())continue;boolean taken=false;for(var p:group)if(p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))taken=true;
+        if(c%15==0){for(var cell:PittCave.RUBBLE_CELLS){var at=b.offset(cell);if(!NavigationAids.isClear(l.getBlockState(at)))continue;boolean taken=false;for(var p:group)if(p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))taken=true;
             if(!taken){l.setBlock(at,PittCave.fit(PittBlock.Kind.RUBBLE,Direction.NORTH),F);break;}}}
         if(c%40==0)sound(l,PittCave.at(b,.5,0,front+.5),PittRegistry.RUMBLE.get(),1.2F,.7F+l.getRandom().nextFloat()*.2F);
         boolean anyoneDeep=false;

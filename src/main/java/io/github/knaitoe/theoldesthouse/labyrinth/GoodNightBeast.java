@@ -60,7 +60,7 @@ public final class GoodNightBeast {
         if(gr.kind()==ClubSite.Kind.SPEAKER){GoodNightOut.sound(group,at,GoodNightRegistry.SPEAKER.get(),1.2F,1F);GoodNightOut.speakerGone(t,group,g);}
         if(gr.kind()==ClubSite.Kind.SPEAKER||gr.kind()==ClubSite.Kind.TABLE)GoodNightOut.broke(group,b,at,gr.kind()==ClubSite.Kind.SPEAKER);
         if(g==ClubSite.HIS_CHAIR_GROUP&&"chair".equals(t.getString("Coat"))){
-            var drop=ClubSite.COAT_DROP;if(l.getBlockState(b.offset(drop)).isAir())l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
+            var drop=ClubSite.COAT_DROP;if(NavigationAids.isClear(l.getBlockState(b.offset(drop))))l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
             t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}
         if(gr.kind()==ClubSite.Kind.DOOR)GoodNightOut.sound(group,at,SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR,1F,.8F);
         // The bar: the glasses standing on it go with it.
@@ -504,7 +504,7 @@ public final class GoodNightBeast {
                     var at=new Vec3(b.getX()+13.5,b.getY()+1.5,b.getZ()-20.5);l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.BRICKS.defaultBlockState()),at.x,at.y,at.z,60,.6,1,1.2,.2);
                     GoodNightOut.sound(group,at,SoundEvents.GENERIC_EXPLODE.value(),.9F,.7F);GoodNightOut.stopMusic(group,false);
                     // The jacket it was carrying, dropped where it went through.
-                    if(d.holding()){d.holding(false);var drop=ClubSite.BREACH_DROP;if(l.getBlockState(b.offset(drop)).isAir()){l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.EAST),3);t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}}
+                    if(d.holding()){d.holding(false);var drop=ClubSite.BREACH_DROP;if(NavigationAids.isClear(l.getBlockState(b.offset(drop)))){l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.EAST),3);t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}}
                     t.putInt("BreachStage",2);t.putInt("BreachAt",c);}}
             case 2->{d.act(DanielEntity.RUN);pant(group,d,c);move(d,b,EDGE,.32);if(GoodNightOut.near(d,b,EDGE,.8)||c-t.getInt("BreachAt")>160){t.putInt("BreachStage",3);t.putInt("BreachAt",c);}}
             case 3->{d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);face(d,new Vec3(b.getX()+DEEP.x,d.getY(),b.getZ()+DEEP.z));d.act(DanielEntity.STAND);
@@ -547,7 +547,7 @@ public final class GoodNightBeast {
         var r=GoodNightOut.rel(d,b);t.putString("FellIn",fellIn(r));
         // December 15: the jacket it was carrying stays where it lies, not lost with it.
         if(carrying)for(var cell:new BlockPos[]{BlockPos.containing(r.x,0,r.z),BlockPos.containing(r.x+1,0,r.z),BlockPos.containing(r.x-1,0,r.z),BlockPos.containing(r.x,0,r.z+1),BlockPos.containing(r.x,0,r.z-1)})
-            if(l.getBlockState(b.offset(cell)).isAir()){l.setBlock(b.offset(cell),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);t.putString("Coat","floor");t.putLong("CoatAt",cell.asLong());break;}
+            if(NavigationAids.isClear(l.getBlockState(b.offset(cell)))){l.setBlock(b.offset(cell),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);t.putString("Coat","floor");t.putLong("CoatAt",cell.asLong());break;}
         t.putBoolean("Killed",true);t.putFloat("DHealth",1);if(t.getInt("Phase")<GoodNightOut.AFTER)GoodNightOut.next(t,GoodNightOut.AFTER);
         GoodNightOut.world(l.getServer(),t);
     }

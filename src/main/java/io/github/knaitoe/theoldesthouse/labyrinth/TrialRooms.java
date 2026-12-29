@@ -411,7 +411,7 @@ public final class TrialRooms {
         for(var door:List.of(POCKET_LOW,POCKET_HIGH))for(var at:pocketWater(door))if(at.getY()==y)cells.add(at);
         for(var rel:cells){var at=b.offset(rel);var s=l.getBlockState(at);
             if(s.is(TrialRegistry.FITTING.get())){if(s.getValue(TrialBlock.WATERLOGGED)!=wet)l.setBlock(at,s.setValue(TrialBlock.WATERLOGGED,wet),FLAGS);}
-            else if(wet&&s.isAir())l.setBlock(at,water,FLAGS);
+            else if(wet&&NavigationAids.isClear(s))l.setBlock(at,water,FLAGS);
             else if(!wet&&s.is(Blocks.WATER))l.setBlock(at,air,FLAGS);
         }
     }

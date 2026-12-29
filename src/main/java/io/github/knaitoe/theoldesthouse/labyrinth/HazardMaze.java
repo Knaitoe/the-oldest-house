@@ -26,12 +26,12 @@ public final class HazardMaze {
         long next=(mask|(1L<<source))&~(1L<<target);if(!connected(next))return mask;
         var a=EDGES.get(source);var z=EDGES.get(target);var sourceCells=a.cells().stream().map(b::offset).toList();var targetCells=z.cells().stream().map(b::offset).toList();
         for(var p:sourceCells)if(!HazardBlock.is(l.getBlockState(p),HazardBlock.Kind.MAZE_PANEL)||HazardVariety.watched(l,p)||!l.getEntities(null,new AABB(p).inflate(.12)).isEmpty())return mask;
-        for(var p:targetCells)if(!l.getBlockState(p).isAir()||HazardVariety.watched(l,p)||!l.getEntities(null,new AABB(p).inflate(.12)).isEmpty()||l.getBlockEntity(p)!=null)return mask;
+        for(var p:targetCells)if(!NavigationAids.isClear(l.getBlockState(p))||HazardVariety.watched(l,p)||!l.getEntities(null,new AABB(p).inflate(.12)).isEmpty()||l.getBlockEntity(p)!=null)return mask;
         var marks=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
         for(var p:sourceCells)for(var side:net.minecraft.core.Direction.values()){var mark=p.relative(side);var s=l.getBlockState(mark);if(s.getBlock() instanceof ChalkMarkBlock&&sourceCells.contains(mark.relative(s.getValue(ChalkMarkBlock.FACE).getOpposite())))marks.put(mark,s);}
         int turns=a.east==z.east?0:1;var moved=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
         for(var entry:marks.entrySet()){var delta=entry.getKey().subtract(b.offset(a.centre));int x=delta.getX(),zz=delta.getZ();if(turns!=0){int old=x;x=-zz;zz=old;}var dest=b.offset(z.centre).offset(x,delta.getY(),zz);
-            if(!l.getBlockState(dest).isAir()||l.getBlockEntity(dest)!=null||HazardVariety.watched(l,dest)||!l.getEntities(null,new AABB(dest).inflate(.12)).isEmpty())return mask;
+            if(!NavigationAids.isClear(l.getBlockState(dest))||l.getBlockEntity(dest)!=null||HazardVariety.watched(l,dest)||!l.getEntities(null,new AABB(dest).inflate(.12)).isEmpty())return mask;
             var s=entry.getValue();if(turns!=0){var face=s.getValue(ChalkMarkBlock.FACE);if(face.getAxis().isHorizontal())s=s.setValue(ChalkMarkBlock.FACE,face.getClockWise());s=s.setValue(ChalkMarkBlock.ARROW,s.getValue(ChalkMarkBlock.ARROW).getClockWise());}moved.put(dest,s);
         }
         // Open first. Closing the exchanged edge then leaves every cell connected, including every reader's cell.

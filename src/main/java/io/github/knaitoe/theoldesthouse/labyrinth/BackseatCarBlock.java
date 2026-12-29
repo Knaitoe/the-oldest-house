@@ -42,7 +42,7 @@ public final class BackseatCarBlock extends BaseEntityBlock {
     public static boolean place(ServerLevel l,BlockPos root,UUID owner){
         if(l.getBlockEntity(root) instanceof Car car)return owner.equals(car.owner);
         if(!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(root.getX()-3,root.getY(),root.getZ()-3,root.getX()+2,root.getY()+3,root.getZ()+4),Entity::isAlive).isEmpty())return false;
-        for(int i=0;i<BackseatCarCells.COUNT;i++){var at=root.offset(BackseatCarCells.offset(i));if(!Chunks.column(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at))||l.getBlockEntity(at)!=null||!l.getBlockState(at).isAir())return false;}
+        for(int i=0;i<BackseatCarCells.COUNT;i++){var at=root.offset(BackseatCarCells.offset(i));if(!Chunks.column(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at))||l.getBlockEntity(at)!=null||!NavigationAids.isClear(l.getBlockState(at)))return false;}
         for(int i=0;i<BackseatCarCells.COUNT;i++)l.setBlock(root.offset(BackseatCarCells.offset(i)),BackseatRegistry.CAR.get().defaultBlockState().setValue(CELL,i),FLAGS);
         if(!(l.getBlockEntity(root) instanceof Car car))return false;car.owner=owner;car.sync();return true;
     }

@@ -170,16 +170,16 @@ public final class FoldingRooms {
         var box=new AABB(b.getX()+x0,b.getY(),b.getZ()+z,b.getX()+x1+1,b.getY()+3,b.getZ()+z+1).deflate(.01);
         return !l.getEntitiesOfClass(LivingEntity.class,box,e->e.isAlive()&&!e.isSpectator()).isEmpty();
     }
-    /** Why a partition cannot move into a row, or null when it can. */
+    /** Why a partition cannot move into a row, or null when it can. 0.4.852: not for a string on the floor there, or a mark on the wall beside it, which nobody but the one who left it could have taken away. */
     static @Nullable String blocked(ServerLevel l,BlockPos b,Partition q,int to){
         if(!q.on(to))return "It is at the end of its track.";
         for(int x=q.x0();x<=q.x1();x++)for(int y=0;y<=1;y++){
-            var s=l.getBlockState(b.offset(x,y,to));if(s.isAir())continue;
+            var s=l.getBlockState(b.offset(x,y,to));if(NavigationAids.isClear(s))continue;
             if(FoldBlock.is(s,SIDEBOARD))return "It runs up against the sideboard and stops.";
             if(FoldBlock.is(s,TABLE)||FoldBlock.is(s,CHAIR))return "It runs up against the table and chairs and stops.";
             return "Something stops it.";
         }
-        for(int x:q.hangers())for(int y=2;y<=4;y++)if(!l.getBlockState(b.offset(x,y,to)).isAir())return "Something stops it.";
+        for(int x:q.hangers())for(int y=2;y<=4;y++)if(!NavigationAids.isClear(l.getBlockState(b.offset(x,y,to))))return "Something stops it.";
         if(occupied(l,b,q.x0(),q.x1(),to))return "Someone is in its way.";
         return null;
     }
@@ -199,7 +199,7 @@ public final class FoldingRooms {
         else{var look=p.getLookAngle();if(Math.abs(look.z)<.25){PuzzleRooms.say(p,"It only runs along its track, the way it is pushed.");return true;}dir=look.z<0?-1:1;}
         int to=z+dir;var why=blocked(l,b,q,to);
         if(why!=null){PuzzleRooms.say(p,why);l.playSound(null,b.offset((q.x0()+q.x1())/2,1,z),SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.8F,.6F);return true;}
-        clear(l,b,q,z);place(l,b,q,to);
+        clear(l,b,q,z);place(l,b,q,to);for(int x=q.x0();x<=q.x1();x++)for(int y=0;y<=1;y++)NavigationAids.wipe(l,b.offset(x,y,z));
         var at=b.offset((q.x0()+q.x1())/2,1,to);
         l.playSound(null,at,SoundEvents.PISTON_CONTRACT,SoundSource.BLOCKS,.45F,.5F);l.playSound(null,at,SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.6F,.6F);
         var own=own(l,p);if(!own.getBoolean("Told")){own.putBoolean("Told",true);save(l,p,own);PuzzleRooms.say(p,"The panels flex on their hinges and the whole partition rumbles along its track.");}
@@ -220,9 +220,9 @@ public final class FoldingRooms {
         // 0.4.851: whoever stands right against it shoves it off. Drawn up before the recess from inside, it had shut its reader in there for good, and drawn into the doorway of the entry it had shut everybody else out; and nobody
         // could have put it back on its marks.
         boolean shove=new AABB(to).deflate(.05).intersects(p.getBoundingBox());if(shove)to=pos.relative(toward.getOpposite());
-        if(!l.getBlockState(to).isAir()||!l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)||!l.getBlockState(to.above()).isAir()){PuzzleRooms.say(p,shove?"There is no room to pull it to.":"It won't go that way.");return true;}
+        if(!NavigationAids.isClear(l.getBlockState(to))||!l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)||!NavigationAids.isClear(l.getBlockState(to.above()))){PuzzleRooms.say(p,shove?"There is no room to pull it to.":"It won't go that way.");return true;}
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(to).deflate(.05)).isEmpty()){PuzzleRooms.say(p,shove?"Someone is in its way.":"There is no room to pull it to.");return true;}
-        l.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(to,s,FLAGS);
+        l.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(to,s,FLAGS);NavigationAids.wipe(l,pos);
         l.playSound(null,to,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,1F,.5F);l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.6F,.55F);
         if(to.equals(b.offset(RECESS)))PuzzleRooms.say(p,"It settles onto the worn marks where its feet stood for years.");
         return true;
@@ -243,7 +243,7 @@ public final class FoldingRooms {
         for(var q:partitions(place)){
             int z=at(l,b,q);if(z==Integer.MIN_VALUE)continue;
             int to=q.home();
-            boolean free=to!=z&&l.getBlockState(b.offset(q.x0(),0,to)).isAir()&&l.getBlockState(b.offset(q.x1(),0,to)).isAir()&&l.getBlockState(b.offset(q.x0(),1,to)).isAir()&&l.getBlockState(b.offset(q.x1(),1,to)).isAir()
+            boolean free=to!=z&&NavigationAids.isClear(l.getBlockState(b.offset(q.x0(),0,to)))&&NavigationAids.isClear(l.getBlockState(b.offset(q.x1(),0,to)))&&NavigationAids.isClear(l.getBlockState(b.offset(q.x0(),1,to)))&&NavigationAids.isClear(l.getBlockState(b.offset(q.x1(),1,to)))
                     &&!occupied(l,b,q.x0(),q.x0(),to)&&!occupied(l,b,q.x1(),q.x1(),to);
             clear(l,b,q,z);foldAway(l,b,q,free||to==z?to:z);
             l.playSound(null,b.offset((q.x0()+q.x1())/2,1,z),SoundEvents.WOODEN_DOOR_CLOSE,SoundSource.BLOCKS,.8F,.55F);
@@ -257,7 +257,7 @@ public final class FoldingRooms {
         for(int z=TABLE_TO;z<=TABLE_FROM;z++)done&=put(l,b,new BlockPos(0,0,z),FoldBlock.of(TABLE,Direction.NORTH));
         for(int z:CHAIR_ROWS){if(folded.contains(z))continue;done&=put(l,b,new BlockPos(-1,0,z),FoldBlock.of(CHAIR,Direction.EAST));done&=put(l,b,new BlockPos(1,0,z),FoldBlock.of(CHAIR,Direction.WEST));}
         if(!FoldBlock.is(l.getBlockState(b.offset(RECESS)),SIDEBOARD)){
-            if(l.getBlockState(b.offset(RECESS)).isAir()&&!occupied(l,b,RECESS.getX(),RECESS.getX(),RECESS.getZ())){
+            if(NavigationAids.isClear(l.getBlockState(b.offset(RECESS)))&&!occupied(l,b,RECESS.getX(),RECESS.getX(),RECESS.getZ())){
                 for(int x=-8;x<=2;x++)for(int z=-25;z<=-1;z++){var at=b.offset(x,0,z);if(FoldBlock.is(l.getBlockState(at),SIDEBOARD))l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);}
                 set(l,b,RECESS,FoldBlock.of(SIDEBOARD,Direction.EAST));
             }else done=false;
@@ -266,7 +266,7 @@ public final class FoldingRooms {
     }
     static boolean put(ServerLevel l,BlockPos b,BlockPos rel,BlockState s){
         var at=b.offset(rel);var now=l.getBlockState(at);if(now.equals(s))return true;
-        if(!now.isAir()||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at).deflate(.05),e->e.isAlive()).isEmpty())return false;
+        if(!NavigationAids.isClear(now)||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at).deflate(.05),e->e.isAlive()).isEmpty())return false;
         l.setBlock(at,s,FLAGS);return true;
     }
     static void check(ServerLevel l,BlockPos b,LabyrinthPlace place){

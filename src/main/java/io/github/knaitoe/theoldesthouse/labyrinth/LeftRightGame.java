@@ -281,7 +281,7 @@ public final class LeftRightGame {
     }
     static void placeMarjorie(ServerLevel l,BlockPos b,CompoundTag t,int x,int z,Direction facing){
         clearMarjorie(l,b,t);
-        var low=b.offset(x,0,z);if(!l.getBlockState(low).isAir()||!l.getBlockState(low.above()).isAir()){x=t.getInt("MarjX");z=t.getInt("MarjZ");low=b.offset(x,0,z);}
+        var low=b.offset(x,0,z);if(!NavigationAids.isClear(l.getBlockState(low))||!NavigationAids.isClear(l.getBlockState(low.above()))){x=t.getInt("MarjX");z=t.getInt("MarjZ");low=b.offset(x,0,z);}
         if(facing.getAxis()==Direction.Axis.Y)facing=Direction.SOUTH;
         l.setBlock(low,LeftRightBlock.of(LeftRightBlock.Kind.MARJORIE,facing,0),F);l.setBlock(low.above(),LeftRightBlock.of(LeftRightBlock.Kind.MARJORIE,facing,1),F);
         t.putInt("MarjX",x);t.putInt("MarjZ",z);t.putBoolean("Marj",true);

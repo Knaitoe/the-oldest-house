@@ -1114,7 +1114,7 @@ public final class SecondPerson {
             if(holding.equals("coat")&&rel.equals(HOOK)){setDown(p,b,own,holding,"home",null);return true;}
             // 0.4.851: not on another thing of theirs that lies there: it had stood on the air a block over it.
             if(face==Direction.UP&&thingAt(l,b.offset(rel))==null){var cell=rel.above();var cv=Vec3.atCenterOf(cell);
-                if((inFlat(cv)||inCupboard(cv))&&l.getBlockState(b.offset(cell)).isAir()){
+                if((inFlat(cv)||inCupboard(cv))&&NavigationAids.isClear(l.getBlockState(b.offset(cell)))){
                     boolean homeCell=cell.equals(homeAt(holding))&&!holding.equals("drawing")&&!holding.equals("coat");
                     setDown(p,b,own,holding,homeCell?"home":inCupboard(cv)?"cupboard":"placed",cell);return true;}
             }

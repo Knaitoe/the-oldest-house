@@ -577,7 +577,7 @@ public final class StaircaseHouseholdChores {
         return true;
     }
     private static void moveChair(ServerPlayer p,BlockPos b,BlockPos from,BlockPos to){
-        var l=p.serverLevel();var s=l.getBlockState(b.offset(from));if(!(s.getBlock() instanceof HouseholdFurnitureBlock)||!l.getBlockState(b.offset(to)).isAir())return;
+        var l=p.serverLevel();var s=l.getBlockState(b.offset(from));if(!(s.getBlock() instanceof HouseholdFurnitureBlock)||!NavigationAids.isClear(l.getBlockState(b.offset(to))))return;
         l.setBlock(b.offset(to),s,F);l.setBlock(b.offset(from),Blocks.AIR.defaultBlockState(),F);
     }
     private static void diningTick(ServerPlayer p,BlockPos b,long elapsed){

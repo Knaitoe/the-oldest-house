@@ -109,7 +109,7 @@ public final class OwnLight {
         var list=own.getList("Torches213",Tag.TAG_LONG);list.add(LongTag.valueOf(rel.asLong()));own.put("Torches213",list);own.putInt("Placed213",own.getInt("Placed213")+1);save(p,own);
         // across the wall, a beat later, it sets one too
         if(own.getBoolean("Run213")){var across=b.offset(OwnLightSite.across(rel));var l=p.serverLevel();
-            if(l.getBlockState(across).isAir()){var s=e.getPlacedBlock();if(s.hasProperty(WallTorchBlock.FACING)){var f=s.getValue(WallTorchBlock.FACING);if(f.getAxis()==Direction.Axis.X)s=s.setValue(WallTorchBlock.FACING,f.getOpposite());}
+            if(NavigationAids.isClear(l.getBlockState(across))){var s=e.getPlacedBlock();if(s.hasProperty(WallTorchBlock.FACING)){var f=s.getValue(WallTorchBlock.FACING);if(f.getAxis()==Direction.Axis.X)s=s.setValue(WallTorchBlock.FACING,f.getOpposite());}
                 if(s.canSurvive(l,across)){l.setBlock(across,s,Block.UPDATE_ALL);var mine=own(p);var m=mine.getList("Mirrored213",Tag.TAG_LONG);m.add(LongTag.valueOf(OwnLightSite.across(rel).asLong()));mine.put("Mirrored213",m);save(p,mine);}}}
     }
 
@@ -198,7 +198,7 @@ public final class OwnLight {
         for(String key:new String[]{"Torches213","Mirrored213"}){for(var t:own.getList(key,Tag.TAG_LONG)){var cell=b.offset(BlockPos.of(((LongTag)t).getAsLong()));if(lights(l.getBlockState(cell)))l.setBlock(cell,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);}own.remove(key);}
         drop(p);
         // 0.4.826: with a friend's torches there already and no room for all of theirs beside them, the wall holds only their own.
-        int placed=own.getInt("Placed213"),free=0;for(var at:OwnLightSite.wall())if(l.getBlockState(b.offset(at)).isAir())free++;
+        int placed=own.getInt("Placed213"),free=0;for(var at:OwnLightSite.wall())if(NavigationAids.isClear(l.getBlockState(b.offset(at))))free++;
         if(free<Math.min(placed,OwnLightSite.wall().size()))for(var at:OwnLightSite.wall())if(lights(l.getBlockState(b.offset(at))))l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
         int n=OwnLightSite.setBack(l,b,placed);own.putInt("SetBack213",n);
         home(own,"Not yet.");LiteraryVignettes.ready(p,PLACE,own,"let_it_take_them");save(p,own);

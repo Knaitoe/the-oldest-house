@@ -698,7 +698,7 @@ public final class GoodNightOut {
         // The crates in front of the service door: dragged aside, loudly.
         for(int i=0;i<ClubSite.CRATES.length;i++)if(ClubSite.GROUPS.get(ClubSite.CRATE_GROUPS.get(i)).cells().contains(rel)&&ClubBlock.is(s,ClubBlock.Kind.CRATE)&&ClubBlock.stage(s)==0){
             var crate=ClubBlock.of(ClubBlock.Kind.CRATE,Direction.NORTH);BlockPos dest=null;
-            for(var a:ClubSite.ASIDE){var at=b.offset(a);if(l.getBlockState(at).isAir()&&!Occupancy.traps(l,at,crate)){dest=at;break;}}
+            for(var a:ClubSite.ASIDE){var at=b.offset(a);if(NavigationAids.isClear(l.getBlockState(at))&&!Occupancy.traps(l,at,crate)){dest=at;break;}}
             if(dest==null){cue(p,"There is no room to move it.");return true;}
             int g=ClubSite.CRATE_GROUPS.get(i);for(var cell:ClubSite.GROUPS.get(g).cells())l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),3);groupStage(t,g,2);
             l.setBlock(dest,crate,3);

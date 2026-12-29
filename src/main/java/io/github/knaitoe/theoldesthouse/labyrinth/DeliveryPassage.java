@@ -153,7 +153,7 @@ public final class DeliveryPassage {
     public static boolean canReset(ServerLevel l,BlockPos b){
         for(var cage:START_CAGES){var c=cage.cell();
             if(DeliveryCageBlock.is(l.getBlockState(c.at(b,0))))continue;
-            for(int y=0;y<=1;y++)if(!l.getBlockState(c.at(b,y)).isAir())return false;
+            for(int y=0;y<=1;y++)if(!NavigationAids.isClear(l.getBlockState(c.at(b,y))))return false;
             var at=c.at(b,0);if(!l.getEntities((net.minecraft.world.entity.Entity)null,new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1),e->!e.isSpectator()&&!e.getTags().contains(ROLL_TAG)).isEmpty())return false;}
         return true;
     }
@@ -209,7 +209,7 @@ public final class DeliveryPassage {
     /** Whether a cage can roll into a cell: on its track, nothing in it, and nobody standing there. */
     static boolean free(ServerLevel l,BlockPos b,Cell c){
         if(!track(c))return false;
-        for(int y=0;y<=1;y++)if(!l.getBlockState(c.at(b,y)).isAir())return false;
+        for(int y=0;y<=1;y++)if(!NavigationAids.isClear(l.getBlockState(c.at(b,y))))return false;
         return !occupied(l,b,c);
     }
     private static boolean occupied(ServerLevel l,BlockPos b,Cell c){

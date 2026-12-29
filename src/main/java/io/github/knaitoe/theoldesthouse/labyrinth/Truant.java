@@ -211,7 +211,12 @@ public final class Truant {
             // 0.4.826: in the service halls and the copying room too, a reader who has not come as far makes it a claim whenever they come in, not only from the first.
             if((TruantService.is(place)||TruantSentence.is(place))&&scene.turn!=Turn.HELP&&gated(readers))scene.turn=Turn.CLAIM;
             if(!a.saying()&&scene.quietAt>=0&&a.hasCustomName()){a.setCustomName(null);a.setCustomNameVisible(false);scene.quietAt=-1;}
-            if(now<scene.flinchUntil){if(a.gesture()!=FLINCH)a.gesture(FLINCH);continue;}
+            if(now<scene.flinchUntil){
+                if(a.gesture()!=FLINCH)a.gesture(FLINCH);
+                // 0.4.852: nor does the lift wait for him to get over it with somebody in its shaft, unless he has just let go of it.
+                if(place==TruantService.LIFT&&!TruantService.DROPPING)TruantService.alone(l,b,readers);
+                continue;
+            }
             if(a.gesture()==FLINCH)a.gesture(0);
             if(TruantHospitality.tick(l,b,a,readers,scene))continue;
             switch(place){

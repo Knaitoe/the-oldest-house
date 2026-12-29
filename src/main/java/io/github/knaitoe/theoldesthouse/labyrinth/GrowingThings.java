@@ -327,7 +327,7 @@ public final class GrowingThings {
         double h=new int[]{1,4,9,14}[stage]/16.0;
         for(var c:GrowingThingsSite.floorCells()){if(table.contains(c))continue;var at=d.base.offset(c);
             var box=new AABB(at);boolean actor=!l.getEntitiesOfClass(LiteraryActor.class,box).isEmpty();if(actor)continue;
-            var s=l.getBlockState(at);if(!s.isAir()&&!GrowingBlock.is(s,Kind.FLOOR))continue;
+            var s=l.getBlockState(at);if(!NavigationAids.isClear(s)&&!GrowingBlock.is(s,Kind.FLOOR))continue;
             l.setBlock(at,GrowingBlock.of(Kind.FLOOR,Direction.from2DDataValue(Math.floorMod(c.getX()+c.getZ(),2)*2),stage),Block.UPDATE_CLIENTS);
             for(var p:l.getEntitiesOfClass(ServerPlayer.class,box))if(p.getY()<at.getY()+h)p.teleportTo(p.getX(),at.getY()+h+.01,p.getZ());
         }

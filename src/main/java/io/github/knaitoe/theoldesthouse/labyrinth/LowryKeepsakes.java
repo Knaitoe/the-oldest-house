@@ -96,7 +96,7 @@ public final class LowryKeepsakes {
         var s=l.getBlockState(stand);
         if(!s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())||s.getValue(HouseholdFurnitureBlock.KIND)!=HouseholdFurnitureBlock.Kind.HALL_STAND)return;
         if(!done.getBoolean("Fitted")){
-            if(l.getBlockState(box).isAir())l.setBlock(box,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.MAILBOX,MAILBOX_FACING),3);
+            if(NavigationAids.isClear(l.getBlockState(box)))l.setBlock(box,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.MAILBOX,MAILBOX_FACING),3);
             done.putBoolean("Fitted",true);d.setStateEntry(FITTED,key,done);
         }
         if(!unfit.getBoolean("Fitted")){

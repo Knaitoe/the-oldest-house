@@ -113,9 +113,9 @@ public final class DomesticSearch {
             if(!l.getBlockState(at).is(DomesticRegistry.material(home.paper()))||l.getBlockEntity(at)!=null)return false;
         }
         for(var at:List.of(to,from.west(),b.offset(GAP.west().south()))){
-            if(!l.isEmptyBlock(at)||!l.isEmptyBlock(at.above())||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
+            if(!NavigationAids.isClear(l.getBlockState(at))||!NavigationAids.isClear(l.getBlockState(at.above()))||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
         }
-        if(!l.isEmptyBlock(from.above())||Occupancy.anyone(l,from)||Occupancy.anyone(l,to)||Occupancy.anyone(l,to.above()))return false;
+        if(!NavigationAids.isClear(l.getBlockState(from.above()))||Occupancy.anyone(l,from)||Occupancy.anyone(l,to)||Occupancy.anyone(l,to.above()))return false;
         int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
         if(!l.setBlock(to,state,flags))return false;
         if(!l.setBlock(from,Blocks.AIR.defaultBlockState(),flags)){

@@ -960,7 +960,7 @@ public final class TheListHunt {
         var cell=BlockPos.containing(over.x,b.getY(),over.z);
         for(int dz:new int[]{0,1,-1}){
             var at=cell.offset(0,0,dz);
-            if(l.getBlockState(at).isAir()&&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return new Vec3(over.x,b.getY(),over.z+dz);
+            if(NavigationAids.isClear(l.getBlockState(at))&&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return new Vec3(over.x,b.getY(),over.z+dz);
         }
         return null;
     }

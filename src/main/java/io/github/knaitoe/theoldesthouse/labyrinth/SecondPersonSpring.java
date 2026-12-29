@@ -166,7 +166,7 @@ public final class SecondPersonSpring {
         var b=f.base;int sub=sub(own),dt=dt(own);String app=own.getString("Application");
         if(sub==0){
             if(dt==40){sound(p,SoundEvents.BOOK_PAGE_TURN,b,MAT,1,.8F);cue(p,"The post comes through the door.");
-                if(l.getBlockState(b.offset(APPLICATION_AT)).isAir())SecondPersonSite.set(l,b,APPLICATION_AT,SecondPersonBlock.of(SecondPersonBlock.Kind.APPLICATION,Direction.SOUTH,0));
+                if(NavigationAids.isClear(l.getBlockState(b.offset(APPLICATION_AT))))SecondPersonSite.set(l,b,APPLICATION_AT,SecondPersonBlock.of(SecondPersonBlock.Kind.APPLICATION,Direction.SOUTH,0));
                 own.putString("Application","mat");}
             // They go for the post in their own time; sooner once the reader has had their hand on the form.
             boolean touched=app.equals("read")||app.equals("down");

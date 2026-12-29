@@ -330,15 +330,15 @@ public final class WinchesterHouse {
     /** Whether a piece of the way up stands as it does when built. */
     public static boolean built(ServerLevel l, BlockPos b, Stage s) {
         return switch (s) {
-            case DOOR13 -> cells(s).stream().allMatch(c -> l.getBlockState(b.offset(c)).isAir());
-            case HATCH -> Stream.of(HATCH_FOOT, HATCH_A, HATCH_B).allMatch(c -> l.getBlockState(b.offset(c)).isAir());
-            default -> !l.getBlockState(b.offset(cells(s).getFirst())).isAir();
+            case DOOR13 -> cells(s).stream().allMatch(c -> NavigationAids.isClear(l.getBlockState(b.offset(c))));
+            case HATCH -> Stream.of(HATCH_FOOT, HATCH_A, HATCH_B).allMatch(c -> NavigationAids.isClear(l.getBlockState(b.offset(c))));
+            default -> !NavigationAids.isClear(l.getBlockState(b.offset(cells(s).getFirst())));
         };
     }
     /** Whether nothing of it is left. A piece that was up when its house was last left before 0.4.850 is neither: it is made whole where somebody needs it, and comes down where nobody does. */
     private static boolean down(ServerLevel l, BlockPos b, Stage s) {
         return switch (s) {
-            case DOOR13, HATCH -> cells(s).stream().noneMatch(c -> l.getBlockState(b.offset(c)).isAir());
+            case DOOR13, HATCH -> cells(s).stream().noneMatch(c -> NavigationAids.isClear(l.getBlockState(b.offset(c))));
             default -> !built(l, b, s);
         };
     }

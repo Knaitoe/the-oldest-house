@@ -327,7 +327,7 @@ public final class PellNight {
     private static boolean put(ServerLevel l,BlockPos b,BlockPos rel,net.minecraft.world.level.block.state.BlockState state,List<ServerPlayer> here){
         var at=b.offset(rel);var now=l.getBlockState(at);
         if(now.equals(state))return true;
-        if(!now.isAir())return false;
+        if(!NavigationAids.isClear(now))return false;
         var cell=new AABB(at);for(var p:here)if(p.isAlive()&&!p.isSpectator()&&p.getBoundingBox().intersects(cell))return false;
         l.setBlock(at,state,3);return true;
     }

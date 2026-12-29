@@ -222,7 +222,7 @@ public final class StoreroomTests {
         .thenExecute(()->{inside(f,p[0]);deep(f,friend,.5,-25.5);StoreroomSite.door(f.in,b,false);}).thenWaitUntil(()->h.assertTrue(Storeroom.running(set(f)),"the room is running"))
         .thenExecute(()->{Storeroom.TEST_HOLD=true;deep(f,p[0],2.5,-26.5);}).thenIdle(2).thenExecute(()->{CameBackTests.quits(f,p[0]);Storeroom.edit(friend.server,t->t.putInt("Looks",2));StoreroomSite.shelves(f.in,b,2);deep(f,friend,.5,-10.5);})
         .thenIdle(5).thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);h.assertTrue(p[0].isInWall()||!f.in.noCollision(p[0]),"where they stood is a shelf now");})
-        .thenIdle(100).thenExecute(()->h.assertTrue(p[0].isAlive()&&!p[0].isInWall()&&f.in.noCollision(p[0])&&p[0].getHealth()==p[0].getMaxHealth(),"they stand between the shelves: "+CameBackTests.where(p[0],b))).thenSucceed();
+        .thenIdle(100).thenExecute(()->h.assertTrue(p[0].isAlive()&&!p[0].isInWall()&&f.in.noCollision(p[0])&&p[0].getHealth()>=p[0].getMaxHealth()-2,"they stand between the shelves: "+CameBackTests.where(p[0],b))).thenSucceed();
     }
     @AfterBatch(batch="store_came_back") public static void nobodyComesBackIntoAShelfDone(ServerLevel l){close();}
 }

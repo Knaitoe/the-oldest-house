@@ -49,7 +49,7 @@ public final class StaircaseFire {
     public static boolean moveShelf(ServerLevel level,BlockPos origin){
         BlockPos from=FinaleArchitecture.base(origin).offset(2,FinaleArchitecture.TOP,32),to=shelf(origin);
         if(level.getBlockState(to).is(Blocks.LECTERN))return true;
-        if(!level.getBlockState(to).isAir()||!Blocks.LECTERN.defaultBlockState().canSurvive(level,to))return false;
+        if(!NavigationAids.isClear(level.getBlockState(to))||!Blocks.LECTERN.defaultBlockState().canSurvive(level,to))return false;
         if(level.getBlockEntity(from) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity old){
             var saved=old.saveWithFullMetadata(level.registryAccess());var block=level.getBlockState(from);
             level.setBlock(to,block,F);saved.putInt("x",to.getX());saved.putInt("y",to.getY());saved.putInt("z",to.getZ());

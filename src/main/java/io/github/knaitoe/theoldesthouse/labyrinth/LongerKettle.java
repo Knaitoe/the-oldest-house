@@ -94,7 +94,7 @@ public final class LongerKettle {
     private static void fitting(ServerLevel l,BlockPos b,BlockPos at,LongerBlock.Kind kind,int stage){
         var s=l.getBlockState(b.offset(at));
         if(LongerBlock.is(s,kind)){if(s.getValue(LongerBlock.STAGE)!=stage)l.setBlock(b.offset(at),s.setValue(LongerBlock.STAGE,stage),3);}
-        else if(s.isAir()&&kind==LongerBlock.Kind.CUPS)l.setBlock(b.offset(at),LongerBlock.of(kind,net.minecraft.core.Direction.NORTH,stage),3);
+        else if(NavigationAids.isClear(s)&&kind==LongerBlock.Kind.CUPS)l.setBlock(b.offset(at),LongerBlock.of(kind,net.minecraft.core.Direction.NORTH,stage),3);
     }
     private static void cupsGone(ServerLevel l,BlockPos b){var at=b.offset(LongerSite.CUPS);if(LongerBlock.is(l.getBlockState(at),LongerBlock.Kind.CUPS))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);}
     /** The kitchen as it was before the kettle went on. */

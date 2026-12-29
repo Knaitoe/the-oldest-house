@@ -252,8 +252,9 @@ public final class TruantService {
         int y=car(l,b);var on=aboard(l,b,readers);
         FROM.keySet().retainAll(readers.stream().map(Entity::getUUID).toList());
         for(var p:readers){
-            var id=p.getUUID();if(on.contains(p)){FROM.putIfAbsent(id,null);continue;}
-            var r=Truant.rel(b,p.position());
+            var id=p.getUUID();var r=Truant.rel(b,p.position());
+            // 0.4.852: whoever comes back with the car's floor around their feet is set on top of it.
+            if(on.contains(p)){if(!FROM.containsKey(id)&&r.y<y+1)HouseInternalTeleport.translate(p,0,y+1-r.y,0);FROM.putIfAbsent(id,null);continue;}
             if(!FROM.containsKey(id)&&r.y>BOTTOM+3&&(inShaft(r)||r.x<SHAFT_X0&&y<TOP))HouseInternalTeleport.translate(p,Mth.clamp(r.x,SHAFT_X0+.31,LIFT_SPOT.x-.61)-r.x,LANDING-r.y,SHAFT_Z0+2-r.z);
             if(p.onGround()||!inShaft(Truant.rel(b,p.position())))FROM.put(id,!below(b,p));
         }

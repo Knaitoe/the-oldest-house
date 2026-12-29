@@ -39,7 +39,7 @@ public final class TheListFlyers{
             if(!Chunks.here(l,at))continue;
             var here=l.getBlockState(at);
             if(TheListBlock.is(here,Kind.POSTER)&&here.getValue(TheListBlock.STAGE)==STAGE){up++;continue;}
-            if(!here.isAir())continue;
+            if(!NavigationAids.isClear(here))continue;
             var wall=at.relative(facing.getOpposite());
             if(!l.getBlockState(wall).isFaceSturdy(l,wall,facing))continue;
             l.setBlock(at,TheListBlock.of(Kind.POSTER,facing,STAGE),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);up++;

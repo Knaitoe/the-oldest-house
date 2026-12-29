@@ -553,7 +553,7 @@ public final class LastCrossing {
     public static boolean setDownOn(ServerPlayer p,BlockPos pos,Direction face){
         var r=runOf(p);if(r==null||!p.getUUID().equals(r.plateBy)||!holds(p,"plate"))return false;var l=p.serverLevel();
         var above=pos.above();var rel=above.subtract(r.base);
-        if(face!=Direction.UP||!l.getBlockState(above).isAir()||!l.getBlockState(pos).isFaceSturdy(l,pos,Direction.UP)||!LastCrossingSite.atStation(Vec3.atBottomCenterOf(rel))){cue(p,"It won't stand there.");return false;}
+        if(face!=Direction.UP||!NavigationAids.isClear(l.getBlockState(above))||!l.getBlockState(pos).isFaceSturdy(l,pos,Direction.UP)||!LastCrossingSite.atStation(Vec3.atBottomCenterOf(rel))){cue(p,"It won't stand there.");return false;}
         setDown(l,r,p,rel,LastCrossingSite.fit(Kind.PLATE_SET,p.getDirection().getOpposite()));cue(p,"You stand the plate on its foot.");return true;
     }
     /** The plate put down near a reader who can no longer carry it (it takes both hands): on the floor where they stand, or home. */
@@ -561,7 +561,7 @@ public final class LastCrossing {
         var feet=p.blockPosition();
         for(int dy=0;dy<=1;dy++)for(int dx=0;dx<=2;dx++)for(var off:new int[][]{{0,0},{1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,-1},{1,-1},{-1,1}}){
             var at=feet.offset(off[0]*dx,dy,off[1]*dx);if(dx==0&&(off[0]!=0||off[1]!=0))continue;
-            if(l.getBlockState(at).isAir()&&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP)&&LastCrossingSite.atStation(Vec3.atBottomCenterOf(at.subtract(r.base)))){
+            if(NavigationAids.isClear(l.getBlockState(at))&&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP)&&LastCrossingSite.atStation(Vec3.atBottomCenterOf(at.subtract(r.base)))){
                 setDown(l,r,p,at.subtract(r.base),LastCrossingSite.fit(Kind.PLATE_SET,p.getDirection().getOpposite()));return;}}
         drop(p,"plate");r.plateBy=null;home(l,r);
     }

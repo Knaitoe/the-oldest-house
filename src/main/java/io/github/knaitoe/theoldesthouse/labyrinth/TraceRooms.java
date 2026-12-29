@@ -227,12 +227,12 @@ public final class TraceRooms {
         // 0.4.851: it does not go through a doorway, and whoever pulls at it out of one shoves it off instead. Drawn after somebody to the first door of the airing rooms, it had shut everybody out who came in later: from that side it only came nearer.
         boolean shove=l.getBlockState(to).getBlock() instanceof DoorBlock;if(shove){toward=toward.getOpposite();to=pos.relative(toward);}
         var there=l.getBlockState(to);
-        boolean floor=(there.isAir()||TraceBlock.dusty(there))&&l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)&&l.getBlockState(to.above()).isAir();
+        boolean floor=(NavigationAids.isClear(there)||TraceBlock.dusty(there))&&l.getBlockState(to.below()).isFaceSturdy(l,to.below(),Direction.UP)&&NavigationAids.isClear(l.getBlockState(to.above()));
         if(!floor){PuzzleRooms.say(p,"It won't go that way.");return true;}
         if(!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(to).deflate(.05)).isEmpty()){PuzzleRooms.say(p,shove?"Someone is in its way.":"There is no room to pull it to.");return true;}
         int stood=s.getValue(TraceBlock.STAGE);
         l.setBlock(pos,stood==1?TraceBlock.of(TraceBlock.Kind.DUST,toward,TraceBlock.DRAGGED):stood==2?TraceBlock.of(TraceBlock.Kind.GRIT,toward,TraceBlock.DRAGGED):Blocks.AIR.defaultBlockState(),FLAGS);
-        l.setBlock(to,s.setValue(TraceBlock.STAGE,TraceBlock.under(there)),FLAGS);
+        l.setBlock(to,s.setValue(TraceBlock.STAGE,TraceBlock.under(there)),FLAGS);NavigationAids.wipe(l,pos);
         l.playSound(null,to,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,1F,.55F);l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.5F,.6F);
         if(stood==2)l.playSound(null,to,SoundEvents.GRAVEL_STEP,SoundSource.BLOCKS,.8F,.7F);
         var place=placeOf(p.server,l,to);
@@ -388,7 +388,7 @@ public final class TraceRooms {
             var at=BlockPos.of(chair.getLong("At"));var table=BlockPos.of(chair.getLong("Table"));var s=l.getBlockState(at);
             if(TraceBlock.is(s,TraceBlock.Kind.CHAIR)&&TraceBlock.is(l.getBlockState(table),TraceBlock.Kind.TABLE)){
                 var facing=s.getValue(TraceBlock.FACING);var across=table.relative(facing);var there=l.getBlockState(across);
-                if((there.isAir()||TraceBlock.dusty(there))&&!HouseWatchers.isWatched(l,across)){
+                if((NavigationAids.isClear(there)||TraceBlock.dusty(there))&&!HouseWatchers.isWatched(l,across)){
                     l.setBlock(across,TraceBlock.of(TraceBlock.Kind.CHAIR,facing.getOpposite(),TraceBlock.under(there)),FLAGS);return true;
                 }
             }

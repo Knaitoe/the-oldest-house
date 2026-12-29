@@ -191,7 +191,7 @@ public final class LastSwimmer {
         if(pool.hauls+1>=SwimmerSite.COLUMNS){
             var in=readers(p.serverLevel(),b);in.removeIf(r->!SwimmerSite.inWater(rel(r.position(),b)));
             if(!in.isEmpty()){
-                if(pool.told<0||pool.tick-pool.told>2*OUT_WAIT)pool.told=pool.tick;
+                if(pool.told<0)pool.told=pool.tick;
                 if(pool.tick-pool.told<OUT_WAIT){for(var r:in)cue(r,SwimmerTexts.OUT_FIRST);cue(p,SwimmerTexts.stillIn(in.get(0).getGameProfile().getName()));return true;}
             }
         }
@@ -317,6 +317,8 @@ public final class LastSwimmer {
         // The pool starts only once its people can be seen: an actor added to a section still loading is not found again, and would be added twice.
         if(pool.tick==0){if(!peopleLoaded(l,b))return;start(l,pool);}
         pool.tick++;
+        // 0.4.852: once nobody is in the water, whoever goes in next is waited for anew.
+        if(pool.told>=0&&readers(l,b).stream().noneMatch(r->SwimmerSite.inWater(rel(r.position(),b))))pool.told=-1;
         // The pace clock's sweep hand: a mark every five seconds.
         var pace=b.offset(SwimmerSite.PACE);var ps=l.getBlockState(pace);int stage=(int)(pool.tick/100%12);
         if(SwimmerBlock.is(ps,SwimmerBlock.Kind.PACE_CLOCK)&&ps.getValue(SwimmerBlock.STAGE)!=stage)l.setBlock(pace,ps.setValue(SwimmerBlock.STAGE,stage),F);

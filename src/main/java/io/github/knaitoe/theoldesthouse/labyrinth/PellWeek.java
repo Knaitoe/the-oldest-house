@@ -113,7 +113,7 @@ public final class PellWeek {
         PellJobs.dress(l,b,visit);
         for(var at:PEGBOARD){var s=l.getBlockState(b.offset(at));if(PellThing.is(s,PellThing.Kind.PEGBOARD))set(l,b.offset(at),s.setValue(PellThing.STAGE,(s.getValue(PellThing.STAGE)&1)|(week?2:0)));}
         var towel=l.getBlockState(b.offset(TOWEL));
-        if(week&&towel.isAir())set(l,b.offset(TOWEL),PellThing.of(PellThing.Kind.TOWEL,Direction.NORTH,0));
+        if(week&&NavigationAids.isClear(towel))set(l,b.offset(TOWEL),PellThing.of(PellThing.Kind.TOWEL,Direction.NORTH,0));
         else if(!week&&PellThing.is(towel,PellThing.Kind.TOWEL))set(l,b.offset(TOWEL),Blocks.AIR.defaultBlockState());
     }
     private static void stage(ServerLevel l,BlockPos b,BlockPos at,PellThing.Kind kind,int stage){

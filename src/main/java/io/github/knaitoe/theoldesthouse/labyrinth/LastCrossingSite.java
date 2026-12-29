@@ -498,14 +498,14 @@ public final class LastCrossingSite {
     /** 0.4.356, the final rise: the sluice pit full to below its deck, the ladder standing in the water; and empty again. */
     static void floodPit(ServerLevel l,BlockPos b){
         for(int x=25;x<=26;x++)for(int z=-61;z<=-59;z++)for(int y=-7;y<=-2;y++){var at=b.offset(x,y,z);var st=l.getBlockState(at);
-            if(st.isAir())BuildBlocks.set(l,at,water(),F);else if(st.is(Blocks.LADDER))BuildBlocks.set(l,at,st.setValue(LadderBlock.WATERLOGGED,true),F);}
+            if(NavigationAids.isClear(st))BuildBlocks.set(l,at,water(),F);else if(st.is(Blocks.LADDER))BuildBlocks.set(l,at,st.setValue(LadderBlock.WATERLOGGED,true),F);}
     }
     static void drainPit(ServerLevel l,BlockPos b){
         for(int x=25;x<=26;x++)for(int z=-61;z<=-59;z++)for(int y=-7;y<=-2;y++){var at=b.offset(x,y,z);var st=l.getBlockState(at);
             if(st.is(Blocks.WATER))BuildBlocks.set(l,at,s(Blocks.AIR),F);else if(st.is(Blocks.LADDER)&&st.getValue(LadderBlock.WATERLOGGED))BuildBlocks.set(l,at,st.setValue(LadderBlock.WATERLOGGED,false),F);}
     }
     /** The master bypass's water up over the ramp's approach, and gone again. */
-    static void floodApproach(ServerLevel l,BlockPos b){for(var at:APPROACH)if(l.getBlockState(b.offset(at)).isAir())set(l,b,at,water());}
+    static void floodApproach(ServerLevel l,BlockPos b){for(var at:APPROACH)if(NavigationAids.isClear(l.getBlockState(b.offset(at))))set(l,b,at,water());}
     static void drainApproach(ServerLevel l,BlockPos b){
         for(int x=26;x<=38;x++)for(int z=-64;z<=-54;z++){var at=b.offset(x,0,z);if(l.getBlockState(at).is(Blocks.WATER))BuildBlocks.set(l,at,s(Blocks.AIR),F);}
     }

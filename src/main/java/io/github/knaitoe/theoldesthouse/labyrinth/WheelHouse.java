@@ -309,7 +309,7 @@ public final class WheelHouse {
             return true;
         }
         var era = era(p);
-        if (era != null && rel.equals(era.at()) && own.getInt("WheelStart") == era.room() && l.getBlockState(b.offset(rel)).isAir()) {
+        if (era != null && rel.equals(era.at()) && own.getInt("WheelStart") == era.room() && NavigationAids.isClear(l.getBlockState(b.offset(rel)))) {
             p.displayClientMessage(Component.literal(era.line()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
             own.putBoolean("WheelEra", true);
             return true;
@@ -411,7 +411,7 @@ public final class WheelHouse {
         var era = era(p);
         if (era == null || own.getInt("WheelStart") != era.room() || own.getInt("WheelRoom") != era.room()) return null;
         var at = b.offset(era.at());
-        if (!p.serverLevel().getBlockState(at).isAir()) return null;
+        if (!NavigationAids.isClear(p.serverLevel().getBlockState(at))) return null;
         var shown = HouseReadRooms.part(era.part()).setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, era.facing());
         p.connection.send(new ClientboundBlockUpdatePacket(at, shown));
         return shown;

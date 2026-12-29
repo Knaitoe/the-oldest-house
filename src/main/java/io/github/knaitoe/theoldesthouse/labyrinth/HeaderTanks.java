@@ -222,7 +222,7 @@ public final class HeaderTanks {
         int level=level(l,b,pit);if(level<0)return false;int next=level+dir;if(next<0||next>pit.max())return false;
         var riders=riders(l,b,pit,level);int y=pit.platformY(level);
         if(dir>0){
-            for(int x=-2;x<=2;x++)for(int z=pit.z1();z<=pit.z0();z++){var above=b.offset(x,y+1,z);if(!l.getBlockState(above).isAir())return false;}
+            for(int x=-2;x<=2;x++)for(int z=pit.z1();z<=pit.z0();z++){var above=b.offset(x,y+1,z);if(!NavigationAids.isClear(l.getBlockState(above)))return false;}
             for(var e:riders)ride(e,1);
             for(int x=-2;x<=2;x++)for(int z=pit.z1();z<=pit.z0();z++){set(l,b,x,y+1,z,TankBlock.of(PLATFORM,Direction.NORTH));set(l,b,x,y,z,Blocks.WATER.defaultBlockState());}
         }else{

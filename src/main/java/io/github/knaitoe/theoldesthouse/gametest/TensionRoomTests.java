@@ -100,4 +100,14 @@ public final class TensionRoomTests {
         .thenExecute(()->h.assertTrue(p[0].getY()-b.getY()>-.6&&l.noCollision(p[0])&&!p[0].isInWall(),"they are on top of the platform: "+CameBackTests.where(p[0],b))).thenSucceed();
     }
     @AfterBatch(batch="tension_room_under") public static void whoeverQuitOnTheLoweredPlatformIsOnTopOfItAgainDone(ServerLevel l){done(l);}
+    /** 0.4.852: a string on the lowered platform does not hold it down. */
+    @GameTest(template="empty",batch="tension_room_left",timeoutTicks=2400)
+    public static void aStringOnThePlatformDoesNotHoldItDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TensionRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);var q=NativeTestPlayers.survival(h,"tension_after");f.players.add(q);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            TensionRooms.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);h.assertTrue(NavigationAids.placeChalk(l,b.offset(0,TensionRooms.DOWN_Y+1,TensionRooms.PIT_Z0),Direction.UP,Direction.NORTH),"somebody has drawn on the platform down in the pit");
+            q.teleportTo(l,b.getX()-2.5,b.getY(),b.getZ()-2.5,90,0);for(int i=0;i<5;i++)press(l,q,b.offset(TensionRooms.ENTRY_WHEEL),false);for(int i=0;i<2;i++)press(l,q,b.offset(TensionRooms.CLEAT_AT),false);for(int i=0;i<3;i++)press(l,q,b.offset(TensionRooms.FAR_WHEEL),false);
+            h.assertTrue(TensionRooms.platformUp(l,b)&&PuzzleRooms.solved(f.data(),place),"it rises level with the floor: "+state(l,b));}).thenSucceed();
+    }
+    @AfterBatch(batch="tension_room_left") public static void aStringOnThePlatformDoesNotHoldItDownDone(ServerLevel l){done(l);}
 }

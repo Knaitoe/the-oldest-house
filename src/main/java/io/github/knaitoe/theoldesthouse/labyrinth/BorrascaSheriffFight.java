@@ -108,7 +108,7 @@ public final class BorrascaSheriffFight {
         own.putBoolean("SheriffDisarmed",true);sheriff.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         var l=p.serverLevel();var feet=sheriff.blockPosition();var facing=Direction.fromYRot(sheriff.getYRot());
         for(var at:new BlockPos[]{feet.relative(facing.getClockWise()),feet.relative(facing.getCounterClockWise()),feet.relative(facing.getOpposite()),feet}){
-            if(!l.getBlockState(at).isAir()||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))continue;
+            if(!NavigationAids.isClear(l.getBlockState(at))||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))continue;
             l.setBlock(at,BorrascaShopBlock.of(BorrascaShopBlock.Kind.BATON,facing.getClockWise()),3);own.putLong("SheriffBatonAt",at.asLong());break;
         }
         BorrascaStory.heard(p,SoundEvents.WOOD_HIT,feet,1F);

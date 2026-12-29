@@ -196,11 +196,11 @@ public final class DeadAirGame {
     }
     static void placeSkin(ServerLevel l,BlockPos b,CompoundTag t,int zone,int x,int z,Direction facing){
         removeSkin(l,b,t);
-        for(int y=0;y<=2;y++)if(!l.getBlockState(b.offset(x,y,z)).isAir())return;
+        for(int y=0;y<=2;y++)if(!NavigationAids.isClear(l.getBlockState(b.offset(x,y,z))))return;
         t.putInt("Zone",zone);t.putInt("SX",x);t.putInt("SZ",z);t.putInt("SF",facing.get2DDataValue());t.putBoolean("Skin",true);
         boolean frozen=t.getInt("Dead")>0;
         for(int y=0;y<=2;y++)l.setBlock(b.offset(x,y,z),DeadAirBlock.of(DeadAirBlock.Kind.SKIN,facing,y+(frozen?3:0)),F);
-        for(var a:arms(t)){var at=b.offset(a);if(l.getBlockState(at).isAir())l.setBlock(at,DeadAirBlock.of(DeadAirBlock.Kind.ARM,facing,frozen?1:0),F);}
+        for(var a:arms(t)){var at=b.offset(a);if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,DeadAirBlock.of(DeadAirBlock.Kind.ARM,facing,frozen?1:0),F);}
     }
     static void removeSkin(ServerLevel l,BlockPos b,CompoundTag t){
         if(!t.getBoolean("Skin"))return;int x=t.getInt("SX"),z=t.getInt("SZ");
@@ -217,7 +217,7 @@ public final class DeadAirGame {
     /** A cell it can stand in: three blocks of air (or of itself) over something to stand on, inside its zone. */
     static boolean walkable(ServerLevel l,BlockPos b,int zone,int x,int z){
         var r=new Vec3(x+.5,0,z+.5);if(!inZone(zone,r)||zone==HALL&&x!=0)return false;
-        for(int y=0;y<=2;y++){var s=l.getBlockState(b.offset(x,y,z));if(!s.isAir()&&!DeadAirBlock.is(s,DeadAirBlock.Kind.SKIN)&&!s.is(Blocks.SHORT_GRASS)&&!DeadAirBlock.is(s,DeadAirBlock.Kind.GRASS))return false;}
+        for(int y=0;y<=2;y++){var s=l.getBlockState(b.offset(x,y,z));if(!NavigationAids.isClear(s)&&!DeadAirBlock.is(s,DeadAirBlock.Kind.SKIN)&&!s.is(Blocks.SHORT_GRASS)&&!DeadAirBlock.is(s,DeadAirBlock.Kind.GRASS))return false;}
         var below=l.getBlockState(b.offset(x,-1,z));return !below.isAir();
     }
     /** A step toward the nearest reader in its zone; a touch puts that reader out. */

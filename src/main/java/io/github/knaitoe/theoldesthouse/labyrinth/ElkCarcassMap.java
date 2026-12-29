@@ -135,7 +135,7 @@ public final class ElkCarcassMap {
     static void topRungs(ServerLevel l, BlockPos b) {
         for (var rel : new BlockPos[]{new BlockPos(6, 3, -6), HATCH}) {
             var at = b.offset(rel);
-            if (Chunks.here(l, at) && l.getBlockState(at).isAir() && l.getBlockState(at.below()).is(Blocks.LADDER) && l.getEntitiesOfClass(LivingEntity.class, new AABB(at)).isEmpty()) l.setBlock(at, RUNG, F);
+            if (Chunks.here(l, at) && NavigationAids.isClear(l.getBlockState(at)) && l.getBlockState(at.below()).is(Blocks.LADDER) && l.getEntitiesOfClass(LivingEntity.class, new AABB(at)).isEmpty()) l.setBlock(at, RUNG, F);
         }
     }
 

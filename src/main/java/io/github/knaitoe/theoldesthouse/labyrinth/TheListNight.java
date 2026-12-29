@@ -370,7 +370,7 @@ public final class TheListNight {
         for(int i=0;i<PROPS.length;i++){
             var at=b.offset(PROPS[i]);var st=l.getBlockState(at);
             var want=PROP_STAGE[i]<0?TheListBlock.of(TheListBlock.Kind.LOT,PROP_FACE[i],4):TheListBlock.of(TheListBlock.Kind.PARTY,PROP_FACE[i],PROP_STAGE[i]);
-            if(out){if(!st.equals(want)&&(st.isAir()||TheListBlock.is(st,TheListBlock.Kind.WEED)))l.setBlock(at,want,3);}
+            if(out){if(!st.equals(want)&&(NavigationAids.isClear(st)||TheListBlock.is(st,TheListBlock.Kind.WEED)))l.setBlock(at,want,3);}
             else if(st.equals(want))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
         }
         var beam=b.offset(BEAM);var st=l.getBlockState(beam);
@@ -475,7 +475,7 @@ public final class TheListNight {
             var cell=b.offset(west+i,y,z);var want=i<open?Blocks.AIR.defaultBlockState():panel;
             if(!l.getBlockState(cell).equals(want))l.setBlock(cell,want,Block.UPDATE_ALL);
             var rail=b.offset(DOOR_X+2+i,y,z+1);var st=l.getBlockState(rail);
-            if(i<open&&st.isAir())l.setBlock(rail,panel,Block.UPDATE_ALL);
+            if(i<open&&NavigationAids.isClear(st))l.setBlock(rail,panel,Block.UPDATE_ALL);
             else if(i>=open&&st.equals(panel))l.setBlock(rail,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
         }
     }

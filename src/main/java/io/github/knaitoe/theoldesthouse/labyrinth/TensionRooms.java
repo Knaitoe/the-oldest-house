@@ -147,7 +147,7 @@ public final class TensionRooms {
         if(d>=FREE&&!platformUp(l,b)){
             for(int x=PIT_X0;x<=PIT_X1;x++)for(int z=PIT_Z1;z<=PIT_Z0;z++)for(int y=DOWN_Y+1;y<=UP_Y;y++){
                 var cell=l.getBlockState(b.offset(x,y,z));
-                if(!cell.isAir()&&!cell.is(Blocks.LADDER))return false;
+                if(!NavigationAids.isClear(cell)&&!cell.is(Blocks.LADDER))return false;
             }
             double top=b.getY()+DOWN_Y+1,dy=UP_Y-DOWN_Y;
             var sweep=new AABB(b.getX()+PIT_X0,top-.05,b.getZ()+PIT_Z1,b.getX()+PIT_X1+1,b.getY()+UP_Y+1,b.getZ()+PIT_Z0+1);

@@ -279,7 +279,7 @@ public final class FallowAsh {
     }
     /** Put only where there is nothing, and never where a body stands. */
     private static void put(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){
-        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||!l.getBlockState(p).isAir())return;
+        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||!NavigationAids.isClear(l.getBlockState(p)))return;
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(p),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
         BuildBlocks.set(l,p,s,F);
     }

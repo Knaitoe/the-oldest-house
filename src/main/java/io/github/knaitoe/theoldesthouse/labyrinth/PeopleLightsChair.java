@@ -46,7 +46,7 @@ public final class PeopleLightsChair extends Entity {
     private void putDown(){
         if(!(level() instanceof ServerLevel l))return;var at=blockPosition();var below=at.below();
         if((l.getBlockState(at).isAir()||l.getBlockState(at).canBeReplaced())&&!l.getBlockState(below).getCollisionShape(l,below).isEmpty()){l.setBlock(at,PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.fromYRot(getYRot())),3);return;}
-        var spare=base().offset(PeopleLightsSite.SPARE_CHAIR);if(l.getBlockState(spare).isAir())l.setBlock(spare,PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.SOUTH),3);
+        var spare=base().offset(PeopleLightsSite.SPARE_CHAIR);if(NavigationAids.isClear(l.getBlockState(spare)))l.setBlock(spare,PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.SOUTH),3);
     }
 
     /** A reader sits in the chair block at a spot: the block goes, the chair stands in its place facing a way, and the reader rides it. Null, and nothing changes, if no chair stands there. */

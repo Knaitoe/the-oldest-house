@@ -766,4 +766,13 @@ public final class FeetUpTests {
         .thenIdle(5).thenExecute(()->h.assertTrue(!l.getBlockState(door).getValue(DoorBlock.OPEN),"and is shut again once they are out")).thenSucceed();
     }
     @AfterBatch(batch="feet_up_parlour") public static void theParlourLetsOutWhoeverHasFinishedDone(ServerLevel l){close();}
+    /** 0.4.852: a string where the armchair comes to help does not keep it away. */
+    @GameTest(template="empty",batch="feet_up_chair_left",timeoutTicks=2400)
+    public static void theArmchairComesOverAString(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+        .thenExecute(()->{h.assertTrue(NavigationAids.placeLine(l,b.offset(FeetUpRooms.HELP_A_NEAR)),"a string lies where it comes to");var p=stand(f,"feet_up_after",new BlockPos(-9,2,-1));p.setYRot(90);p.setYHeadRot(90);p.setXRot(-60);})
+        .thenIdle(FeetUp.HELP_UNSEEN*3).thenExecute(()->h.assertTrue(l.getBlockState(b.offset(FeetUpRooms.HELP_A_NEAR)).equals(FeetUpRooms.helperState())&&l.getBlockState(b.offset(FeetUpRooms.HELP_A_FAR)).isAir(),"unseen, it comes a cell closer: "+l.getBlockState(b.offset(FeetUpRooms.HELP_A_NEAR)))).thenSucceed();
+    }
+    @AfterBatch(batch="feet_up_chair_left") public static void theArmchairComesOverAStringDone(ServerLevel l){close();}
 }

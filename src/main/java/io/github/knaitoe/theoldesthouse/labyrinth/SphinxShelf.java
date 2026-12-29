@@ -158,7 +158,7 @@ public final class SphinxShelf {
     /** The ladder laid across the gap toward shelf i, or taken up. */
     static void span(ServerLevel l,BlockPos b,int i,boolean on){
         for(int z=GAP_Z0;z>=GAP_Z1;z--){var at=new BlockPos(SHELVES[i],-1,z);var st=l.getBlockState(b.offset(at));
-            if(on&&st.isAir())set(l,b,at,SphinxBlock.of(SPAN,Direction.NORTH));else if(!on&&SphinxBlock.is(st,SPAN))set(l,b,at,Blocks.AIR.defaultBlockState());}
+            if(on&&NavigationAids.isClear(st))set(l,b,at,SphinxBlock.of(SPAN,Direction.NORTH));else if(!on&&SphinxBlock.is(st,SPAN))set(l,b,at,Blocks.AIR.defaultBlockState());}
     }
     public static boolean spanned(ServerLevel l,BlockPos b,int i){return SphinxBlock.is(l.getBlockState(b.offset(SHELVES[i],-1,GAP_Z1)),SPAN);}
     public static int ladderStage(ServerLevel l,BlockPos b,int i){var s=l.getBlockState(b.offset(ladder(i)));return SphinxBlock.is(s,LADDER)?s.getValue(SphinxBlock.STAGE):-1;}

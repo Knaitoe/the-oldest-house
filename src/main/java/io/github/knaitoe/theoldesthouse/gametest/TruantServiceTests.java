@@ -949,4 +949,22 @@ public final class TruantServiceTests {
         seq.thenWaitUntil(()->{stands(p);h.assertTrue(on(l,b,p,BOTTOM)&&p.onGround(),"he lets go, and they fall after it: "+where(l,b,p)+where(b,dog[0]));}).thenIdle(20)
             .thenExecute(()->h.assertTrue(rides(l,b,dog[0],BOTTOM)&&dog[0].getHealth()==dog[0].getMaxHealth(),"their dog sits on its floor, unhurt: "+where(l,b,p)+where(b,dog[0]))).thenSucceed();
     }
+    /** 0.4.852: struck, he lets everything be for ten seconds, and the lift had stood still in its shaft as long, with whoever was on it. It goes on with them. */
+    @GameTest(template="empty",batch="truant_lift_flinch",timeoutTicks=2400)
+    public static void theLiftGoesOnWhileHeFlinches(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var p=NativeTestPlayers.survival(h,"flinch_rides");f.players.add(p);
+        var seq=lift(h,f,()->at(p,l,b,.5,LANDING,-9.5,false));seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(p,b).to(.5,LANDING,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(TruantService.car(l,b)==3,"it is on its way down: "+where(l,b,p))).thenExecute(()->Truant.struck(p,Truant.body(l)))
+            .thenIdle(100).thenExecute(()->h.assertTrue(on(l,b,p,BOTTOM),"it is down, five seconds after a blow: "+where(l,b,p))).thenSucceed();
+    }
+    @AfterBatch(batch="truant_lift_flinch") public static void theLiftGoesOnWhileHeFlinchesDone(ServerLevel l){done();}
+    /** 0.4.852: whoever quits in the first moment of a step of the car may come back with its boards around their feet. They are set on top of them. */
+    @GameTest(template="empty",batch="truant_lift_boards",timeoutTicks=2400)
+    public static void whoeverComesBackInTheCarsFloorIsSetOnTopOfIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var b=f.base(TruantService.LIFT);var l=f.in;hold(f,TruantService.LIFT);var first=NativeTestPlayers.survival(h,"boards_first");f.players.add(first);ServerPlayer[] p={first};
+        var seq=lift(h,f,()->at(first,l,b,.5,LANDING,-9.5,false));seq=Afoot.walk(h,seq,"onto the car",()->new Afoot(first,b).to(.5,LANDING,-12.4));
+        seq.thenWaitUntil(()->h.assertTrue(on(l,b,first,BOTTOM),"it takes them down: "+where(l,b,first))).thenIdle(20).thenExecute(()->{first.setPos(b.getX()+.5,b.getY()+BOTTOM+1-.125,b.getZ()-12.4);quits(f,first);p[0]=back(h,f,first);})
+            .thenIdle(10).thenExecute(()->h.assertTrue(on(l,b,p[0],BOTTOM)&&p[0].getY()-b.getY()>=BOTTOM+1-.001&&l.noCollision(p[0]),"they stand on its boards: "+where(l,b,p[0]))).thenSucceed();
+    }
+    @AfterBatch(batch="truant_lift_boards") public static void whoeverComesBackInTheCarsFloorIsSetOnTopOfItDone(ServerLevel l){done();}
 }

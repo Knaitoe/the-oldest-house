@@ -77,7 +77,7 @@ public final class LowryFire {
     private static void bin(ServerLevel l,UntilEvening.Run r,int i){
         var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,stage(r,i));
         var c=r.base.offset(BINS.get(i));if(!Chunks.here(l,c))return;var s=l.getBlockState(c);
-        if(s.isAir()||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
+        if(NavigationAids.isClear(s)||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
     }
     /** Every ceiling light out, once the power is gone. */
     private static void lights(ServerLevel l,UntilEvening.Run r){

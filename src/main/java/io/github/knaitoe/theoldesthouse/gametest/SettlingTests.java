@@ -103,4 +103,13 @@ public final class SettlingTests {
                 h.assertTrue(WitnessAccount.count(f.data(),id)==0,"and nothing is earned");})
             .thenSucceed();
     }
+    /** 0.4.852: a string on the boards does not stop the cabinet. */
+    @GameTest(template="empty",batch="settling_left",timeoutTicks=2400)
+    public static void aStringOnTheBoardsDoesNotStopTheCabinet(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=SettlingFloor.PLACE;var b=f.base(place);var l=f.in;hold(f,place);var p=NativeTestPlayers.survival(h,"settling_after");f.players.add(p);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the gallery is resident")).thenExecute(()->{
+            SettlingFloor.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);h.assertTrue(NavigationAids.placeChalk(l,b.offset(-1,0,-8),Direction.UP,Direction.NORTH),"somebody has drawn on the boards beside it");
+            stand(p,l,b,1.5,0,-7.5);press(l,p,b.offset(SettlingFloor.CABINET_START));h.assertTrue(new BlockPos(-1,0,-8).equals(SettlingFloor.cabinet(l,b)),"it goes onto them all the same: "+SettlingFloor.cabinet(l,b));}).thenSucceed();
+    }
+    @AfterBatch(batch="settling_left") public static void aStringOnTheBoardsDoesNotStopTheCabinetDone(ServerLevel l){if(active!=null){active.close();active=null;};}
 }

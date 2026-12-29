@@ -281,7 +281,7 @@ public final class ClosingHall {
         var r=rel(q,b);int hw=ClosingHallSite.halfWidth(st);int z=Mth.clamp(Mth.floor(r.z),ClosingHallSite.FAR_Z,ClosingHallSite.NEAR_Z-1);
         double best=1e9;Vec3 out=null;
         for(int dz=-2;dz<=2;dz++)for(int x=-hw;x<=hw;x++){int cz=z+dz;if(cz>ClosingHallSite.NEAR_Z-1||cz<ClosingHallSite.FAR_Z)continue;var at=b.offset(x,0,cz);
-            if(!l.getBlockState(at).isAir())continue;if(st<8&&!l.getBlockState(at.above()).isAir())continue;
+            if(!NavigationAids.isClear(l.getBlockState(at)))continue;if(st<8&&!NavigationAids.isClear(l.getBlockState(at.above())))continue;
             double d=Math.abs(x+.5-r.x)+Math.abs(cz+.5-r.z);if(d<best){best=d;out=new Vec3(at.getX()+.5,at.getY(),at.getZ()+.5);}}
         return out;
     }

@@ -225,7 +225,7 @@ public final class LastCrossingNight {
     static void floodLower(ServerLevel l,Run r,Night n){
         var b=r.base;n.lowerFlooded=true;n.floodedAt=n.tick;
         for(int x=LastCrossingSite.PUMP_W+1;x<LastCrossingSite.PUMP_E;x++)for(int y=LastCrossingSite.LOWER;y<=-3;y++)for(int z=LastCrossingSite.PUMP_S-1;z>LastCrossingSite.PUMP_N;z--){
-            var at=b.offset(x,y,z);if(l.getBlockState(at).isAir())l.setBlock(at,Blocks.WATER.defaultBlockState(),Block.UPDATE_CLIENTS);}
+            var at=b.offset(x,y,z);if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,Blocks.WATER.defaultBlockState(),Block.UPDATE_CLIENTS);}
         LastCrossing.sound(l,b.offset(LastCrossingSite.GRATE),CrossingRegistry.SURGE.get(),1.2F,.8F);
         var held=LastCrossing.player(l,n.gripped);
         free(l,r,n,"flood",null);
