@@ -109,7 +109,7 @@ public final class CameBackTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
             build(f,place,LabyrinthPlace.JUNCTION);})
         // Each sleeper wakes in one of the two; one after another lies down until one has come to in the corridor.
-        .thenWaitUntil(()->{if(sleepers.isEmpty()||h.getTick()%40==0&&LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)!=place){var next=reader(f,"wakes_gray_"+sleepers.size());sleepers.add(next);LabyrinthDoors.wakeDeeper(next);}
+        .thenWaitUntil(()->{if(sleepers.isEmpty()||h.getTick()%5==0&&LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)!=place){var next=reader(f,"wakes_gray_"+sleepers.size());sleepers.add(next);var j=f.base(LabyrinthPlace.JUNCTION);next.teleportTo(f.in,j.getX()+.5,j.getY(),j.getZ()-2.5,180,0);next.hasChangedDimension();LabyrinthDoors.wakeDeeper(next);}
             h.assertTrue(LabyrinthDoors.placeOf(sleepers.getLast(),f.origin)==place,"the last of "+sleepers.size()+" sleepers is in "+LabyrinthDoors.placeOf(sleepers.getLast(),f.origin));}).thenExecute(()->{var p=sleepers.getLast();
             var at=p.blockPosition().subtract(f.base(place));
             var random=new java.util.Random(852);int walls=0;for(int i=0;i<2000;i++)if(!MazeLayout.create(place,random.nextLong()).floor().contains(at))walls++;
