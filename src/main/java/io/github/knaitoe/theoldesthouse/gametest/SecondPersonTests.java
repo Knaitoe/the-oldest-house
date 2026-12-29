@@ -676,6 +676,22 @@ public final class SecondPersonTests {
             .thenSucceed();
     }
     @AfterBatch(batch="second_sleeve") public static void sleeveDone(ServerLevel l){close();}
+    /** 0.4.851: "...Iris's.", they say over it, and five seconds later they hold it up. An empty hand can have it off the arm in between: then there is nothing to hold up, and they have not found it. */
+    @GameTest(template="empty",timeoutTicks=2400,batch="second_sleeve_eyes")
+    public static void aSleeveTakenFromUnderTheirEyesIsNotFound(GameTestHelper h){
+        var f=fixture(h);var p=f.player("flat_sleeve_eyes",P);var b=f.base(P);var l=f.level(P);java.util.function.IntSupplier dt=()->own(f,p).getInt("T")-own(f,p).getInt("SubT");
+        resident(h,f,p).thenExecute(()->{sleeveOnTheArm(h,f,p);var own=own(f,p);own.putInt("Step",SecondPerson.W_EVENING);own.putInt("T",0);own.putInt("Sub",0);own.putInt("SubT",0);save(f,p,own);street(f,p);})
+            .thenWaitUntil(()->h.assertTrue(own(f,p).getInt("Step")==SecondPerson.W_EVENING&&own(f,p).getInt("Sub")==1,"evening, and they are in the armchair with it: "+own(f,p)))
+            .thenExecute(()->at(f,p,-2.5,UP,-16.5)).thenWaitUntil(()->h.assertTrue(dt.getAsInt()>=50,"they look at what lies by them"))
+            .thenExecute(()->{var they=SecondPerson.resident(l,b);h.assertTrue(they!=null&&"...Iris's.".equals(String.valueOf(they.getCustomName()==null?null:they.getCustomName().getString()))&&dt.getAsInt()<110,"they have seen it: "+they+" "+dt.getAsInt());
+                Hand.on(h,p,b.offset(SecondPersonSite.ARM),look->true,hit->they.getBoundingBox().clip(p.getEyePosition(),hit.getLocation()).isEmpty(),"a hand on the sleeve, past whoever sits by it");
+                h.assertTrue(SecondPersonSite.sleeve(l,b)==-1&&SecondPerson.held(p).equals("sleeve"),"the reader has it");})
+            .thenWaitUntil(()->h.assertTrue(dt.getAsInt()>=130,"the time in which they would hold it up"))
+            .thenExecute(()->{h.assertTrue(!own(f,p).getBoolean("SleeveFound")&&SecondPersonSite.sleeve(l,b)==-1&&SecondPerson.held(p).equals("sleeve"),"they have not found what the reader has in their hand: found "+own(f,p).getBoolean("SleeveFound")+", on the arm "+SecondPersonSite.sleeve(l,b)+", in the hand \""+SecondPerson.held(p)+"\"");
+                Hand.on(h,p,b.offset(SecondPersonSite.ARMCHAIR),"put back over the arm");h.assertTrue(SecondPersonSite.sleeve(l,b)==0&&!own(f,p).getBoolean("SleeveFound"),"it is on the arm again, for another evening");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="second_sleeve_eyes") public static void sleeveEyesDone(ServerLevel l){close();}
     /** 0.4.851: a thing of theirs is set down on the furniture and the floor, not on another thing that lies there: the ticket had stood a block over the sleeve, on nothing. */
     @GameTest(template="empty",timeoutTicks=2400,batch="second_stack")
     public static void nothingOfTheirsIsSetDownOnTheAirOverAnother(GameTestHelper h){

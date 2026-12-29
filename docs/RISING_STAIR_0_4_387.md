@@ -27,7 +27,7 @@ The third of the new trial rooms from [HALLS_TRIALS_AND_TIME_DESIGN.md](HALLS_TR
   - **a pocket.** The air in a pocket holds. While the only readers in the shaft are in pockets, or already past the water on the landing at the head, the water goes down. When it has, the reader comes out and climbs on.
   - **back down.** Under the water, a reader can walk down and out through the door at the foot.
 - **Out of air.** A reader who runs out of air under the water is back on the landing at the foot, breathing. One line, in grey: *The landing again, and the taste of the water.*
-- **Draining.** Once nobody is on the stair, the water waits a second, then drains a block every four ticks.
+- **Draining.** Once nobody is on the stair, the water waits a second, then drains a block every four ticks. (Since 0.4.851 it does not stay for whoever stands so high that it never comes over their head either: [the far doors](FAR_DOORS_0_4_851.md).)
 - **Coming back.** A room is ticked only while someone is in it. Coming back to one left empty, the shaft is dry again. (The still light and the soft floor do the same: their boards and squares are whole, and the lamps out.)
 - **The mark.** Coming through by the far door is a trial and gives its mark (`TrialMarks`, "the stair the water came up").
 - **Depth.** It is dealt from depth ten, with the other second-tier hazards.

@@ -15,7 +15,7 @@ With 0.4.384's seals, a trial is something the staircase asks for, so it has to 
 - **The lamps.** Seven caged lamps hang down the middle of the ceiling. Nothing else lights the room.
 - **The way across** runs in eight stretches, each turning on its last row (`TrialRooms.wayInOrder`). It is the same in every world, so it can be learned.
 
-Whoever comes up by one of the side stairs is off the worn boards. The lamps come up while they stand on the top step. By themselves they reach the worn way before the lamps are out only by jumping, and at a walk only while a friend holds still.
+Whoever comes up by one of the side stairs is off the worn boards. The lamps come up while they stand on the top step. By themselves nobody reaches the worn way before the lamps are out again. Whoever jumps gets there in the dark, and at a walk they get there only while a friend holds still.
 
 ## The rules
 

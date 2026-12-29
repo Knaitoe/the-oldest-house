@@ -658,7 +658,8 @@ public final class SecondPerson {
                 if(sub==0){if(arrived(a,b,residentMark(own))||dt>300)next(own,1);return;}
                 // Iris's sleeve on the arm of the chair, found.
                 if(dt==20&&sleeve(l,b)==0&&state(own,"sleeve").equals("arm")&&!own.getBoolean("SleeveFound")){handle(a);say(f,a,"...Iris's.");f.once.add("found_sleeve");}
-                if(dt==120&&f.once.contains("found_sleeve")&&!own.getBoolean("SleeveFound")){say(f,a,"She never finished anything. Look at this.");own.putBoolean("SleeveFound",true);own.putInt("SleeveEvening",own.getInt("Care"));}
+                // 0.4.851: unless it has been taken from under their eyes meanwhile.
+                if(dt==120&&f.once.remove("found_sleeve")&&sleeve(l,b)==0&&!own.getBoolean("SleeveFound")){say(f,a,"She never finished anything. Look at this.");own.putBoolean("SleeveFound",true);own.putInt("SleeveEvening",own.getInt("Care"));}
                 if(dt==200&&own.getBoolean("SleeveFound")&&own.getInt("SleeveEvening")!=own.getInt("Care"))say(f,a,"I've dropped one. Where's it gone.");
                 if(dt==320&&own.getInt("Care")==0)say(f,a,"She had the radio on every night. You could hear it through the wall.");
                 if(dt>=WINTER_EVENING&&!own.getBoolean("SeenOpen")){

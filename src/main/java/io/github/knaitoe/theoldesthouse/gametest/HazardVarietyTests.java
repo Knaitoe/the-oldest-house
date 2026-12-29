@@ -149,6 +149,60 @@ public final class HazardVarietyTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hazard_drift") public static void driftDone(ServerLevel l){close();}
+    /**
+     * 0.4.851: that hall draws whoever stands still into the trench along its west side. Both its ladders hang there on the wall it draws them to, and the floor is a leap away from the head of either, over an empty cell: a leap the pull takes
+     * hold of too. Nobody on foot got out, and since the hall leaves a reader three hearts nothing else would have ended it. A landing at the head of each ladder leads over to the floor, also in a hall that stood before.
+     */
+    @GameTest(template="empty",batch="hazard_trench",timeoutTicks=6000)
+    public static void whoeverIsDrawnIntoTheTrenchClimbsBackOntoTheFloor(GameTestHelper h){
+        var f=leaning(h);var place=LabyrinthPlace.GRAVITY_DRIFT;var b=f.base(place);var p=NativeTestPlayers.survival(h,"trench_reader");f.players.add(p);int[] ticks={0};boolean[] over={false};
+        java.util.function.Supplier<String> where=()->p.position().subtract(Vec3.atLowerCornerOf(b))+", "+p.getHealth()+" of health";
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident")).thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(f.level.getServer(),place),"the House builds the hall");
+            for(int ladder:TRENCH_LADDERS)h.assertTrue(f.level.getBlockState(b.offset(-2,-1,ladder)).equals(f.level.getBlockState(b.offset(-1,-1,ladder))),"with the landings in it, of the same floor: "+f.level.getBlockState(b.offset(-2,-1,ladder)));});
+        for(boolean before:new boolean[]{false,true})for(int ladder:TRENCH_LADDERS)
+            seq=seq.thenExecute(()->{if(before)withoutLandings(f);ticks[0]=0;over[0]=false;unshielded(p);p.setHealth(p.getMaxHealth());p.getFoodData().setFoodLevel(6);f.at(p,place,.5,0,ladder+2.5);})
+                // They stand in the middle and do nothing.
+                .thenWaitUntil(()->{p.setNoGravity(false);p.zza=0;p.setJumping(false);p.doTick();h.assertTrue(p.onGround()&&p.getY()<b.getY()-3.9,"it draws them into the trench: "+where.get());})
+                // Hungry, and so at a walk: along the wall to the ladder, up it, and from its head over to the floor, with a jump where nothing is underfoot. Whoever falls again tries again.
+                .thenWaitUntil(()->{var at=p.position().subtract(Vec3.atLowerCornerOf(b));double along=at.z-ladder-.5;over[0]=at.y>-.05||over[0]&&at.y>-3.9;
+                    if(!(p.onGround()&&at.y>-.05&&at.x>-1.3)){
+                        if(over[0])keys(p,-90,p.onGround()&&f.level.getBlockState(b.offset(-2,-1,ladder)).isAir());else keys(p,Math.abs(along)>.15?along>0?180:0:90);
+                        h.assertTrue(++ticks[0]>600,"at the ladder at "+ladder+(before?" of a hall from before":"")+": "+where.get());}})
+                .thenExecute(()->h.assertTrue(p.onGround()&&p.getY()>b.getY()-.05&&p.getX()-b.getX()>-1.3,"by the ladder at "+ladder+(before?" of a hall from before":"")+" they are back on the floor, and not in the trench still after "+ticks[0]+" ticks: "+where.get()))
+                .thenExecute(()->p.teleportTo(f.level,b.getX()+.5,b.getY()+100,b.getZ()+.5,0,0)).thenIdle(2);
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="hazard_trench") public static void trenchDone(ServerLevel l){close();}
+    /** 0.4.851: in a hall from before, the landings wait for whoever is in their place, and what a reader has hung there drops into the trench or goes with it. */
+    @GameTest(template="empty",batch="hazard_landings",timeoutTicks=2400)
+    public static void theTrenchsLandingsComeIntoNobodyAndTheTorchThereDrops(GameTestHelper h){
+        var f=leaning(h);var place=LabyrinthPlace.GRAVITY_DRIFT;var b=f.base(place);var server=f.level.getServer();var p=NativeTestPlayers.survival(h,"landing_torch");f.players.add(p);var friend=NativeTestPlayers.survival(h,"landing_friend");f.players.add(friend);
+        var near=new BlockPos(-2,-1,TRENCH_LADDERS[0]);var far=new BlockPos(-2,-1,TRENCH_LADDERS[1]);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(server,place),"the House builds the hall");withoutLandings(f);
+                p.setNoGravity(true);f.at(p,place,-2.5,-4,near.getZ()+.5);friend.setNoGravity(true);f.at(friend,place,-1.5,-1.5,far.getZ()+.5);
+                p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));Hand.on(h,p,b.offset(near.east()),look->true,hit->hit.getDirection()==Direction.WEST,"the side of the floor, over the trench");
+                h.assertTrue(LabyrinthLighting.isPortableLight(f.level.getBlockState(b.offset(near)))&&p.getUUID().equals(PlacedLights.setter(server,b.offset(near))),"a torch of theirs hangs there");
+                h.assertTrue(NavigationAids.placeChalk(f.level,b.offset(far),Direction.WEST,Direction.NORTH),"and a mark at the other");})
+            .thenIdle(30).thenExecute(()->{var wrong=new ArrayList<String>();
+                if(!f.level.getBlockState(b.offset(near)).equals(f.level.getBlockState(b.offset(near.east()))))wrong.add("where nobody is, the floor goes on to the ladder's head: "+f.level.getBlockState(b.offset(near)));
+                int lie=f.level.getEntitiesOfClass(ItemEntity.class,new AABB(b.offset(near)).inflate(2,5,3),e->e.getItem().is(Items.TORCH)).stream().mapToInt(e->e.getItem().getCount()).sum()+p.getInventory().countItem(Items.TORCH);
+                if(lie!=1||PlacedLights.setter(server,b.offset(near))!=null)wrong.add("their torch has dropped: "+lie+", on record "+PlacedLights.setter(server,b.offset(near)));
+                if(f.level.getBlockState(b.offset(far)).isCollisionShapeFullBlock(f.level,b.offset(far)))wrong.add("where somebody is, it waits");
+                h.assertTrue(wrong.isEmpty(),wrong.toString());f.at(friend,place,2.5,0,-2.5);})
+            .thenWaitUntil(()->h.assertTrue(f.level.getBlockState(b.offset(far)).equals(f.level.getBlockState(b.offset(far.east()))),"and it is there once they have gone: "+f.level.getBlockState(b.offset(far))))
+            .thenExecute(()->{var r=place.room();var walk=OnFoot.from(f.level,net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(b.offset(r.minX(),r.minY(),r.minZ()),b.offset(r.maxX(),r.maxY(),r.maxZ())),b.offset(0,0,-2));
+                var down=walk.reached().stream().filter(s->s.y()<b.getY()-3).toList();var stay=new ArrayList<>(down);stay.removeAll(walk.thereAndBack());
+                h.assertTrue(down.size()>30&&stay.isEmpty(),"of "+down.size()+" spots in the trench none is without a way back: "+stay.size());}).thenSucceed();
+    }
+    @AfterBatch(batch="hazard_landings") public static void landingsDone(ServerLevel l){close();}
+    private static final int[] TRENCH_LADDERS={-10,-20};
+    /** The hall that pulls sideways, with its ground held; it is still to be built. */
+    private static Fixture leaning(GameTestHelper h){
+        var f=new Fixture(h);active=f;var place=LabyrinthPlace.GRAVITY_DRIFT;f.built.add(place);var r=LabyrinthPlaces.placeBounds(f.origin,place);f.chunks.hold(f.level,new AABB(r.minX(),r.minY(),r.minZ(),r.maxX()+1,r.maxY()+2,r.maxZ()+1));return f;
+    }
+    /** As a House before 0.4.851 built it. */
+    private static void withoutLandings(Fixture f){for(int z:TRENCH_LADDERS)f.level.setBlock(f.base(LabyrinthPlace.GRAVITY_DRIFT).offset(-2,-1,z),Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
     /** 0.4.836: the draft over the middle of the net stopped every jump dead in the air. It is there to pull a careless one down (docs/DESIGN_PROPOSALS_NEXT.md). */
     @GameTest(template="empty",batch="hazard_light",timeoutTicks=2400) public static void theDraftOverTheNetPullsDownAndLeavesAJumpItsWay(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.HEAVY_AND_LIGHT;var p=f.player("light_jumper",place);
@@ -170,6 +224,19 @@ public final class HazardVarietyTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hazard_spiral") public static void spiralDone(ServerLevel l){close();}
+    /** 0.4.851: nor does the hall whose pull turns take hold of whoever is on one of its ladders. In the quarter that draws toward the far end, a reader who only walked up them was carried off sideways, and down into the trench again. Its floors pull as before. */
+    @GameTest(template="empty",batch="hazard_turning",timeoutTicks=4800) public static void climbersInTheTurningHallAreNotPulledButItsFloorsStillPull(GameTestHelper h){
+        var f=new Fixture(h);active=f;var place=LabyrinthPlace.TURNING_GRAVITY;var p=f.player("turning_climber",place);var b=f.base(place);int[] ticks={0};
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.room(place).getLong("Clock")>0,"the hall's own clock runs"));
+        for(int quarter=0;quarter<4;quarter++)for(int side:new int[]{-1,1})for(int z:new int[]{-7,-23}){int from=400*quarter;
+            seq=seq.thenExecute(()->{var room=f.room(place);room.putLong("Clock",from);f.d().setStateEntry(HazardVariety.ROOMS,Long.toString(b.asLong()),room);ticks[0]=0;unshielded(p);p.setHealth(p.getMaxHealth());p.getFoodData().setFoodLevel(6);f.at(p,place,side<0?-9.5:10.5,-2,z+.5);})
+                .thenWaitUntil(()->{keys(p,side<0?90:-90);h.assertTrue(p.getY()-b.getY()>.9||++ticks[0]>100,"up the ladder");})
+                .thenExecute(()->h.assertTrue(p.getY()-b.getY()>.9,"with the forward key alone a reader is up the ladder at "+(side<0?-11:11)+", "+z+" in the quarter from "+from+": "+p.position().subtract(Vec3.atLowerCornerOf(b))));}
+        seq.thenExecute(()->f.at(p,place,.5,0,-13.5))
+            .thenWaitUntil(()->{p.moveTo(b.getX()+.5,b.getY(),b.getZ()-13.5);h.assertTrue(p.getDeltaMovement().horizontalDistance()>1e-3,"on the ledges it still pulls: "+p.getDeltaMovement());})
+            .thenExecute(()->Carried.byTheirOwnSteps(h,p,"the turning pull")).thenSucceed();
+    }
+    @AfterBatch(batch="hazard_turning") public static void turningDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hazard_camera",timeoutTicks=2400) public static void spectatorAndBorrowedCameraPinTheDoorAndBodiesGuardItsDestination(GameTestHelper h){var f=new Fixture(h);var p=f.player("hazard_camera",LabyrinthPlace.WATCHED_THRESHOLD);var b=f.base(LabyrinthPlace.WATCHED_THRESHOLD);p.setGameMode(GameType.SPECTATOR);final boolean[] checked={false};h.onEachTick(()->{if(checked[0]||!f.chunks.ready())return;checked[0]=true;f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,.5,0,-18);p.lookAt(EntityAnchorArgument.Anchor.EYES,b.offset(0,1,-23).getCenter());var w=f.room(LabyrinthPlace.WATCHED_THRESHOLD);h.assertTrue(HazardVariety.watched(f.level,b.offset(0,1,-23))&&!HazardVariety.moveThreshold(f.level,b,w,1),"a spectator watching the actual door pins it");
         p.setYRot(0);p.setXRot(-90);h.assertTrue(HazardVariety.moveThreshold(f.level,b,w,1),"an unwatched empty native door can move");
         f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,-7,0,-12);p.lookAt(EntityAnchorArgument.Anchor.EYES,b.offset(-11,1,-12).getCenter());h.assertTrue(!HazardVariety.moveThreshold(f.level,b,w,2),"a second wall can be pinned too");p.setYRot(0);p.setXRot(0);var camera=EntityType.ARMOR_STAND.create(f.level);camera.moveTo(b.getX()-7,b.getY(),b.getZ()-12,90,0);h.assertTrue(f.level.addFreshEntity(camera),"the borrowed camera has a native tracked body");f.at(p,LabyrinthPlace.WATCHED_THRESHOLD,0,0,-10);p.setCamera(camera);h.assertTrue(HazardVariety.watched(f.level,b.offset(-11,1,-12)),"the borrowed native camera pins the wall even while its owner looks away");p.setCamera(p);p.setYRot(0);p.setXRot(-90);camera.discard();var item=new ItemEntity(f.level,b.getX()+11.3,b.getY()+.2,b.getZ()-11.7,new ItemStack(Items.PAPER));h.assertTrue(f.level.addFreshEntity(item)&&f.level.getEntitiesOfClass(ItemEntity.class,new AABB(b.offset(11,0,-12)).inflate(.12)).contains(item),"the native dropped item is visible in a fully loaded entity chunk");h.assertTrue(!HazardVariety.moveThreshold(f.level,b,w,2),"native dropped objects also prevent a wall closing over them");item.discard();h.succeed();});}
@@ -568,23 +635,24 @@ public final class HazardVarietyTests {
 
     /**
      * 0.4.851: what a reader has left in the soft floor where its steps come and its boards go. A torch drops where it stood, whether it is down as theirs or was there before lights were put down as anybody's (0.4.588), and a mark on a board
-     * goes with the board; they had been left hanging in the air, or were gone. (In the still light no flame stays.)
+     * or a string over it goes with the board; they had been left hanging in the air, or were gone. (In the still light no flame stays.)
      */
     @GameTest(template="empty",batch="trial_torches",timeoutTicks=2400)
     public static void aReadersTorchesDropWhereAnOlderFallingRoomIsOpened(GameTestHelper h){
         var f=new Fixture(h);active=f;var place=LabyrinthPlace.SOFT_FLOOR;var server=f.level.getServer();var below=f.player("torches_below",place);var above=f.player("torches_above",place);var b=f.base(place);var foot=SIDES.get(place).getFirst();
-        var step=foot.south();var next=foot.south(2);var board=foot.south().above(3);var mark=foot.south(2).above(3);
+        var step=foot.south();var next=foot.south(2);var board=foot.south().above(3);var mark=foot.south(2).above(3);var line=foot.above(3);
         java.util.function.BiConsumer<ServerPlayer,BlockPos> set=(p,at)->{p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));Hand.on(h,p,b.offset(at.below()),look->true,hit->hit.getDirection()==Direction.UP,"what is under "+at.toShortString());
             p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);h.assertTrue(f.level.getBlockState(b.offset(at)).is(Blocks.TORCH)&&p.getUUID().equals(PlacedLights.setter(server,b.offset(at))),"a torch of theirs at "+at.toShortString());};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is loaded")).thenExecute(()->{
                 beforeTheSideSteps(f,place);f.at(below,place,1.6,-3,-20.5);f.at(above,place,1.3,0,-20.5);
-                set.accept(below,step);set.accept(below,next);PlacedLights.forget(server,b.offset(next));set.accept(above,board);h.assertTrue(NavigationAids.placeChalk(f.level,b.offset(mark),Direction.UP,Direction.NORTH),"a mark on a board");
+                set.accept(below,step);set.accept(below,next);PlacedLights.forget(server,b.offset(next));set.accept(above,board);h.assertTrue(NavigationAids.placeChalk(f.level,b.offset(mark),Direction.UP,Direction.NORTH),"a mark on a board");h.assertTrue(NavigationAids.placeLine(f.level,b.offset(line)),"a string over the third");
                 f.at(below,place,.5,-3,-30.5);f.at(above,place,.5,0,-1.5);})
             .thenWaitUntil(()->h.assertTrue(opened(f,place,foot),"the floor is opened over the steps"))
             .thenIdle(5).thenExecute(()->{var wrong=new ArrayList<String>();
                 int lie=f.level.getEntitiesOfClass(ItemEntity.class,new AABB(b.offset(foot)).inflate(5),e->e.getItem().is(Items.TORCH)).stream().mapToInt(e->e.getItem().getCount()).sum();if(lie!=3)wrong.add(lie+" of their three torches lie there");
                 if(!f.level.getBlockState(b.offset(board)).isAir())wrong.add("the torch that stood on the boards hangs in the air");
                 if(!f.level.getBlockState(b.offset(mark)).isAir())wrong.add("the mark on them does");
+                if(!f.level.getBlockState(b.offset(line)).isAir())wrong.add("the string over them does");
                 for(var at:List.of(step,next))if(PlacedLights.setter(server,b.offset(at))!=null)wrong.add("the step at "+at.toShortString()+" is down as a light of theirs");
                 h.assertTrue(wrong.isEmpty(),wrong.toString());}).thenSucceed();
     }
@@ -675,12 +743,57 @@ public final class HazardVarietyTests {
                 for(var at:List.of(outer,ground,between,inner))h.assertTrue(PlacedLights.setter(server,b.offset(at))==null,"none is down as standing there: "+at.toShortString());}).thenSucceed();
     }
     @AfterBatch(batch="hazard_squeeze_torches") public static void squeezeTorchesDone(ServerLevel level){close();}
+    /** 0.4.851: a lantern in their row, beside the lane or in it, keeps nobody over at the side as the walls close: they step over it, for the way to the middle stays open as high as the room. */
+    @GameTest(template="empty",batch="hazard_squeeze_lantern",timeoutTicks=9000)
+    public static void aLanternInTheirRowShutsNobodyInBetweenTheWalls(GameTestHelper h){
+        var f=closing(h);var place=LabyrinthPlace.COMPRESSION_PASSAGE;var p=NativeTestPlayers.survival(h,"lantern_reader");f.players.add(p);var b=f.base(place);int[] ticks={0};
+        java.util.function.Supplier<String> where=()->p.position().subtract(Vec3.atLowerCornerOf(b))+", "+p.getHealth()+" of health";
+        record Spot(BlockPos lantern,double x,int side){}
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the passage is resident"));
+        for(var spot:List.of(new Spot(new BlockPos(1,0,-11),2.5,1),new Spot(new BlockPos(-1,0,-20),-1.5,-1),new Spot(new BlockPos(0,0,-9),1.5,1),new Spot(new BlockPos(0,0,-9),2.5,1),new Spot(new BlockPos(1,0,-5),2.5,1),new Spot(new BlockPos(1,0,-24),2.5,1)))
+            seq=seq.thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(f.level.getServer(),place),"the House builds the passage");unshielded(p);p.setHealth(p.getMaxHealth());ticks[0]=0;
+                    f.level.setBlock(b.offset(spot.lantern),Blocks.SOUL_LANTERN.defaultBlockState(),Block.UPDATE_CLIENTS);f.at(p,place,spot.x,0,spot.lantern.getZ()+.5);})
+                .thenWaitUntil(()->{keys(p,-90*spot.side);h.assertTrue(LabyrinthHazards.compressionStage()==2&&++ticks[0]>40,"both walls close");})
+                .thenExecute(()->{h.assertTrue(p.isAlive()&&Math.abs(p.getX()-b.getX()-.5)>.6,"they are at the side still, the lantern at "+spot.lantern.toShortString()+": "+where.get());ticks[0]=0;})
+                .thenWaitUntil(()->{keys(p,90*spot.side);h.assertTrue(Math.abs(p.getX()-b.getX()-.5)<.25||++ticks[0]>300,"to the middle");})
+                .thenExecute(()->h.assertTrue(Math.abs(p.getX()-b.getX()-.5)<.25,"with the lantern at "+spot.lantern.toShortString()+" they are back in the middle: "+where.get()))
+                .thenWaitUntil(()->{keys(p,180);h.assertTrue(p.getZ()-b.getZ()<-25.5,"and on to the far end: "+where.get());})
+                .thenExecute(()->p.teleportTo(f.level,b.getX()+.5,b.getY()+100,b.getZ()+.5,0,0)).thenIdle(2);
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="hazard_squeeze_lantern") public static void squeezeLanternDone(ServerLevel level){close();}
+    /** 0.4.851: the walls have two ends and a top as well, and nothing is left hanging where those were. And a lantern of the House's own is none that a reader has lost: the walls close over it and it stands there when they are back. */
+    @GameTest(template="empty",batch="hazard_squeeze_ends",timeoutTicks=2400)
+    public static void nothingHangsWhereTheWallsEndedAndTheHousesOwnLanternStays(GameTestHelper h){
+        var f=closing(h);var place=LabyrinthPlace.COMPRESSION_PASSAGE;var b=f.base(place);var p=NativeTestPlayers.survival(h,"squeeze_ends");f.players.add(p);var server=f.level.getServer();
+        var south=new BlockPos(-1,1,-4);var north=new BlockPos(1,1,-25);var top=new BlockPos(1,3,-12);var mark=new BlockPos(1,1,-4);var own=new BlockPos(1,0,-15);
+        java.util.function.BiConsumer<BlockPos,Direction> hang=(at,face)->{p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));Hand.on(h,p,b.offset(at.relative(face.getOpposite())),look->true,hit->hit.getDirection()==face,"what holds the torch at "+at.toShortString());
+            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);h.assertTrue(LabyrinthLighting.isPortableLight(f.level.getBlockState(b.offset(at)))&&p.getUUID().equals(PlacedLights.setter(server,b.offset(at))),"a torch of theirs at "+at.toShortString());};
+        java.util.function.ToIntFunction<Item> lie=item->f.level.getEntitiesOfClass(ItemEntity.class,AABB.encapsulatingFullBlocks(b.offset(-3,0,-28),b.offset(3,4,0)),e->e.getItem().is(item)).stream().mapToInt(e->e.getItem().getCount()).sum()+p.getInventory().countItem(item);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the passage is resident"))
+            .thenExecute(()->{h.assertTrue(LabyrinthBuilder.buildOne(server,place),"the House builds the passage");for(var e:f.level.getEntitiesOfClass(ItemEntity.class,new AABB(b).inflate(40)))e.discard();
+                f.level.setBlock(b.offset(own),Blocks.SOUL_LANTERN.defaultBlockState(),Block.UPDATE_CLIENTS);p.setNoGravity(true);f.at(p,place,.5,0,-6.5);})
+            .thenWaitUntil(()->h.assertTrue(LabyrinthHazards.compressionStage()==2&&!f.level.getBlockState(b.offset(1,1,-15)).isAir(),"both walls close"))
+            .thenExecute(()->{var wrong=new ArrayList<String>();
+                if(!f.level.getBlockState(b.offset(own)).is(Blocks.SOUL_LANTERN)||lie.applyAsInt(Items.SOUL_LANTERN)!=0)wrong.add("the House's own lantern stays where it stood: "+f.level.getBlockState(b.offset(own))+", lying about "+lie.applyAsInt(Items.SOUL_LANTERN));
+                f.at(p,place,.5,0,-2.5);hang.accept(south,Direction.SOUTH);h.assertTrue(NavigationAids.placeChalk(f.level,b.offset(mark),Direction.SOUTH,Direction.EAST),"a mark beside it");
+                f.at(p,place,.5,0,-26.5);hang.accept(north,Direction.NORTH);f.at(p,place,.5,2,-12.5);hang.accept(top,Direction.UP);
+                h.assertTrue(wrong.isEmpty(),wrong.toString());p.teleportTo(f.level,b.getX()+.5,b.getY()+100,b.getZ()+.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(LabyrinthHazards.compressionStage()==0&&f.level.getBlockState(b.offset(-1,1,-9)).isAir(),"the walls go back when nobody is there"))
+            .thenIdle(5).thenExecute(()->{var wrong=new ArrayList<String>();
+                for(var at:List.of(south,north,top,mark))if(!f.level.getBlockState(b.offset(at)).isAir())wrong.add("what hung at "+at.toShortString()+" hangs in the air: "+f.level.getBlockState(b.offset(at)));
+                if(lie.applyAsInt(Items.TORCH)!=3)wrong.add("of their three torches "+lie.applyAsInt(Items.TORCH)+" lie there");
+                if(!f.level.getBlockState(b.offset(own)).is(Blocks.SOUL_LANTERN))wrong.add("the House's own lantern has gone with the walls");
+                h.assertTrue(wrong.isEmpty(),wrong.toString());}).thenSucceed();
+    }
+    @AfterBatch(batch="hazard_squeeze_ends") public static void squeezeEndsDone(ServerLevel level){close();}
     /** The passage whose walls close, with its ground held; it is still to be built. */
     private static Fixture closing(GameTestHelper h){
         var f=new Fixture(h);active=f;var place=LabyrinthPlace.COMPRESSION_PASSAGE;f.built.add(place);var r=LabyrinthPlaces.placeBounds(f.origin,place);f.chunks.hold(f.level,new AABB(r.minX(),r.minY(),r.minZ(),r.maxX()+1,r.maxY()+2,r.maxZ()+1));return f;
     }
     /** One tick of a reader's own game, walking the way they face. */
-    private static void keys(ServerPlayer p,float yaw){p.setNoGravity(false);p.setYRot(yaw);p.setYHeadRot(yaw);p.zza=1;p.xxa=0;p.setJumping(false);p.doTick();}
+    private static void keys(ServerPlayer p,float yaw){keys(p,yaw,false);}
+    private static void keys(ServerPlayer p,float yaw,boolean jump){p.setNoGravity(false);p.setYRot(yaw);p.setYHeadRot(yaw);p.zza=1;p.xxa=0;p.setJumping(jump);p.doTick();}
     /** Without the three seconds of grace the game gives whoever has just come into a world. */
     private static void unshielded(ServerPlayer p){try{var field=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");field.setAccessible(true);field.setInt(p,0);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}}
     @AfterBatch(batch="hazard_hearts") public static void heartsDone(ServerLevel level){close();}
@@ -895,6 +1008,24 @@ public final class HazardVarietyTests {
                 .thenSucceed();
     }
     @AfterBatch(batch="rising_climb") public static void risingClimbDone(ServerLevel level){close();}
+    /**
+     * 0.4.851: the two steps before the last gap but one stand so high that the water never comes over a reader's head there. It kept anybody from jumping on all the same, and since somebody was on the stair it never went down: waiting, which is right in the pockets,
+     * was in vain, and the shaft stayed full for everybody else.
+     */
+    @GameTest(template="empty",batch="rising_high",timeoutTicks=3000)
+    public static void whoeverStandsOverTheHighestWaterHasItGoDownAgain(GameTestHelper h){
+        var f=new Fixture(h);active=f;var place=LabyrinthPlace.RISING_STAIR;var p=f.player("rising_high",place);var b=f.base(place);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.room(place).getLong("Clock")>0,"the rising stair is loaded"));
+        for(int i:new int[]{36,37}){var cell=TrialRooms.ring(i);double top=TrialRooms.treadTop2(i)/2.0;
+            seq=seq.thenExecute(()->{TrialRooms.flood(f.level,b,TrialRooms.LAYERS);p.setNoGravity(true);f.at(p,place,cell[0]+.5,top,cell[1]+.5);
+                    h.assertTrue(TrialRooms.water(f.level,b)==TrialRooms.LAYERS&&TrialRooms.onStair(b,p.position())&&top<TrialRooms.LAYERS&&!f.level.getFluidState(BlockPos.containing(p.getEyePosition())).is(net.minecraft.tags.FluidTags.WATER),"at its highest it stands around whoever is on step "+i+", and not over their head: "+top+", eyes at "+(p.getEyeY()-b.getY()));})
+                .thenIdle(20+TrialRooms.LAYERS*TrialRooms.DRAIN+20)
+                .thenExecute(()->h.assertTrue(TrialRooms.water(f.level,b)==0,"it goes down under whoever waits on step "+i+": "+TrialRooms.water(f.level,b)+" of "+TrialRooms.LAYERS+" layers are left"));}
+        // One step farther down it is over their head, and stays as long as they do.
+        seq.thenExecute(()->{var cell=TrialRooms.ring(35);TrialRooms.flood(f.level,b,TrialRooms.LAYERS);f.at(p,place,cell[0]+.5,TrialRooms.treadTop2(35)/2.0,cell[1]+.5);})
+            .thenIdle(60).thenExecute(()->h.assertTrue(TrialRooms.water(f.level,b)==TrialRooms.LAYERS&&f.level.getFluidState(BlockPos.containing(p.getEyePosition())).is(net.minecraft.tags.FluidTags.WATER),"over the head of whoever is on the step before, it stays: "+TrialRooms.water(f.level,b))).thenSucceed();
+    }
+    @AfterBatch(batch="rising_high") public static void risingHighDone(ServerLevel level){close();}
 
     /**
      * 0.4.599: an interior room stands in the slot it is carved in. The slots of a column stand one on another, each filled solid

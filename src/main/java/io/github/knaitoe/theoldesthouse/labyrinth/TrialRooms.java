@@ -134,7 +134,7 @@ public final class TrialRooms {
     private static void open(ServerLevel l,BlockPos at,BlockState s,TrialBlock.Kind kind){
         if(!TrialBlock.is(s,kind)||!l.getEntitiesOfClass(Entity.class,new AABB(at).expandTowards(0,1,0)).isEmpty())return;
         l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
-        var mark=l.getBlockState(at.above());if(mark.is(HouseBlocks.CHALK_MARK.get())&&mark.getValue(ChalkMarkBlock.FACE)==Direction.UP)l.setBlock(at.above(),Blocks.AIR.defaultBlockState(),FLAGS);
+        var on=l.getBlockState(at.above());if(on.is(HouseBlocks.TRAIL_LINE.get())||on.is(HouseBlocks.CHALK_MARK.get())&&on.getValue(ChalkMarkBlock.FACE)==Direction.UP)l.setBlock(at.above(),Blocks.AIR.defaultBlockState(),FLAGS);
     }
     /** The faint glow at the foot of a way up. A room from before 0.4.403 has it at none of them, and the one beside the entry is given it with the others. */
     private static void glow(ServerLevel l,BlockPos foot){
@@ -420,7 +420,8 @@ public final class TrialRooms {
 
     private static void risingStair(ServerLevel l,BlockPos b,CompoundTag room,long clock,List<ServerPlayer> readers){
         boolean anyone=false,climbing=false;
-        for(var p:readers)if(onStair(b,p.position())){anyone=true;if(p.getY()-b.getY()>=.45)climbing=true;}
+        // 0.4.851: whoever stands so high that the water at its fullest does not come over their head has nothing to fear from it, and would wait in vain for it to go down. It does not stay for them.
+        for(var p:readers)if(onStair(b,p.position())&&p.getEyeY()-b.getY()<LAYERS){anyone=true;if(p.getY()-b.getY()>=.45)climbing=true;}
         int level=water(l,b);
         // 0.4.599: the water waits for a reader to be on the treads, and then HEAD_START more. Standing on the shaft floor brings none.
         if(climbing&&!room.contains("RisingFrom"))room.putLong("RisingFrom",clock);

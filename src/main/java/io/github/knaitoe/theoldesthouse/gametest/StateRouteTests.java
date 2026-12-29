@@ -272,6 +272,35 @@ public final class StateRouteTests {
     }
     @AfterBatch(batch="state_route_coming") public static void comingDone(ServerLevel l){close();}
 
+    /**
+     * 0.4.851: a road stays dark while somebody who has ended it is there, and for two minutes after their game has stopped there. Whoever comes through the door meanwhile is not to find the story over before it has begun for them: once nobody is left who has ended it, the
+     * night begins again as they stand on the starting shoulder. And whoever comes back into their game on a road that has begun again is not held by the padlock.
+     */
+    @GameTest(template="empty",batch="state_route_next",timeoutTicks=3000)
+    public static void theNightBeginsAgainForWhoeverComesOnceNobodyWhoEndedItIsThere(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);var gate=b.offset(StateRouteSite.GATE);var next=LabyrinthPlace.GRAY_CORRIDOR;f.chunks.hold(f.in,AABB.of(LabyrinthPlaces.slotBounds(f.origin,next)));
+        java.util.UUID[] ended={null};ServerPlayer[] going={null};h.onEachTick(()->{if(going[0]!=null)HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(going[0]));});
+        String line="Across four lanes, under the one streetlight, a mailbox with its flag up. The gate beside you is padlocked.";
+        oneAcrossAndOneAtTheGate(h,f,"route_ended","route_ended_too",p->{}).thenExecute(()->{
+                EntrancePlaytestTests.buildHall(f,next);var p=f.players.get(0);ended[0]=p.getUUID();f.at(p,P,5.5,0,-4.4);handOnTheGate(h,f,p);
+                h.assertTrue(scene(f).mode==StateRouteScene.DARK&&f.own(p,P).getBoolean("Completed")&&f.own(f.players.get(1),P).getBoolean("Completed"),"the padlock is off, and both of them have ended it");
+                f.player("route_next",P);f.at(f.players.get(2),P,.5,0,-4.4);})
+            .thenIdle(45).thenExecute(()->{h.assertTrue(scene(f).mode==StateRouteScene.DARK&&l.getBlockState(gate).getValue(DoorBlock.OPEN),"while they are there it stays as they have left it");
+                NativeTestPlayers.remove(f.players.remove(1));NativeTestPlayers.remove(f.players.remove(0));f.at(f.players.get(0),P,.5,0,-20.6);})
+            .thenIdle(45).thenExecute(()->{var p=f.players.get(0);h.assertTrue(scene(f).mode==StateRouteScene.DARK,"nor does it begin while somebody is out on it");NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);f.at(p,P,.5,0,-4.4);})
+            .thenIdle(45).thenExecute(()->{var p=f.players.get(0);NativeTestPlayers.flush(p);var said=NativeTestPlayers.messages(p);
+                h.assertTrue(scene(f).mode==StateRouteScene.FAST&&!l.getBlockState(gate).getValue(DoorBlock.OPEN)&&flagUp(f)&&said.contains(line),"with those two out of the game it begins again for whoever is there: "+scene(f).mode+" "+said);
+                hush(scene(f),l.getGameTime());f.at(p,P,4.5,0,-4.4);said=handOnTheGate(h,f,p);h.assertTrue(said.contains(HEAVY)&&!LabyrinthDoors.isBusy(p),"the padlock is on for them: "+said);
+                var back=NativeTestPlayers.survival(h,"route_ended",ended[0]);f.players.add(back);back.teleportTo(l,b.getX()+5.5,b.getY(),b.getZ()-4.4,180,0);back.hasChangedDimension();back.setNoGravity(true);back.setDeltaMovement(Vec3.ZERO);
+                f.data().deal(back.getUUID(),f.data().door(OnwardDoors.id(P)),next.id(),false);})
+            .thenIdle(25).thenExecute(()->{h.assertTrue(scene(f).mode==StateRouteScene.FAST,"it goes on for whoever is in the middle of it");var back=f.players.get(1);var said=handOnTheGate(h,f,back);
+                h.assertTrue(LabyrinthDoors.isBusy(back)&&!said.contains(HEAVY),"whoever has ended it is let through: "+said);going[0]=back;})
+            .thenWaitUntil(()->h.assertTrue(f.players.get(1).serverLevel()==f.in&&LabyrinthPlaces.placeAt(f.origin,f.players.get(1).blockPosition())==next,"and on into the next hall"))
+            .thenExecute(()->{var p=f.players.get(0);h.assertTrue(handOnTheGate(h,f,p).contains(HEAVY),"the padlock is on for whoever is left");f.at(p,P,.5,0,-20.6);takeTheKey(h,f,p);f.at(p,P,5.5,0,-4.4);handOnTheGate(h,f,p);
+                h.assertTrue(scene(f).mode==StateRouteScene.DARK&&f.own(p,P).getBoolean("Completed"),"until they have crossed for the key themselves");}).thenSucceed();
+    }
+    @AfterBatch(batch="state_route_next") public static void nextDone(ServerLevel l){close();}
+
     /** 0.4.851: each account says what its own reader did. Whoever turned the key was to be told they had gone across for it, a friend who had waited at the gate all the while as well, and whoever had really fetched it only that they crossed too. */
     @GameTest(template="empty",batch="state_route_account",timeoutTicks=3000)
     public static void whoeverTurnsAKeyTheyWereHandedIsNotSaidToHaveFetchedIt(GameTestHelper h){

@@ -169,8 +169,8 @@ public final class SphinxShelfTests {
     @GameTest(template="empty",batch="sphinx_shelf_corridor",timeoutTicks=4800)
     public static void whoeverDoesNotAnswerHerWalksOnToTheFarDoorAndBack(GameTestHelper h){
         ServerPlayer[] p={null};var seq=inside(h,p,"shelf_walks_on");var b=active.base(SphinxShelf.PLACE);
-        seq=Afoot.walk(h,seq,"along the corridor to the far door",()->new Afoot(p[0],b).to(.5,0,-2.5).stooped(.5,0,-6.5).to(11.5,0,-6.5).to(11.5,0,-22.5));
-        Afoot.walk(h,seq,"back past where she sets readers down, and out",()->new Afoot(p[0],b).to(11.5,0,-15.5).to(11.5,0,-6.5).to(.5,0,-6.5).stooped(.5,0,-2.5).to(.5,0,1.5)).thenSucceed();
+        seq=Afoot.walk(h,seq,"along the corridor to the far door",()->new Afoot(p[0],b).to(.5,0,-2.5).to(.5,0,-6.5).to(11.5,0,-6.5).to(11.5,0,-22.5));
+        Afoot.walk(h,seq,"back past where she sets readers down, and out",()->new Afoot(p[0],b).to(11.5,0,-15.5).to(11.5,0,-6.5).to(.5,0,-6.5).to(.5,0,-2.5).to(.5,0,1.5)).thenSucceed();
     }
     /** One that was already standing is as one built now before whoever comes in at its door has come to the sill. */
     @GameTest(template="empty",batch="sphinx_shelf_before",timeoutTicks=4800)

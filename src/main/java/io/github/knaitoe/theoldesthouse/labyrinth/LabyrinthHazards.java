@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -50,6 +51,8 @@ public final class LabyrinthHazards {
     private static final BlockState BRICK = Blocks.STONE_BRICKS.defaultBlockState();
     private static final BlockState FLAG = Blocks.POLISHED_ANDESITE.defaultBlockState();
 
+    /** Where the two ladders stand in the trench of the hall that pulls sideways. */
+    private static final int[] DRIFT_LADDERS = {-10, -20};
     private static final int COMPRESSION_TRIGGER_Z = -4;
     private static final int COMPRESSION_START_Z = -5;
     private static final int COMPRESSION_END_Z = -24;
@@ -62,6 +65,8 @@ public final class LabyrinthHazards {
     private static final Map<UUID, Long> FALSE_DISTANCE_COOLDOWN = new HashMap<>();
     private static final Map<BlockPos, Long> SINK_LIGHTS = new HashMap<>();
     private static final Map<UUID, Long> NEXT_PRESSURE_HIT = new HashMap<>();
+    /** When whoever is in the hall that pulls sideways was last on one of its ladders. */
+    private static final Map<UUID, Long> DRIFT_CLIMBED = new HashMap<>();
 
     private static long compressionStarted = -1L;
     private static int compressionStage;
@@ -225,8 +230,8 @@ public final class LabyrinthHazards {
     public static void buildGravityDrift(ServerLevel level, BlockPos base) {
         LabyrinthBuilder.room(level, base, -3, 3, 4, -27, -1, WALL, FLOOR, CEILING);
 
-        // West-side recovery trench: a four-block fall, painful but ordinarily
-        // survivable, with ladders at two points so the pull cannot soft-lock.
+        // West-side recovery trench: a four-block fall, painful but ordinarily survivable. Both ladders hang on the wall the pull presses a
+        // body to, and from the head of each a landing leads over to the floor (landings): the pull lets nobody leap that far.
         for (int z = -5; z >= -24; z--) {
             for (int x = -3; x <= -2; x++) {
                 for (int y = -4; y <= -1; y++) {
@@ -240,7 +245,7 @@ public final class LabyrinthHazards {
             for (int z = -25; z <= -4; z++) for (int x : new int[] {-4, -1}) level.setBlock(base.offset(x, y, z), WALL, FLAGS);
             for (int x = -3; x <= -2; x++) for (int z : new int[] {-25, -4}) level.setBlock(base.offset(x, y, z), WALL, FLAGS);
         }
-        for (int z : new int[] {-10, -20}) {
+        for (int z : DRIFT_LADDERS) {
             for (int y = -4; y <= -1; y++) {
                 level.setBlock(
                         base.offset(-3, y, z),
@@ -257,6 +262,24 @@ public final class LabyrinthHazards {
         LabyrinthBuilder.entrance(level, base, WALL, FLOOR, CEILING);
         LabyrinthBuilder.doors(level, base, LabyrinthPlace.GRAVITY_DRIFT);
         PaintFinish.finish(level, base, LabyrinthPlace.GRAVITY_DRIFT);
+        landings(level, base);
+    }
+
+    /**
+     * 0.4.851: a block of the floor at the head of each ladder in the trench of the hall that pulls sideways. A hall that stood before is given them as somebody comes in, each once nobody is where it goes. A torch hung there drops into the
+     * trench, and a mark goes with the side of the floor it was on.
+     */
+    private static void landings(ServerLevel level, BlockPos base) {
+        for (int z : DRIFT_LADDERS) {
+            BlockPos at = base.offset(-2, -1, z);
+            if (!Chunks.here(level, at) || closed(level, at) || !level.getEntitiesOfClass(LivingEntity.class, new AABB(at)).isEmpty()) {
+                continue;
+            }
+            if (LabyrinthLighting.isPortableLight(level.getBlockState(at))) {
+                PlacedLights.drop(level, at, at.below());
+            }
+            level.setBlock(at, level.getBlockState(at.east()), FLAGS);
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -287,7 +310,7 @@ public final class LabyrinthHazards {
         tickFalseDistance(level, origin, now);
         tickLightSink(level, origin, now);
         tickMovingThreshold(level, origin, now);
-        tickGravityDrift(level, origin);
+        tickGravityDrift(level, origin, now);
     }
 
     private static void tickFlooded(ServerLevel level, BlockPos origin, long now) {
@@ -442,17 +465,29 @@ public final class LabyrinthHazards {
         LabyrinthBuilder.sill(level, base.offset(MOVING_DOORS[next]), MOVING_FACING[next]);
     }
 
-    private static void tickGravityDrift(ServerLevel level, BlockPos origin) {
+    /** It draws everybody to the west wall. 0.4.851: but nobody who is on a ladder, or was half a second ago, as on the walkway that leans (0.4.323): it kept them from getting over to the floor. */
+    private static void tickGravityDrift(ServerLevel level, BlockPos origin, long now) {
         BlockPos base = LabyrinthPlaces.base(origin, LabyrinthPlace.GRAVITY_DRIFT);
         if (base == null) {
             return;
         }
+        DRIFT_CLIMBED.values().removeIf(then -> now - then > 10L);
+        boolean somebody = false;
         for (ServerPlayer player : level.players()) {
             if (LabyrinthPlaces.placeAt(origin, player.blockPosition()) == LabyrinthPlace.GRAVITY_DRIFT) {
-                double depth = Math.max(0.0D, Math.min(1.0D, (base.getZ() - player.getZ()) / 24.0D));
-                Carry.wind(player, new Vec3(-0.035D - depth * 0.035D, 0.0D, 0.0D), 5);
+                if (player.onClimbable()) {
+                    DRIFT_CLIMBED.put(player.getUUID(), now);
+                }
+                if (!DRIFT_CLIMBED.containsKey(player.getUUID())) {
+                    double depth = Math.max(0.0D, Math.min(1.0D, (base.getZ() - player.getZ()) / 24.0D));
+                    Carry.wind(player, new Vec3(-0.035D - depth * 0.035D, 0.0D, 0.0D), 5);
+                }
                 player.causeFoodExhaustion(0.01F);
+                somebody = true;
             }
+        }
+        if (somebody) {
+            landings(level, base);
         }
         AABB area = new AABB(
                 base.getX() - 4.0D, base.getY() - 5.0D, base.getZ() - 27.0D,
@@ -521,16 +556,18 @@ public final class LabyrinthHazards {
     }
 
     /**
-     * Two walls come in, {@code side} cells from the middle, and close no cell that somebody is in. 0.4.851: nor the way from there to the middle. Whoever was still over at the side when the second two came had it shut before them. It is
-     * opened again, too, for somebody who is back in such a cell, because their game had stopped there while the others went on. A torch in the way of the walls drops into the middle.
+     * Two walls come in, {@code side} cells from the middle, and close nothing over or under somebody who is there. 0.4.851: nor the way from there to the middle. Whoever was still over at the side when the second two came had it shut
+     * before them. All of it stays open as high as the room, so that they can step over a lantern that stands in it. It is opened again, too, for somebody who is back there, because their game had stopped there while the others went on.
+     * A torch or a lantern of a reader's in the way of the walls drops into the middle. One of the House's own stays where it stands, and the wall closes around it.
      */
     private static void closeLayer(ServerLevel level, BlockPos base, List<ServerPlayer> players, long now, int side) {
         for (int z = COMPRESSION_START_Z; z >= COMPRESSION_END_Z; z--) {
             for (int x : new int[] {-side, side}) {
+                boolean open = occupied(players, base.offset(x, 0, z)) || side == 1 && occupied(players, base.offset(2 * x, 0, z));
                 for (int y = 0; y <= 2; y++) {
                     BlockPos pos = base.offset(x, y, z);
-                    ServerPlayer caught = occupant(players, pos);
-                    if (caught != null || side == 1 && occupant(players, base.offset(2 * x, y, z)) != null) {
+                    if (open) {
+                        ServerPlayer caught = occupant(players, pos);
                         if (closed(level, pos)) {
                             level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
                         }
@@ -543,6 +580,9 @@ public final class LabyrinthHazards {
                     BlockState wall = wall(level, base, pos, base.offset(3, y, z));
                     if (!is.equals(wall)) {
                         if (LabyrinthLighting.isPortableLight(is)) {
+                            if (PlacedLights.setter(level.getServer(), pos) == null) {
+                                continue;
+                            }
                             PlacedLights.drop(level, pos, base.offset(0, y, z));
                         }
                         level.setBlock(pos, wall, FLAGS);
@@ -550,6 +590,16 @@ public final class LabyrinthHazards {
                 }
             }
         }
+    }
+
+    /** Whether somebody is anywhere over this cell of the floor, up to where the walls end. */
+    private static boolean occupied(List<ServerPlayer> players, BlockPos floor) {
+        for (int y = 0; y <= 2; y++) {
+            if (occupant(players, floor.above(y)) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Nullable
@@ -590,7 +640,7 @@ public final class LabyrinthHazards {
                 }
             }
         }
-        for (BlockPos at : BlockPos.betweenClosed(base.offset(-2, 0, COMPRESSION_END_Z), base.offset(2, 2, COMPRESSION_START_Z))) {
+        for (BlockPos at : BlockPos.betweenClosed(base.offset(-2, 0, COMPRESSION_END_Z - 1), base.offset(2, 3, COMPRESSION_START_Z + 1))) {
             BlockState is = level.getBlockState(at);
             if (LabyrinthLighting.isPortableLight(is) && !is.canSurvive(level, at)) {
                 PlacedLights.drop(level, at.immutable(), new BlockPos(base.getX(), at.getY(), at.getZ()));
@@ -611,6 +661,7 @@ public final class LabyrinthHazards {
         FALSE_DISTANCE_LAPS.clear();
         FALSE_DISTANCE_COOLDOWN.clear();
         SINK_LIGHTS.clear();
+        DRIFT_CLIMBED.clear();
         movingDoorIndex = 0;
         movingDoorNextTick = 0L;
         resetCompression();

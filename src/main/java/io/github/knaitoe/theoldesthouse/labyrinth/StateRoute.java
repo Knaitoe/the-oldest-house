@@ -110,8 +110,18 @@ public final class StateRoute {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         own.putBoolean("RouteHere",true);own.putInt("RouteVisit",own.getInt("RouteVisit")+1);
         var age=HouseRead.value(LabyrinthData.get(p.server),p.getUUID(),HouseRead.Trait.AGE,false);if(!age.isEmpty())own.putString("RouteAge",age);
-        var s=scene(p.server);if(s!=null){s.party.add(p.getUUID());s.partySeen.put(p.getUUID(),p.serverLevel().getGameTime());s.setChanged();}
-        say(p,s!=null&&s.mode==StateRouteScene.DARK?"The road is dark and still. The gate stands open.":"Across four lanes, under the one streetlight, a mailbox with its flag up. The gate beside you is padlocked.");
+        var s=scene(p.server);if(s!=null){again(s,p.serverLevel());s.party.add(p.getUUID());s.partySeen.put(p.getUUID(),p.serverLevel().getGameTime());s.setChanged();}
+        say(p,s!=null&&s.mode==StateRouteScene.DARK?"The road is dark and still. The gate stands open.":AT_THE_GATE);
+    }
+    private static final String AT_THE_GATE="Across four lanes, under the one streetlight, a mailbox with its flag up. The gate beside you is padlocked.";
+    /**
+     * 0.4.851: the road is dark, and nobody who has ended the story is on it. Somebody else is: the night begins again for them as they stand on the starting shoulder, instead of being over before it has begun. (The road kept for whoever had opened the padlock,
+     * while they were out of the game for a moment, was all that somebody who came through the door in that time would have found.)
+     */
+    private static boolean again(StateRouteScene s,ServerLevel l){
+        if(s.mode!=StateRouteScene.DARK)return false;var here=readers(s);if(here.isEmpty())return false;
+        for(var p:here){var r=rel(s,p);if(own(p).getBoolean("Completed")||!StateRouteSite.onStart(r)&&!StateRouteSite.behindFence(r))return false;}
+        reset(s,l);sound(s,Vec3.atCenterOf(s.base().offset(StateRouteSite.GATE)),StateRouteRegistry.PADLOCK.get(),.8F,1F);return true;
     }
 
     // ------------------------------------------------------------------ the road's clock
@@ -119,7 +129,7 @@ public final class StateRoute {
         if(!(s.getLevel() instanceof ServerLevel l))return;long now=l.getGameTime();
         var here=readers(s);
         if(now%20==0&&s.wrecks.removeIf(w->now-w.at()>WRECK_LIFE||now<w.at()))s.sync();
-        if(now%20==0){prune(s,l);if(here.isEmpty()&&s.party.isEmpty()){if(++s.emptyTicks>=5&&(s.mode!=StateRouteScene.FAST||s.keyOut||!s.traffic.isEmpty()))reset(s,l);}else s.emptyTicks=0;}
+        if(now%20==0){prune(s,l);if(again(s,l))for(var p:here)say(p,AT_THE_GATE);if(here.isEmpty()&&s.party.isEmpty()){if(++s.emptyTicks>=5&&(s.mode!=StateRouteScene.FAST||s.keyOut||!s.traffic.isEmpty()))reset(s,l);}else s.emptyTicks=0;}
         if(here.isEmpty())return;
         boolean changed=false;
         if(s.mode==StateRouteScene.FAST)changed|=plan(s,l,now);
@@ -405,6 +415,8 @@ public final class StateRoute {
     public static boolean gate(ServerPlayer p,BlockPos b,CompoundTag own){
         var s=scene(p.server);if(s==null||s.mode==StateRouteScene.DARK)return false;var l=(ServerLevel)s.getLevel();
         if(p.getInventory().contains(StateRoute::key)){release(s,l,p);return true;}
+        // 0.4.851: whoever has ended the story goes on through it. The road may have begun again while they were out of the game.
+        if(own.getBoolean("Completed"))return false;
         sound(s,Vec3.atCenterOf(b.offset(StateRouteSite.GATE)),StateRouteRegistry.PADLOCK.get(),.8F,1F);
         if(!own.getBoolean("RouteHeld")&&!own.getBoolean("RouteCrossed")){own.putBoolean("RouteHeld",true);save(p,own);}
         say(p,holder(l,p)!=null?"The chain gives a hand's width and no more. The key is coming.":"The chain gives a hand's width and no more. The padlock is heavy and cold.");
