@@ -664,4 +664,14 @@ public final class OtherPlatformTests {
                 h.assertFalse(account.contains("never saw it close to"),"they went by it in the doorway: "+account);
                 h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID()),"and it goes on holding it for the other");}));
     }
+    /** 0.4.852: the train waits for anybody on the line, but not for one who has left the game. Back in it under the train that has come in since, they are up on the platform, wherever along it and on whichever side they were. */
+    @AfterBatch(batch="platform_from_under") public static void fromUnderDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="platform_from_under",timeoutTicks=5000)
+    public static void theTrainHasComeInOverWhoeverHadLeftTheGameOnTheLine(GameTestHelper h){
+        var f=fixture(h);double[][] spots={{-.9,-5.5},{.5,-5.5},{-.9,-5.8},{-.9,-9.5},{10.5,-5.4}};var p=new ServerPlayer[spots.length];
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->{stand(f.player("platform_waits",P),.5,0,-3);for(int i=0;i<spots.length;i++){p[i]=f.player("platform_on_the_line_"+i,P);stand(p[i],spots[i][0],PlatformSite.TRACK,spots[i][1]);}})
+                .thenIdle(5).thenExecute(()->{for(var r:p)CameBackTests.quits(f,r);}))
+            .thenIdle(20).thenExecute(()->{for(int i=0;i<p.length;i++)p[i]=CameBackTests.back(f,p[i]);})
+            .thenIdle(200).thenExecute(()->{for(int i=0;i<p.length;i++)h.assertTrue(p[i].isAlive()&&!p[i].isInWall()&&rel(p[i]).y>-.1&&PlatformSite.side(rel(p[i]))!=PlatformSite.ON_TRAIN&&f.level(P).noCollision(p[i]),"back in the game at "+spots[i][0]+" "+spots[i][1]+", they are up on the platform: "+rel(p[i])+", health "+p[i].getHealth()+", in a wall "+p[i].isInWall());}));
+    }
 }

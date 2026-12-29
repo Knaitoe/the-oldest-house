@@ -324,9 +324,17 @@ public final class OtherPlatform {
             keepHolds(b,t,group);
             if(tick%5==0)doors(l,b,t);
             if(tick%40==0)water(b,t,group);}
+        for(var q:group)fromUnder(l,b,t,q);
         for(var q:group)reader(l,b,t,q);
         figure(l,b,t,group,tick);
         world(s,t);
+    }
+    /** 0.4.852: no carriage is built round anybody on the line, but one who has left the game is not seen there. Back in it under a train that has come in since, they are up on the platform beside it. */
+    private static void fromUnder(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
+        if(!ComingBack.justNow(q)||!in(t)&&!t.contains("Building"))return;var r=rel(q,b);
+        if(r.y>-.6||r.z>=PlatformSite.NEAR_Z0||r.z<PlatformSite.TRAIN_FAR||l.noCollision(q,q.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(q.position()).deflate(1E-4)))return;
+        boolean near=r.z>PlatformSite.AISLE;int reach=near?PlatformSite.NEAR_X-1:PlatformSite.FAR_X-1;
+        ComingBack.set(q,l,at(b,Math.max(-reach,Math.min(reach,r.x)),0,near?PlatformSite.NEAR_Z0+1.7:PlatformSite.FAR_Z1-.7),near?180:0,0);
     }
     /** The train not in yet: twenty seconds after someone first stands on a platform it comes, a carriage at a time, unless anybody is on the line. */
     static void coming(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){

@@ -316,4 +316,18 @@ public final class LookoutTests {
         h.succeed();
     }
     private static net.minecraft.nbt.ListTag ints(int... each){var out=new net.minecraft.nbt.ListTag();for(int i:each)out.add(net.minecraft.nbt.IntTag.valueOf(i));return out;}
+    /** 0.4.852: a guest is taken along to the forest of towers on a friend's fourth night. Back in the game there by themselves, their own night is another, and only the fourth opens the hatch: they are in the cab, before the finder. So is one who has kept all four. */
+    @AfterBatch(batch="lookout_void") public static void voidDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="lookout_void",timeoutTicks=3000)
+    public static void nobodyIsLeftInTheForestOfTowersOnAnotherNight(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);ServerPlayer[] g={null};ServerPlayer[] k={null};
+        var seq=h.startSequence();
+        for(int own:new int[]{2,5}){
+            seq=seq.thenExecute(()->{k[0]=reader(f,"lookout_keeper_"+own,4);g[0]=reader(f,"lookout_guest_"+own,own);if(own==5){var o=f.own(g[0],P);o.putInt("Beat",4);o.putBoolean("Completed",true);LiteraryVignettes.save(f.data(),g[0].getUUID(),P,o);}})
+                .thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")==4&&g[0].getZ()-b.getZ()<LookoutTower.VZ+60,"both come to in tower four over nothing"))
+                .thenIdle(10).thenExecute(()->{CameBackTests.quits(f,k[0]);CameBackTests.quits(f,g[0]);}).thenIdle(30).thenExecute(()->g[0]=CameBackTests.back(f,g[0]))
+                .thenIdle(80).thenExecute(()->{h.assertTrue(tower(f).getInt("Night")!=4&&LookoutTower.inCab(g[0].position().subtract(Vec3.atLowerCornerOf(b)),LookoutTower.CZ)&&g[0].level().noCollision(g[0]),"back alone, night "+tower(f).getInt("Night")+", they are in the cab: "+CameBackTests.where(g[0],b));CameBackTests.quits(f,g[0]);}).thenIdle(30);
+        }
+        seq.thenSucceed();
+    }
 }

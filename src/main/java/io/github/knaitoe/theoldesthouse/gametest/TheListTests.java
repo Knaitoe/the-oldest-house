@@ -3215,11 +3215,17 @@ public final class TheListTests {
         hold(f,b,TheListPeople.AT);hold(f,b,huddle());
         h.startSequence().thenWaitUntil(()->{h.assertTrue(f.chunks.ready(),"waiting for the town");TheListPeople.ensure(l,b);})
         .thenExecute(()->{f.at(c[0],P,-3.5,0,-3.5);h.assertTrue(TheListNights.begin(c[0],b,3),"night three begins");})
-        .thenIdle(100).thenExecute(()->{h.assertTrue(TheListHunt.on(b),"the hunt is on");TheListHunt.struck(b,TheListPeople.MEL);})
+        .thenIdle(100).thenExecute(()->{h.assertTrue(TheListHunt.on(b),"the hunt is on");die(b,TheListPeople.MEL);h.assertTrue(TheListHunt.dead(b,TheListPeople.MEL),"one of the five is dead");})
         .thenIdle(5).thenExecute(()->{CameBackTests.quits(f,c[0]);LiteraryVignettes.clearAll();f.reload();h.assertTrue(!TheListHunt.on(b),"the server has stopped");c[0]=CameBackTests.back(f,c[0]);})
         .thenIdle(100).thenExecute(()->{h.assertTrue(TheListHunt.on(b),"the hunt is on again: "+TheListNight.NAMES[TheListNight.phase(s,b)]);TheListNights.clockTo(l,b,TheListNight.LIGHT-1);})
-        .thenIdle(20).thenExecute(()->{h.assertTrue(TheListNight.phase(s,b)==TheListNights.DONE3&&TheListNight.isDead(s,b,TheListPeople.MEL)&&!TheListNight.isDead(s,b,TheListPeople.DEEK),"and at first light the one struck down before it stopped is dead, and nobody else");
+        .thenIdle(20).thenExecute(()->{h.assertTrue(TheListNight.phase(s,b)==TheListNights.DONE3&&LiteraryVignettes.shared(f.data(),P).getCompound("Night").getInt("Dead")==1<<TheListPeople.MEL,"and at first light the one struck down before it stopped is dead, and nobody else");
             TheListNight.end(l,b);done();h.succeed();});
+    }
+    /** One of the five dead in the hunt that is on, as the hook would have them. */
+    @SuppressWarnings({"unchecked","rawtypes"})
+    private static void die(BlockPos b,int who){
+        try{var hunts=TheListHunt.class.getDeclaredField("HUNTS");hunts.setAccessible(true);var hunt=((java.util.Map)hunts.get(null)).get(b.asLong());var runners=hunt.getClass().getDeclaredField("runners");runners.setAccessible(true);var runner=((java.util.Map)runners.get(hunt)).get(who);
+            var state=runner.getClass().getDeclaredField("state");state.setAccessible(true);state.set(runner,TheListHunt.State.DEAD);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
     }
     @AfterBatch(batch="the_list_stopped") public static void stoppedDone(ServerLevel l){done();}
 }

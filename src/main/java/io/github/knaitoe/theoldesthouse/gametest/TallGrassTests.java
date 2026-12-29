@@ -142,4 +142,17 @@ public final class TallGrassTests {
             .thenExecute(()->{if(active!=null){active.close();active=null;}TallGrass.clearAll();})
             .thenSucceed();
     }
+    /** 0.4.852: let out of the grass, and gone from the game before the end of it. The road is another day's when they are back, and the grass has them to lose again: it had counted no more for them, and no car ever came. */
+    @AfterBatch(batch="tall_grass_came_back") public static void cameBackDone(net.minecraft.server.level.ServerLevel l){close();}
+    @GameTest(template="empty",batch="tall_grass_came_back",timeoutTicks=5000)
+    public static void whoeverWasLetOutAndQuitCanBeLostAgain(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] me={null};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"))
+            .thenExecute(()->{me[0]=f.player("grass_comes_back",P);f.at(me[0],P,.5,0,-30.5);}).thenWaitUntil(()->h.assertTrue(f.own(me[0],P).getBoolean("Committed"),"gone in"))
+            .thenExecute(()->TallGrass.beginNow(l,b)).thenWaitUntil(()->h.assertTrue(f.own(me[0],P).getBoolean("LetOut"),"let out at the edge"))
+            .thenExecute(()->CameBackTests.quits(f,me[0])).thenIdle(260).thenExecute(()->me[0]=CameBackTests.back(f,me[0]))
+            .thenWaitUntil(()->h.assertTrue(TallGrass.end(b)==TallGrass.NONE,"the road goes on for them, from its beginning"))
+            .thenIdle(40).thenExecute(()->{f.at(me[0],P,.5,0,-40.5);var o=f.own(me[0],P);o.putInt("FieldTicks",TallGrass.KEEP_AT_MOST+100);o.putInt("Moved",5);LiteraryVignettes.save(f.data(),me[0].getUUID(),P,o);})
+            .thenIdle(200).thenExecute(()->h.assertTrue(TallGrass.end(b)!=TallGrass.NONE,"long enough in the grass, the road's end begins for them: let out "+f.own(me[0],P).getBoolean("LetOut"))).thenSucceed();
+    }
 }

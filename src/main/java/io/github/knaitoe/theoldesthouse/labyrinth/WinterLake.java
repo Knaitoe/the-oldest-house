@@ -164,6 +164,7 @@ public final class WinterLake {
         if(!built(l,b))return;
         w.putInt("Empty",0);int night=w.getInt("Night")+1;w.putInt("Night",night);
         settle(l,b,w);boys(l,b,w,night,readers);
+        for(var p:readers)under(l,b,w,p);
         var witch=witch(l,b);
         if(witch!=null){if(!witch.driven())adopt(witch,b);listen(l,b,w,readers,witch);move(l,b,w,witch,night,readers);}
         if(night%200==1)l.playSound(null,b.getX(),b.getY()+6,b.getZ()-40,WinterLakeRegistry.WIND.get(),SoundSource.AMBIENT,2.5F,.9F+l.random.nextFloat()*.2F);
@@ -203,6 +204,17 @@ public final class WinterLake {
         witch.setPos(b.getX()+WITCH_START.getX()+.5,b.getY()+UNDER,b.getZ()+WITCH_START.getZ()+.5);witch.setDeltaMovement(Vec3.ZERO);
     }
     /** Remembers what a cell of ice was before she cracked or broke it, so the next night can have it back. */
+    /** 0.4.852: the hole somebody was pulled through is mended once nobody is at the lake. Whoever had left the game under the ice, and is back in the water with it whole above them, finds it open there. */
+    private static void under(ServerLevel l,BlockPos b,CompoundTag w,ServerPlayer p){
+        if(!ComingBack.justNow(p)||!p.isInWater()||p.getY()>b.getY()-1||!LiteraryVignettes.participant(p))return;
+        var cell=BlockPos.containing(p.getX(),b.getY()-1,p.getZ());
+        for(var at:BlockPos.betweenClosed(cell.offset(-3,0,-3),cell.offset(3,0,3)))if(l.getFluidState(at).is(net.minecraft.tags.FluidTags.WATER)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty())return;
+        open(l,w,cell);l.playSound(null,cell,WinterLakeRegistry.GROAN.get(),SoundSource.AMBIENT,1F,1F);
+    }
+    private static void open(ServerLevel l,CompoundTag w,BlockPos cell){
+        for(var at:List.of(cell,cell.north(),cell.south(),cell.east(),cell.west())){var k=WinterPropBlock.kind(l.getBlockState(at));if(k==null||!k.ice())continue;
+            remember(w,at,k);l.setBlock(at,at.equals(cell)?Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12).setValue(BlockStateProperties.WATERLOGGED,true):Blocks.WATER.defaultBlockState(),3);}
+    }
     private static void remember(CompoundTag w,BlockPos at,WinterPropBlock.Kind kind){
         var changed=w.getList("Changed",Tag.TAG_COMPOUND);
         for(int i=0;i<changed.size();i++)if(changed.getCompound(i).getLong("Pos")==at.asLong())return;
@@ -268,8 +280,7 @@ public final class WinterLake {
     }
     /** The ice gives under the reader and she pulls them down; then she lets go, and they must find the hole they made. */
     static void through(ServerLevel l,BlockPos b,CompoundTag w,ServerPlayer p,BlockPos cell,LakeWitchEntity witch){
-        for(var at:List.of(cell,cell.north(),cell.south(),cell.east(),cell.west())){var k=WinterPropBlock.kind(l.getBlockState(at));if(k==null||!k.ice())continue;
-            remember(w,at,k);l.setBlock(at,at.equals(cell)?Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12).setValue(BlockStateProperties.WATERLOGGED,true):Blocks.WATER.defaultBlockState(),3);}
+        open(l,w,cell);
         var at=Vec3.atCenterOf(cell);l.playSound(null,at.x,at.y,at.z,WinterLakeRegistry.BREAK.get(),SoundSource.HOSTILE,1.6F,1);
         l.sendParticles(ParticleTypes.SPLASH,at.x,at.y+.6,at.z,30,.6,.1,.6,.2);l.sendParticles(ParticleTypes.ITEM_SNOWBALL,at.x,at.y+.6,at.z,16,.5,.2,.5,.1);
         p.teleportTo(p.serverLevel(),p.getX(),b.getY()-3,p.getZ(),p.getYRot(),p.getXRot());p.setDeltaMovement(0,-.2,0);p.hurtMarked=true;

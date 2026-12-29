@@ -96,6 +96,8 @@ public final class KeptSite {
         return straight<.8||dist>5?0:.12*(straight-.8)/.2*(5-dist)/5;
     }
     /** Just outside a cell's door, standing where the captive stands to ask. */
+    /** 0.4.852: which of the four cells somebody is in, or -1. */
+    public static int cellOf(Vec3 r){if(!inCell(r)||r.y<-1||r.y>4)return -1;for(int i=0;i<CELL_DOORS.length;i++)if(r.x<0==CELL_DOORS[i].getX()<0&&Math.abs(r.z-CELL_DOORS[i].getZ()-.5)<4)return i;return -1;}
     public static Vec3 cellFront(int cell){var d=CELL_DOORS[cell];return new Vec3(d.getX()+.5+(d.getX()<0?1.2:-1.2),0,d.getZ()+.5);}
     /** The far end of a cell, where the captive goes into the glare. */
     public static Vec3 cellEnd(int cell){var d=CELL_DOORS[cell];return new Vec3(d.getX()<0?-20.5:21.5,0,d.getZ()+.5);}
