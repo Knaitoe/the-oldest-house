@@ -51,6 +51,9 @@ jobs:
           rm -rf src/main/java/io/github/knaitoe/theoldesthouse/gametest
           for f in $(git diff --name-only --diff-filter=A "$base" HEAD -- src/main | grep -v /gametest/); do rm -f "$f"; done
           mv /tmp/gametest src/main/java/io/github/knaitoe/theoldesthouse/gametest
+      - name: An empty cell for every class
+        run: |
+          S=src/main/resources/data; for d in $S/the_oldest_house_*; do n=${d##*the_oldest_house_}; [ $n = selected ] || { [ -f $d/structure/empty.nbt ] && [ ! -f $S/the_oldest_house_selected/structure/$n.nbt ] && cp $d/structure/empty.nbt $S/the_oldest_house_selected/structure/$n.nbt; }; done; true
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4

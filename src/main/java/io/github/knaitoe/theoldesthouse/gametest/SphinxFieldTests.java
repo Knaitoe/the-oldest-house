@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -136,4 +137,19 @@ public final class SphinxFieldTests {
                 h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"and nothing counts toward the Witness");})
             .thenSucceed();
     }
+    /** 0.4.852: two go past her hand together, and a third had quit on the path there: the corn closes behind all of them. */
+    @GameTest(template="empty",batch="sphinx_field_two",timeoutTicks=3000)
+    public static void nobodyIsLeftOnThePathBehindTheClosedCorn(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=SphinxField.PLACE;var b=f.base(place);var l=f.out;hold(f,place);
+        var p=NativeTestPlayers.survival(h,"field_first");var q=NativeTestPlayers.survival(h,"field_second");ServerPlayer[] gone={NativeTestPlayers.survival(h,"field_gone")};f.players.addAll(List.of(p,q,gone[0]));int[] i={-1};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the field is resident")).thenExecute(()->{
+            SphinxField.clearAll();SphinxField.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);i[0]=(SphinxField.live(l)+1)%3;stand(gone[0],l,b,x(i[0]),0,SphinxField.GATE_Z-3);})
+        .thenIdle(2).thenExecute(()->{CameBackTests.quits(f,gone[0]);stand(p,l,b,x(i[0]),0,SphinxField.GATE_Z+1.5);stand(q,l,b,x(i[0])+.8,0,SphinxField.GATE_Z+1.5);})
+        .thenIdle(5).thenExecute(()->lift(l,p,b.offset(SphinxField.gate(i[0])))).thenIdle(5)
+        .thenExecute(()->{press(l,p,b.offset(SphinxField.pin(i[0])));h.assertTrue(SphinxField.provoked(l)==i[0],"the pin pulled");stand(p,l,b,x(i[0]),0,SphinxField.GATE_Z-2.5);stand(q,l,b,x(i[0])+.8,0,SphinxField.GATE_Z-2.5);})
+        .thenWaitUntil(()->h.assertTrue(SphinxField.sealed(l,i[0]),"the gap closes")).thenIdle(10)
+        .thenExecute(()->{for(var one:List.of(p,q))h.assertTrue(one.getX()-b.getX()>SphinxField.LANE_X-.6,"both are past her, on the lane: "+CameBackTests.where(one,b));gone[0]=CameBackTests.back(f,gone[0]);}).thenIdle(60)
+        .thenExecute(()->h.assertTrue(gone[0].getX()-b.getX()>SphinxField.LANE_X-.6&&!gone[0].isInWall(),"and so is the one who comes back: "+CameBackTests.where(gone[0],b))).thenSucceed();
+    }
+    @AfterBatch(batch="sphinx_field_two") public static void nobodyIsLeftOnThePathBehindTheClosedCornDone(ServerLevel l){done(l);}
 }

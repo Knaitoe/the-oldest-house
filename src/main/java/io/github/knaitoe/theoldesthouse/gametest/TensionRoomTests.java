@@ -86,4 +86,18 @@ public final class TensionRoomTests {
                 h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"and nothing is earned");})
             .thenSucceed();
     }
+    /** 0.4.852: one of two quits on the platform down in the pit, the other solves the room, and the first comes back: on top of it, and not under it. */
+    @GameTest(template="empty",batch="tension_room_under",timeoutTicks=3000)
+    public static void whoeverQuitOnTheLoweredPlatformIsOnTopOfItAgain(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TensionRooms.EARLY;var b=f.base(place);var l=f.in;hold(f,place);
+        ServerPlayer[] p={NativeTestPlayers.survival(h,"tension_rider")};f.players.add(p[0]);var q=NativeTestPlayers.survival(h,"tension_friend");f.players.add(q);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            TensionRooms.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);p[0].teleportTo(l,b.getX()+.5,b.getY()+TensionRooms.DOWN_Y+1,b.getZ()-13.5,180,0);p[0].hasChangedDimension();h.assertTrue(l.noCollision(p[0]),"on the platform, down in the pit");})
+        .thenIdle(5).thenExecute(()->{CameBackTests.quits(f,p[0]);q.teleportTo(l,b.getX()-2.5,b.getY(),b.getZ()-2.5,90,0);
+            for(int i=0;i<5;i++)press(l,q,b.offset(TensionRooms.ENTRY_WHEEL),false);for(int i=0;i<2;i++)press(l,q,b.offset(TensionRooms.CLEAT_AT),false);for(int i=0;i<3;i++)press(l,q,b.offset(TensionRooms.FAR_WHEEL),false);
+            h.assertTrue(TensionRooms.platformUp(l,b)&&PuzzleRooms.solved(f.data(),place),"the friend has solved it: "+state(l,b));})
+        .thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(60)
+        .thenExecute(()->h.assertTrue(p[0].getY()-b.getY()>-.6&&l.noCollision(p[0])&&!p[0].isInWall(),"they are on top of the platform: "+CameBackTests.where(p[0],b))).thenSucceed();
+    }
+    @AfterBatch(batch="tension_room_under") public static void whoeverQuitOnTheLoweredPlatformIsOnTopOfItAgainDone(ServerLevel l){done(l);}
 }

@@ -206,7 +206,7 @@ public final class WinterLake {
     /** Remembers what a cell of ice was before she cracked or broke it, so the next night can have it back. */
     /** 0.4.852: the hole somebody was pulled through is mended once nobody is at the lake. Whoever had left the game under the ice, and is back in the water with it whole above them, finds it open there. */
     private static void under(ServerLevel l,BlockPos b,CompoundTag w,ServerPlayer p){
-        if(!ComingBack.justNow(p)||!p.isInWater()||p.getY()>b.getY()-1||!LiteraryVignettes.participant(p))return;
+        if(!ComingBack.justNow(p)||!l.getFluidState(p.blockPosition()).is(net.minecraft.tags.FluidTags.WATER)||p.getY()>b.getY()-1||!LiteraryVignettes.participant(p))return;
         var cell=BlockPos.containing(p.getX(),b.getY()-1,p.getZ());
         for(var at:BlockPos.betweenClosed(cell.offset(-3,0,-3),cell.offset(3,0,3)))if(l.getFluidState(at).is(net.minecraft.tags.FluidTags.WATER)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty())return;
         open(l,w,cell);l.playSound(null,cell,WinterLakeRegistry.GROAN.get(),SoundSource.AMBIENT,1F,1F);

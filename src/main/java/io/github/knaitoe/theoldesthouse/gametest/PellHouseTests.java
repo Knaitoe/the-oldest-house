@@ -4951,4 +4951,36 @@ public final class PellHouseTests {
         .thenSucceed();
     }
     @AfterBatch(batch="pell_arm") public static void armDone(ServerLevel l){done();}
+    /** 0.4.852: whoever quit in the shed while it stood open is behind a padlocked door when they come back. From inside, it lets them out. */
+    @GameTest(template="empty",batch="pell_shut_in_shed",timeoutTicks=3000)
+    public static void theShedLetsOutWhoeverIsInIt(GameTestHelper h){
+        var f=house(h);ServerPlayer[] p={f.player("pell_in_the_shed",P)};var l=f.level(P);var b=f.base(P);f.chunks.hold(l,PellPeople.area(b));f.at(p[0],P,5.5,0,-91.5);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&PellPeople.find(l,b,PellPeople.JUNE)!=null,"the house and its people")).thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(110)
+        .thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(10).thenExecute(()->{h.assertFalse(PellSite.open(l,b,PellSite.SHED_DOOR),"the shed is shut on them");hand(p[0],b.offset(PellSite.SHED_DOOR));}).thenIdle(2)
+        .thenExecute(()->{var r=p[0].position().subtract(b.getX(),b.getY(),b.getZ());h.assertTrue(PellSite.open(l,b,PellSite.SHED_DOOR)||r.z>-90&&r.x>5&&r.x<8&&!p[0].isInWall(),"a hand from inside, and they are out: "+CameBackTests.where(p[0],b));}).thenSucceed();
+    }
+    @AfterBatch(batch="pell_shut_in_shed") public static void theShedLetsOutWhoeverIsInItDone(ServerLevel l){done();}
+    /** 0.4.852: in the house as it stands after Tilly answered, nobody is shut in the shed, in June's room or behind the pool's gate. */
+    @GameTest(template="empty",batch="pell_kept_doors",timeoutTicks=3000)
+    public static void nobodyIsShutInAfterTillyAnswered(GameTestHelper h){
+        var f=house(h);var p=f.player("pell_kept_in",P);var l=f.level(P);var b=f.base(P);var d=f.data();f.chunks.hold(l,PellPeople.area(b));f.at(p,P,.5,0,-44);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&PellPeople.find(l,b,PellPeople.JUNE)!=null,"the house and its people")).thenExecute(()->{ended(f,p,true);d.visit(p.getUUID(),P);later(f,p);PellPeople.vacate(b);})
+        .thenWaitUntil(()->h.assertTrue(PellAftermath.dressed(l,b)==PellAftermath.Kind.KEPT,"the house as it stands after Tilly answered"));
+        record Room(BlockPos door,double x,double z,double way){}
+        for(var room:List.of(new Room(PellSite.SHED_DOOR,5.5,-91.5,1),new Room(PellSite.JUNE_DOOR,8.5,-61.5,-1),new Room(PellSite.POOL_GATE,-3.5,-77.5,1)))seq=seq.thenIdle(5).thenExecute(()->{f.at(p,P,room.x,0,room.z);h.assertFalse(PellSite.open(l,b,room.door),"shut: "+room.door);hand(p,b.offset(room.door));}).thenIdle(2)
+            .thenExecute(()->{double z=p.getZ()-b.getZ()-room.door.getZ();h.assertTrue(PellSite.open(l,b,room.door)||!p.isInWall()&&(room.way>0?z>0:z<1),"a hand from inside lets them out by "+room.door+": "+CameBackTests.where(p,b));});
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="pell_kept_doors") public static void nobodyIsShutInAfterTillyAnsweredDone(ServerLevel l){done();}
+    /** 0.4.852: the drained pool can be climbed out of, at the shallow end and at the deep one. */
+    @GameTest(template="empty",batch="pell_empty_pool",timeoutTicks=3000)
+    public static void whoeverIsInTheDrainedPoolClimbsOut(GameTestHelper h){
+        var f=house(h);var p=f.player("pell_in_the_pool",P);var l=f.level(P);var b=f.base(P);var d=f.data();f.chunks.hold(l,PellPeople.area(b));f.at(p,P,.5,0,-44);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&PellPeople.find(l,b,PellPeople.JUNE)!=null,"the house and its people")).thenExecute(()->{ended(f,p,false);d.visit(p.getUUID(),P);later(f,p);PellPeople.vacate(b);})
+        .thenWaitUntil(()->h.assertTrue(PellAftermath.dressed(l,b)==PellAftermath.Kind.EMPTY,"the house as it stands after Tilly came out")).thenIdle(25).thenExecute(()->{
+            var pool=new net.minecraft.world.level.levelgen.structure.BoundingBox(b.getX()-14,b.getY()-7,b.getZ()-96,b.getX(),b.getY()+3,b.getZ()-77);
+            for(var at:new BlockPos[]{new BlockPos(-7,PellSite.SHALLOW+1,-82),new BlockPos(-7,PellSite.DEEP+1,-90)}){h.assertTrue(l.getBlockState(b.offset(at)).isAir(),"no water in it");
+                h.assertTrue(OnFoot.from(l,pool,b.offset(at)).reached().stream().anyMatch(s->s.y()>b.getY()-.1),"from "+at+" one gets out over the coping");}}).thenSucceed();
+    }
+    @AfterBatch(batch="pell_empty_pool") public static void whoeverIsInTheDrainedPoolClimbsOutDone(ServerLevel l){done();}
 }

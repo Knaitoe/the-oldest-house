@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -1119,4 +1120,42 @@ public final class LongerTests {
             done();h.succeed();
         });
     }
+    private static boolean asked(ServerPlayer p,String reply){return Talk.replies(p).contains(reply);}
+    /** 0.4.852: gone while Rowan was waiting for an answer: the list for breakfast, and then the last four. Rowan asks again, and the evening gets to its end. */
+    @GameTest(template="empty",batch="longer_asked_again",timeoutTicks=4000)
+    public static void rowanAsksAgainWhatWasOpenWhenTheyLeftTheGame(GameTestHelper h){
+        var f=shop(h);ServerPlayer[] p={f.player("longer_asked_again",P)};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p[0])!=null,"Rowan is made"))
+        .thenExecute(()->{returned(f,p[0],own->{own.putBoolean(LongerKettle.CUP,true);own.putBoolean(LongerRoof.FRIEND,true);
+            own.putInt(LongerTomorrow.STAGE,LongerTomorrow.KITCHEN);own.putBoolean(LongerTomorrow.SHIFTED,true);own.putBoolean(LongerTomorrow.COAT,true);});
+            LongerRowan.arrive(p[0],LiteraryVignettes.base(p[0],P),f.own(p[0],P));f.at(p[0],P,3.5,6,-12.5);})
+        .thenWaitUntil(()->h.assertTrue(asked(p[0],"Bread"),"the list")).thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(20).thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);h.assertTrue(Talk.replies(p[0]).isEmpty(),"the question went with them");})
+        .thenIdle(40).thenExecute(()->LiteraryVignettes.talk(p[0],rowan(h,p[0]))).thenIdle(10).thenExecute(()->{h.assertTrue(asked(p[0],"Bread"),"Rowan asks for the list again: "+Talk.replies(p[0]));h.assertTrue(Talk.choose(p[0],"Bread")&&asked(p[0],LongerTexts.FRIENDS_ROAD),"and then the last four");CameBackTests.quits(f,p[0]);})
+        .thenIdle(20).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40).thenExecute(()->LiteraryVignettes.talk(p[0],rowan(h,p[0]))).thenIdle(10)
+        .thenExecute(()->{h.assertTrue(asked(p[0],LongerTexts.FRIENDS_ROAD),"those are asked again: "+Talk.replies(p[0]));h.assertTrue(Talk.choose(p[0],LongerTexts.FRIENDS_ROAD)&&tomorrow(f,p[0])==LongerTomorrow.DONE,"and answered");Talk.close(p[0]);done();h.succeed();});
+    }
+    /** 0.4.852: gone after the first of the three questions over the tea. The second is the next one asked, and then the third; and the other questions of the evening are asked again as well. */
+    @GameTest(template="empty",batch="longer_now_again",timeoutTicks=3000)
+    public static void theTeaGoesOnFromTheQuestionNotAnsweredYet(GameTestHelper h){
+        var f=shop(h);ServerPlayer[] p={f.player("longer_now_again",P)};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p[0])!=null,"Rowan is made")).thenExecute(()->{benchDone(f,p[0]);var own=f.own(p[0],P);own.putInt(LongerKettle.STAGE,LongerKettle.NOW);own.putBoolean(LongerKettle.NOTICED,true);own.putString(LongerKettle.TOAST,LongerKettle.TEASED);own.putInt(LongerKettle.MUSIC,1);
+            LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);var r=rowan(h,p[0]).position();p[0].teleportTo(r.x,r.y,r.z+1.2);CameBackTests.quits(f,p[0]);})
+        .thenIdle(20).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40).thenExecute(()->{LiteraryVignettes.talk(p[0],rowan(h,p[0]));
+            for(int i=1;i<3;i++){h.assertTrue(Talk.replies(p[0]).equals(LongerTexts.ANSWERS_NOW.get(i)),"question "+i+": "+Talk.replies(p[0]));h.assertTrue(Talk.choose(p[0],LongerTexts.ANSWERS_NOW.get(i).get(1)),"answered");}
+            h.assertTrue(kettle(f,p[0])==LongerKettle.DONE,"the tea had: "+kettle(f,p[0]));
+            var own=f.own(p[0],P);own.putString(LongerKettle.STAY,"YES");own.putInt(LongerRadio.STAGE,LongerRadio.PUSHED);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);Talk.close(p[0]);Talk.clearAll();
+            LiteraryVignettes.talk(p[0],rowan(h,p[0]));h.assertTrue(!Talk.replies(p[0]).isEmpty(),"about the radio, too: "+Talk.lines(p[0]));Talk.close(p[0]);done();h.succeed();});
+    }
+    /** 0.4.852: the server stops while they are up there with Rowan. The evening goes on by itself when they are back. */
+    @GameTest(template="empty",batch="longer_stopped",timeoutTicks=3000)
+    public static void theShopIsKnownAgainAfterTheServerHasStopped(GameTestHelper h){
+        var f=shop(h);ServerPlayer[] p={f.player("longer_stopped",P)};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(rowan(h,p[0])!=null,"Rowan is made")).thenExecute(()->{chose(f,p[0]);f.at(p[0],P,3.5,6,-12.5);}).thenIdle(5)
+        .thenExecute(()->{CameBackTests.quits(f,p[0]);LiteraryVignettes.stopped();LongerRowan.clearAll();}).thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+        .thenIdle(80).thenExecute(()->LongerCut.waited(LiteraryVignettes.base(p[0],P),LongerCut.AFTER)).thenIdle(200)
+        .thenExecute(()->{h.assertTrue(cut(f,p[0])>=LongerCut.CUTTING,"Rowan goes to the toaster: "+cut(f,p[0]));done();h.succeed();});
+    }
+    @AfterBatch(batch="longer_asked_again") public static void askedAgainDone(ServerLevel l){done();}
+    @AfterBatch(batch="longer_now_again") public static void nowAgainDone(ServerLevel l){done();}
+    @AfterBatch(batch="longer_stopped") public static void stoppedDone(ServerLevel l){done();}
 }
