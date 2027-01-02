@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -186,13 +187,16 @@ public final class SharedDoorTests {
         GroupCrossings.forget();}
     @AfterBatch(batch="shared_wider") public static void cleanWider(ServerLevel l){cleanHall(l);}
     @AfterBatch(batch="shared_animal") public static void cleanAnimal(ServerLevel l){cleanHall(l);}
-    private static void ground(LiteraryTests.Fixture f,LabyrinthPlace place){var s=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new net.minecraft.world.phys.AABB(s.minX(),s.minY(),s.minZ(),s.maxX()+1,s.maxY()+1,s.maxZ()+1));}
+    @AfterBatch(batch="shared_up") public static void cleanUp(ServerLevel l){cleanHall(l);}
+    private static void ground(LiteraryTests.Fixture f,LabyrinthPlace place){var s=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.level(place),new net.minecraft.world.phys.AABB(s.minX(),s.minY(),s.minZ(),s.maxX()+1,s.maxY()+1,s.maxZ()+1));}
     /** Whether somebody gets on foot, through the hall behind a place's way in, to the spot before that door. */
     static boolean toTheDoor(ServerLevel l,BlockPos b,net.minecraft.world.entity.LivingEntity p){
-        var v=LabyrinthPlaces.localVestibule();var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(b.getX()+v.minX(),b.getY()-1,b.getZ()+2,b.getX()+v.maxX(),b.getY()+v.maxY(),b.getZ()+v.maxZ());
+        var box=behind(b);
         var at=p.getBoundingBox().deflate(.01);var cells=BlockPos.betweenClosedStream(BlockPos.containing(at.minX,p.getY(),at.minZ),BlockPos.containing(at.maxX,p.getY(),at.maxZ)).map(BlockPos::immutable).toArray(BlockPos[]::new);
         return OnFoot.from(l,box,cells).reached().stream().anyMatch(s->s.x()==b.getX()&&s.z()==b.getZ()+2&&Math.abs(s.y()-b.getY())<1);
     }
+    /** All that is laid behind a place's way in. */
+    private static BoundingBox behind(BlockPos b){var v=LabyrinthPlaces.localVestibule();return new BoundingBox(b.getX()+v.minX(),b.getY()-1,b.getZ()+2,b.getX()+v.maxX(),b.getY()+v.maxY(),b.getZ()+v.maxZ());}
     static LabyrinthData.Door sends(LiteraryTests.Fixture f,String id,LabyrinthPlace to){var d=f.data().door(id);var now=new LabyrinthData.Door(d.id,d.dimension,d.lower,d.facing,LabyrinthData.toPlace(to),false);f.data().putDoor(now);return now;}
     /**
      * 0.4.854: the hall somebody comes from is laid behind the door they come out of, anew for each who comes. Whoever still stood there, a few steps to the side, was left the cells they touched and no more: a friend who came by a
@@ -244,6 +248,38 @@ public final class SharedDoorTests {
             .thenIdle(3);
         }
         seq.thenExecute(()->{h.assertTrue(ran[0]>=12,"friends came from aside of a door: "+ran[0]);h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong, "+ran[0]+" came: "+String.join("; ",wrong));}).thenSucceed();
+    }
+    /**
+     * 0.4.855: some halls bring a stair along and the floor it leads up to. Only whoever stood less than three blocks over the door's foot was counted as standing behind that door: from up there one kept the cells one touched, and a
+     * friend's hall closed around them. On the back stair it is enough to be half way up: to get off it one has to go over its rail, and under a friend's low ceiling nobody gets over it.
+     */
+    @GameTest(template="empty",batch="shared_up",timeoutTicks=24000) public static void whoeverHasClimbedUpBehindASharedDoorComesDownByTheWayTheyCame(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);hall=f;var l=f.in;var server=l.getServer();var to=LabyrinthPlace.SERVICE_LIFT;var tb=f.base(to);var wrong=new ArrayList<String>();
+        var stairs=List.of("atrium_hall/floor","he_did_it/onward","marsh_supper/onward","cold_room/onward","vacant_possession/onward","dark_spiral/far","back_stair/under");var friends=List.of("straight_hall/far","junction/west","marsh_supper/onward");
+        var places=new java.util.LinkedHashSet<LabyrinthPlace>();places.add(to);for(var ids:List.of(stairs,friends))for(var id:ids)places.add(LabyrinthPlace.byId(id.substring(0,id.lastIndexOf('/'))));
+        for(var place:places)ground(f,place);
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the halls' ground")).thenExecute(()->{for(var place:places)h.assertTrue(LabyrinthBuilder.buildOne(server,place),"built: "+place);});
+        ServerPlayer[] a={null},b={null};Vec3[] top={null};int n=0;int[] ran={0};
+        for(var up:stairs)for(var friend:friends){if(up.equals(friend))continue;int k=n++;String where=up+", and a friend by "+friend;boolean half=up.equals("back_stair/under");
+            seq=seq.thenExecute(()->{var d=sends(f,up,to);a[0]=NativeTestPlayers.survival(h,"up_first_"+k);f.players.add(a[0]);put(a[0],f.level(LabyrinthPlace.byId(up.substring(0,up.lastIndexOf('/')))),Vec3.atBottomCenterOf(d.lower.relative(d.facing)));Hand.on(h,a[0],d.lower,up);})
+            .thenExecuteFor(40,()->{if(a[0].isChangingDimension())a[0].hasChangedDimension();Leap.keys(a[0],0,false,false);})
+            .thenExecute(()->{h.assertTrue(a[0].level()==l&&a[0].position().distanceTo(Vec3.atBottomCenterOf(tb.offset(0,0,2)))<1,where+": the first has not come through, "+a[0].position().subtract(Vec3.atLowerCornerOf(tb)));
+                // As high as one gets there on foot, and down again, before the six blocks are over that take one home.
+                if(half)top[0]=new Vec3(2.5,2.5,4.5);else top[0]=OnFoot.from(l,behind(tb),tb.offset(0,0,2)).thereAndBack().stream().filter(s->s.z()-tb.getZ()<7&&s.y()-tb.getY()>2.9).max(java.util.Comparator.comparingDouble((OnFoot.Spot s)->s.y()).thenComparingDouble(s->Math.abs(s.x()-tb.getX())))
+                    .map(s->new Vec3(s.x()+.5-tb.getX(),s.y()-tb.getY(),s.z()+.5-tb.getZ())).orElse(null);h.assertTrue(top[0]!=null,where+": nobody climbs up there");});
+            seq=Afoot.walk(h,seq,where+": up there",()->new Afoot(a[0],tb).find(top[0].x,top[0].y,top[0].z))
+            .thenExecute(()->{h.assertTrue(a[0].level()==l&&a[0].getY()-tb.getY()>(half?2.3:2.6),where+": the first is not up there, "+a[0].position().subtract(Vec3.atLowerCornerOf(tb)));ran[0]++;
+                var d=sends(f,friend,to);b[0]=NativeTestPlayers.survival(h,"up_friend_"+k);f.players.add(b[0]);put(b[0],f.level(LabyrinthPlace.byId(friend.substring(0,friend.lastIndexOf('/')))),Vec3.atBottomCenterOf(d.lower.relative(d.facing)));Hand.on(h,b[0],d.lower,friend);})
+            .thenExecuteFor(40,()->{if(b[0].isChangingDimension())b[0].hasChangedDimension();Leap.keys(b[0],0,false,false);})
+            .thenExecute(()->{
+                if(b[0].level()!=l||b[0].isInWall()||!l.noCollision(b[0])||!toTheDoor(l,tb,b[0]))wrong.add(where+": the friend has no way to the door from "+b[0].position().subtract(Vec3.atLowerCornerOf(tb)));
+                if(a[0].isInWall()||!l.noCollision(a[0]))wrong.add(where+": the first stands in a wall");
+                if(!toTheDoor(l,tb,a[0]))wrong.add(where+": the first is shut in up there, "+Math.round((a[0].getY()-tb.getY())*100)/100D+" over the door's foot");
+                else if(!half&&OnFoot.from(l,behind(tb),tb.offset(0,0,2)).reached().stream().noneMatch(s->s.x()==a[0].getBlockX()&&s.z()==a[0].getBlockZ()&&Math.abs(s.y()-a[0].getY())<.6))wrong.add(where+": the stair they came up by is gone, and they would have to jump");
+                for(var p:List.of(a[0],b[0])){f.players.remove(p);NativeTestPlayers.remove(p);}})
+            .thenIdle(3);
+        }
+        seq.thenExecute(()->{h.assertTrue(ran[0]>=15,"somebody climbed up: "+ran[0]);h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong of "+ran[0]+": "+String.join("; ",wrong));}).thenSucceed();
     }
     /** 0.4.854: a dog told to stay a few steps aside of the door is somebody too. */
     @GameTest(template="empty",batch="shared_animal",timeoutTicks=4000) public static void aDogToldToStayBehindASharedDoorIsNotWalledIn(GameTestHelper h){

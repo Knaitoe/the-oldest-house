@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.house;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.StringRepresentable;
@@ -21,11 +22,18 @@ public final class RugFloorBlock extends Block {
             String ns=z==z0?"north":z==z1?"south":"",ew=x==x0?"west":x==x1?"east":"";
             return ns.isEmpty()?(ew.isEmpty()?CENTER:valueOf(ew.toUpperCase(java.util.Locale.ROOT))):valueOf((ns+(ew.isEmpty()?"":"_"+ew)).toUpperCase(java.util.Locale.ROOT));
         }
+        /** The same piece of the rug once the whole rug is turned. */
+        public Rim turned(Rotation by){
+            var at=BlockPos.ZERO;for(var side:Direction.Plane.HORIZONTAL)if(java.util.List.of(name().split("_")).contains(side.name()))at=at.relative(by.rotate(side));
+            return at(at.getX(),at.getZ(),-1,-1,1,1);
+        }
     }
     public static final EnumProperty<Tone> TONE=EnumProperty.create("tone",Tone.class);public static final EnumProperty<Rim> RIM=EnumProperty.create("rim",Rim.class);
-    public RugFloorBlock(BlockBehaviour.Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(TONE,Tone.GRAY).setValue(RIM,Rim.CENTER));}
+    public RugFloorBlock(BlockBehaviour.Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(TONE,Tone.GRAY).setValue(RIM,Rim.CENTER).setValue(LaidBlock.LAID,Direction.NORTH));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(TONE,RIM);}
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(TONE,RIM,LaidBlock.LAID);}
+    /** 0.4.855: RIM stays the sides its border runs along, and the rug keeps the way it was laid: its ends are woven otherwise than its sides. */
+    @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(RIM,s.getValue(RIM).turned(r)).setValue(LaidBlock.LAID,r.rotate(s.getValue(LaidBlock.LAID)));}
     /** 0.4.841: one rug let into the floor at height y, from corner to corner, its border along its own edges. */
     public static void lay(java.util.function.BiConsumer<BlockPos,BlockState> set,int x0,int y,int z0,int x1,int z1,Tone tone){
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)set.accept(new BlockPos(x,y,z),HouseBlocks.RUG_FLOOR.get().defaultBlockState().setValue(TONE,tone).setValue(RIM,Rim.at(x,z,x0,z0,x1,z1)));

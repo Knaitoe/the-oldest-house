@@ -157,22 +157,28 @@
       "y": 90
     },
     "facing=east,kind=candle,number=0": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 90
     },
     "facing=east,kind=candle,number=1": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 90
     },
     "facing=east,kind=candle,number=2": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 90
     },
     "facing=east,kind=candle,number=3": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 90
     },
     "facing=east,kind=candle,number=4": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 90
     },
     "facing=east,kind=candle,number=5": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 90
     },
     "facing=east,kind=picture,number=0": {
       "model": "the_oldest_house:block/bar/booth_picture_1",
@@ -265,22 +271,28 @@
       "y": 180
     },
     "facing=south,kind=candle,number=0": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 180
     },
     "facing=south,kind=candle,number=1": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 180
     },
     "facing=south,kind=candle,number=2": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 180
     },
     "facing=south,kind=candle,number=3": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 180
     },
     "facing=south,kind=candle,number=4": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 180
     },
     "facing=south,kind=candle,number=5": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 180
     },
     "facing=south,kind=picture,number=0": {
       "model": "the_oldest_house:block/bar/booth_picture_1",
@@ -373,22 +385,28 @@
       "y": 270
     },
     "facing=west,kind=candle,number=0": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 270
     },
     "facing=west,kind=candle,number=1": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 270
     },
     "facing=west,kind=candle,number=2": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 270
     },
     "facing=west,kind=candle,number=3": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 270
     },
     "facing=west,kind=candle,number=4": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 270
     },
     "facing=west,kind=candle,number=5": {
-      "model": "the_oldest_house:block/bar/booth_candle"
+      "model": "the_oldest_house:block/bar/booth_candle",
+      "y": 270
     },
     "facing=west,kind=picture,number=0": {
       "model": "the_oldest_house:block/bar/booth_picture_1",

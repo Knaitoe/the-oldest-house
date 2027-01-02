@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.LaidBlock;
 import java.util.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.*;
@@ -25,7 +26,7 @@ public final class LongerRegistry {
         "shopfront","pavement","road","corridor","runner","facade","facade_lit","facade_dark","seam");
     private static final Set<String> WOOD=Set.of("boards","flatboards","shopfront","runner");
     static{for(String name:MATERIAL_NAMES){var props=fixed(WOOD.contains(name)?Blocks.OAK_PLANKS:Blocks.STONE);if(name.equals("facade_lit"))props=props.lightLevel(s->6);
-        MATERIALS.put(name,BLOCKS.registerSimpleBlock("longer_"+name,props));}}
+        MATERIALS.put(name,BLOCKS.registerBlock("longer_"+name,p->name.equals("runner")?new LaidBlock(p):new Block(p),props));}}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static boolean material(net.minecraft.world.level.block.state.BlockState s){for(var b:MATERIALS.values())if(s.is(b.get()))return true;return false;}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<LongerBlock>> FITTING_TYPE=CODECS.register("longer_fitting",()->LongerBlock.CODEC);

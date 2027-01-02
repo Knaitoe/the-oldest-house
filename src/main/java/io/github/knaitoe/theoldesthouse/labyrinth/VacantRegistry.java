@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.LaidBlock;
 import java.util.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -22,7 +23,7 @@ public final class VacantRegistry {
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
     private static final Map<String,DeferredBlock<Block>> MATERIALS=new LinkedHashMap<>();
     public static final List<String> MATERIAL_NAMES=List.of("wallpaper","boards","boards_new","plaster","stair_carpet","lino","brick","pavement","road","kerb","van_panel","van_wheel","van_floor");
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("vacant_"+name,fixed(name.startsWith("boards")||name.equals("stair_carpet")?Blocks.OAK_PLANKS:name.startsWith("van")?Blocks.IRON_BLOCK:Blocks.STONE)));}
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerBlock("vacant_"+name,p->name.equals("stair_carpet")?new LaidBlock(p):new Block(p),fixed(name.startsWith("boards")||name.equals("stair_carpet")?Blocks.OAK_PLANKS:name.startsWith("van")?Blocks.IRON_BLOCK:Blocks.STONE)));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<VacantBlock>> FITTING_TYPE=CODECS.register("vacant_fitting",()->VacantBlock.CODEC);
     public static final DeferredBlock<VacantBlock> FITTING=BLOCKS.registerBlock("vacant_fitting",VacantBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion().lightLevel(VacantBlock::light));

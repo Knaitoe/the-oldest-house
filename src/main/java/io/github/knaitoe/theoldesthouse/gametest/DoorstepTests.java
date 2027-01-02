@@ -1,30 +1,42 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
+import io.github.knaitoe.theoldesthouse.house.RugFloorBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import io.github.knaitoe.theoldesthouse.opening.CompanionOrders;
 import io.github.knaitoe.theoldesthouse.opening.HillaryTag;
 import io.github.knaitoe.theoldesthouse.opening.OpeningRegistry;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -50,6 +62,9 @@ public final class DoorstepTests {
     @AfterBatch(batch="doorstep_both") public static void bothDone(ServerLevel l){done();}
     @AfterBatch(batch="doorstep_hillary") public static void hillaryDone(ServerLevel l){done();}
     @AfterBatch(batch="doorstep_back") public static void backDone(ServerLevel l){done();}
+    @AfterBatch(batch="doorstep_over") public static void overDone(ServerLevel l){done();}
+    @AfterBatch(batch="doorstep_well") public static void wellDone(ServerLevel l){done();}
+    @AfterBatch(batch="doorstep_gravel") public static void gravelDone(ServerLevel l){done();}
 
     private static LiteraryTests.Fixture fixture(GameTestHelper h,List<LabyrinthPlace> places){
         done();var f=new LiteraryTests.Fixture(h);fx=f;
@@ -164,7 +179,7 @@ public final class DoorstepTests {
 
     /**
      * The hall behind a door is turned with the door, and every piece in it has to turn too. Nineteen of the House's own kept looking where they had looked: behind the kitchen's side door its counters stood crosswise, and behind the side doors
-     * of the hall with the washing the sheets hung across their lines.
+     * of the hall with the washing the sheets hung across their lines. And a rug is laid of pieces that each name the sides its border runs along: in the rooms that are laid twice it was in pieces.
      */
     @GameTest(template="empty",batch="doorstep_turn") public static void everyPieceTurnsWithTheHallItStandsIn(GameTestHelper h){
         var quarter=Rotation.CLOCKWISE_90;var wrong=new ArrayList<String>();int asked=0;
@@ -175,6 +190,7 @@ public final class DoorstepTests {
                     asked++;if(first.setValue(axis,Direction.Axis.X).rotate(quarter).getValue(axis)!=Direction.Axis.Z)wrong.add(id.getPath()+" by its "+q.getName());}
                 else if(q instanceof BooleanProperty north&&q.getName().equals("north")&&first.hasProperty(BlockStateProperties.EAST)){asked++;
                     var was=first;for(var side:PipeBlock.PROPERTY_BY_DIRECTION.values())if(was.hasProperty(side))was=was.setValue(side,side==north);if(!was.rotate(quarter).getValue(BlockStateProperties.EAST))wrong.add(id.getPath()+" by its sides");}
+                else if(q.getValueClass().isEnum()&&!sides(q,quarter).isEmpty()&&!STAY.contains(id.getPath())){asked++;for(var s:sides(q,quarter).entrySet())if(!named(q,set(first,q,s.getKey()).rotate(quarter)).equals(s.getValue())){wrong.add(id.getPath()+" by its "+q.getName());break;}}
             }
         }
         h.assertTrue(asked>200,"the House has more pieces with a front than that: "+asked);
@@ -183,6 +199,48 @@ public final class DoorstepTests {
         if(four.maxZ>.13||four.maxX-four.minX<.9)wrong.add("the four beside a landing's door, which hangs at "+four);
         h.assertTrue(wrong.isEmpty(),wrong.size()+" do not turn: "+String.join("; ",wrong));h.succeed();
     }
+    /** These stand before doors whose hall is laid behind the next one as it stands, and have no states for any other way round: fire doors and two tables. */
+    private static final Set<String> STAY=Set.of("fire_door","seance_table","trailer_supper_table");
+    private static final List<String> SIDES=List.of("north","east","south","west");
+    /** Of the values that name one side or two (north_east), what each is after the turn. */
+    private static TreeMap<String,Set<String>> sides(Property<?> q,Rotation by){
+        var out=new TreeMap<String,Set<String>>();for(var v:q.getPossibleValues()){var of=List.of(((StringRepresentable)v).getSerializedName().split("_"));if(SIDES.containsAll(of)){var now=new TreeSet<String>();for(var side:of)now.add(by.rotate(Direction.byName(side)).getName());out.put(String.join("_",of),now);}}
+        return out;
+    }
+    private static <V extends Comparable<V>> BlockState set(BlockState s,Property<V> q,String value){return s.setValue(q,q.getValue(value).orElseThrow());}
+    private static Set<String> named(Property<?> q,BlockState s){return new TreeSet<>(List.of(((StringRepresentable)s.getValue(q)).getSerializedName().split("_")));}
+
+    /** Floors and ceilings that are whole blocks of one picture, and that picture runs one way: a runner between its borders, the partitions' tracks, the lines of a road, the halls' own boards and beams. */
+    private static final List<String> ONE_WAY=List.of("life_hall_runner","hall_bedroom_runner","off_season_runner","longer_runner","waxworks_runner","vacant_stair_carpet","fold_track","fold_track_worn","fold_ceiling_track",
+        "state_route_edge_white_s","state_route_edge_white_n","state_route_dash_n","state_route_edge_yellow_n","state_route_edge_yellow_s","hall_floor","hall_floor_x","hall_floor_worn","hall_floor_worn_x","hall_stair_worn",
+        "hall_bedroom_floor","hall_stacks_floor","hall_stacks_ceiling","hall_atrium_deck","hall_laundry_ceiling");
+    /** A runner laid along its hall lay in stripes across it behind a door that looks another way, the partitions' tracks in dashes, and a road had its lines a lane's edge off. */
+    @GameTest(template="empty",batch="doorstep_turn") public static void whatRunsOneWayRunsThatWayBehindADoor(GameTestHelper h){
+        var wrong=new ArrayList<String>();
+        for(var name:ONE_WAY){var first=BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,name)).defaultBlockState();
+            for(var by:List.of(Rotation.CLOCKWISE_90,Rotation.CLOCKWISE_180,Rotation.COUNTERCLOCKWISE_90)){int is=Math.floorMod(drawn(first.rotate(by))-drawn(first),360),want=by.ordinal()*90;if(is!=want){wrong.add(name+" lies turned by "+is+" where its hall is by "+want);break;}}}
+        // A rug's ends are woven otherwise than its sides. Turned with its hall it is the same rug: each piece shows the picture it had, turned.
+        for(var tone:RugFloorBlock.Tone.values()){var not=new ArrayList<String>();for(var rim:RugFloorBlock.Rim.values()){var piece=HouseBlocks.RUG_FLOOR.get().defaultBlockState().setValue(RugFloorBlock.TONE,tone).setValue(RugFloorBlock.RIM,rim);
+                for(var by:List.of(Rotation.CLOCKWISE_90,Rotation.CLOCKWISE_180,Rotation.COUNTERCLOCKWISE_90)){var now=piece.rotate(by);if(!picture(now).equals(picture(piece))||Math.floorMod(drawn(now)-drawn(piece),360)!=by.ordinal()*90){not.add(rim.getSerializedName());break;}}}
+            if(!not.isEmpty())wrong.add("the "+tone.getSerializedName()+" rug, its pieces "+not);}
+        // Which row of the workshop's tall window a pane is in is kept as a side; behind a door the sky had come out at the bottom of it.
+        for(var side:Direction.Plane.HORIZONTAL){var pane=VignetteInteriorBlock.of(VignetteInteriorBlock.Kind.WORKSHOP_PANES,side);if(pane.rotate(Rotation.CLOCKWISE_90)!=pane)wrong.add("the workshop's window, a pane of its "+side+" row");}
+        // The candle stands at the wall's end of its table, not in the middle of it.
+        var candle=BarBoothBlock.of(BarBoothBlock.Kind.CANDLE,Direction.NORTH,0);var there=candle.rotate(Rotation.CLOCKWISE_90);var box=there.getShape(h.getLevel(),BlockPos.ZERO).bounds();
+        if(drawn(there)!=90||Math.abs(box.minZ-1/16D)>.01||Math.abs(box.minX-6/16D)>.01)wrong.add("the candle on a booth's table, drawn turned by "+drawn(there)+", at "+box);
+        h.assertTrue(wrong.isEmpty(),wrong.size()+" lie as they lay at home: "+String.join("; ",wrong));h.succeed();
+    }
+    /** By how much the picture of this state is turned, as its file says. */
+    private static int drawn(BlockState s){var one=look(s);return one.has("y")?one.get("y").getAsInt():0;}
+    private static String picture(BlockState s){return look(s).get("model").getAsString();}
+    private static JsonObject look(BlockState s){
+        var id=BuiltInRegistries.BLOCK.getKey(s.getBlock());var key=new ArrayList<String>();for(var q:s.getProperties())key.add(q.getName()+"="+named(q,s,0));key.sort(Comparator.naturalOrder());
+        try(var in=TheOldestHouse.class.getResourceAsStream("/assets/"+id.getNamespace()+"/blockstates/"+id.getPath()+".json")){
+            var one=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("variants").get(String.join(",",key));
+            return (one.isJsonArray()?one.getAsJsonArray().get(0):one).getAsJsonObject();
+        }catch(java.io.IOException e){throw new IllegalStateException(id.toString(),e);}
+    }
+    private static <V extends Comparable<V>> String named(Property<V> q,BlockState s,int none){return q.getName(s.getValue(q));}
 
     /**
      * Whoever turns back without having gone in is before the door they came by again after six blocks, where they would be had they walked there. Where that hall has a hole they had walked on a floor that is only laid behind the next door,
@@ -211,6 +269,80 @@ public final class DoorstepTests {
             if(++n[2]<40&&p[0].isAlive())return;
             if(!p[0].isAlive()||p[0].getY()<d.lower.getY()-3.3)wrong.add(id+": set over a drop, "+(p[0].isAlive()?"alive":"dead")+" at "+from(p[0].position(),d.lower)+" from the door");
             gone(f,p[0]);p[0]=null;now[0]=null;
+        });
+    }
+    /**
+     * 0.4.855: whoever steps back out through the doorway is right before the door they had come by. Behind the deep header tanks that is over a pit, and a friend on the landing may have let its platform down meanwhile: they were set
+     * over a drop of five. They come out on the near side of it.
+     */
+    @GameTest(template="empty",batch="doorstep_over",timeoutTicks=4000) public static void whoeverStepsBackOutHasGroundUnderThemWhereThePlatformIsDown(GameTestHelper h){
+        var id="header_tanks/far";var to=LabyrinthPlace.SERVICE_LIFT;var f=fixture(h,List.of(to,of(id)));var server=f.in.getServer();var l=f.level(to);var tb=f.base(to);ServerPlayer[] p={null};int[] n={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{for(var place:List.of(to,of(id)))h.assertTrue(LabyrinthBuilder.buildOne(server,place),"built: "+place);
+                var d=f.data().door(id);var from=f.level(of(id));h.assertTrue(drop(from,Vec3.atBottomCenterOf(d.lower.relative(d.facing)))>4,"the far platform is down");LabyrinthDoors.layBehind(from,d,l,f.data().door(to.entryDoorId()),to,null);
+                p[0]=reader(h,f,"over_the_pit");f.data().pushReturn(p[0].getUUID(),new LabyrinthData.Waypoint(from.dimension(),Vec3.atBottomCenterOf(d.lower),d.facing.toYRot(),true));SharedDoorTests.put(p[0],l,Vec3.atBottomCenterOf(tb.offset(0,0,-1)));})
+            .thenExecuteFor(10,()->stand(p[0])).thenExecute(()->Hand.on(h,p[0],f.data().door(to.entryDoorId()).lower,"the door they have come in by"))
+            .thenWaitUntil(()->{var d=f.data().door(id);boolean home=p[0].position().distanceToSqr(Vec3.atCenterOf(d.lower))<200;if(!home){h.assertTrue(++n[0]<80,"they are never back in the tanks: "+from(p[0].position(),tb));Leap.keys(p[0],0,true,false);}h.assertTrue(home,"on their way out through the doorway");})
+            .thenExecuteFor(40,()->stand(p[0])).thenExecute(()->{var d=f.data().door(id);h.assertTrue(p[0].isAlive()&&p[0].getY()>d.lower.getY()-1,"back from the door they stand on solid ground: "+from(p[0].position(),d.lower)+" from it");}).thenSucceed();
+    }
+    /**
+     * 0.4.855: nothing is laid farther down than the floor, and where a hall has a well, a ditch or an edge before its door, whatever lay there already was left: squares of the floors of other halls. What is laid there is a floor of that
+     * hall's own, whichever had been laid there before it.
+     */
+    @GameTest(template="empty",batch="doorstep_well",timeoutTicks=6000) public static void noOtherHallsFloorShowsWhereOneHasAWell(GameTestHelper h){
+        var doors=List.of("atrium_hall/balcony","state_route/onward","tall_grass/onward","spiral_walkway/far","counting_stair/landing_7","tether/onward","flooded_passage/far","plain/onward");var before=List.of("folding_room/far","turning_stair/far");
+        var into=List.of(LabyrinthPlace.SERVICE_LIFT,LabyrinthPlace.YARD_DITCH);var places=new ArrayList<>(into);for(var d:before)places.add(of(d));for(var d:doors)places.add(of(d));
+        var f=fixture(h,places);var server=f.in.getServer();var wrong=new ArrayList<String>();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{for(var place:places)h.assertTrue(LabyrinthBuilder.buildOne(server,place),"built: "+place);}).thenExecute(()->{
+            for(var to:into)for(var id:doors){
+                var entry=f.data().door(to.entryDoorId());var l=f.level(to);var laid=new ArrayList<List<BlockState>>();
+                for(var other:before){
+                    for(var one:List.of(other,id))LabyrinthDoors.layBehind(f.level(of(one)),f.data().door(one),l,entry,to,null);
+                    var rows=new ArrayList<BlockState>();for(int k=0;k<=16;k++)for(int s=-7;s<=7;s++)rows.add(l.getBlockState(entry.lower.offset(s,-1,k)));
+                    laid.add(rows);
+                }
+                int differ=0,strange=0;var kinds=new TreeSet<String>();
+                // All that stands in that hall, and as far under its floor as somebody sees.
+                var own=new java.util.HashSet<net.minecraft.world.level.block.Block>();var d=f.data().door(id);var from=f.level(of(id));var side=d.facing.getClockWise();
+                for(int k=0;k<=16;k++)for(int s=-7;s<=7;s++)for(int y=-9;y<=0;y++)own.add(from.getBlockState(d.lower.relative(d.facing,k).relative(side,s).above(y)).getBlock());
+                for(int i=0;i<laid.get(0).size();i++){
+                    if(laid.get(0).get(i)!=laid.get(1).get(i)){differ++;for(var rows:laid)kinds.add(BuiltInRegistries.BLOCK.getKey(rows.get(i).getBlock()).getPath());}
+                    else if(to==LabyrinthPlace.SERVICE_LIFT&&!own.contains(laid.get(0).get(i).getBlock())){strange++;kinds.add(BuiltInRegistries.BLOCK.getKey(laid.get(0).get(i).getBlock()).getPath());}
+                }
+                if(differ+strange>0)wrong.add(id+" behind "+to.id()+"'s door: "+differ+" squares of another hall's floor, "+strange+" of what that hall has nowhere, "+kinds);
+            }
+            h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join("; ",wrong));
+        }).thenSucceed();
+    }
+    /**
+     * 0.4.855: gravel and sand lie on the ground they have at home. Behind the way in to many places out of doors there is none, and it fell away a moment after it had been laid there, with whoever had come by that hall.
+     */
+    @GameTest(template="empty",batch="doorstep_gravel",timeoutTicks=12000) public static void nobodyFallsWithAFloorOfGravel(GameTestHelper h){
+        var doors=List.of("yard_flood/far","yard_storm_field/far","yard_turnaround/far","yard_long_drive/far");var stories=List.of("camp_blood/onward","state_route/onward","growing_things/onward","plain/onward","shallows/onward","preserved_cave/onward");
+        var to=LabyrinthPlace.YARD_DITCH;var places=new ArrayList<LabyrinthPlace>(List.of(to));for(var d:doors)places.add(of(d));for(var d:stories)places.add(of(d));
+        var f=fixture(h,places);var server=f.in.getServer();var l=f.level(to);var b=f.base(to);var wrong=new ArrayList<String>();var all=new ArrayDeque<Crossing>();var left=new ArrayDeque<>(stories);
+        ServerPlayer[] p={null};Crossing[] now={null};String[] laid={null};int[] n={0,0,0};boolean[] built={false};var floor=new ArrayList<BlockPos>();
+        h.onEachTick(()->{
+            if(!f.chunks.ready())return;
+            if(!built[0]){built[0]=true;for(var place:places)h.assertTrue(LabyrinthBuilder.buildOne(server,place),"built: "+place);
+                // Right before the door, and on the gravel nearest to it from which a hand gets to the door.
+                p[0]=reader(h,f,"gravel_looks");for(var id:doors){var d=f.data().door(id);var from=f.level(of(id));all.add(new Crossing(id,Vec3.atBottomCenterOf(d.lower.relative(d.facing)),0,to));Vec3 on=null;
+                    for(int away=1;away<=4&&on==null;away++)for(int aside:new int[]{0,1,-1,2,-2,3,-3})if(on==null){var at=d.lower.relative(d.facing,away).relative(d.facing.getClockWise(),aside);if(!(from.getBlockState(at.below()).getBlock() instanceof Fallable)||!from.noCollision(p[0].getDimensions(p[0].getPose()).makeBoundingBox(Vec3.atBottomCenterOf(at))))continue;
+                        SharedDoorTests.put(p[0],from,Vec3.atBottomCenterOf(at));if(handle(p[0],d)!=null)on=Vec3.atBottomCenterOf(at);}
+                    if(on!=null){all.add(new Crossing(id,on,0,to));n[2]++;}}
+                h.assertTrue(n[2]>=2,"doors that somebody opens from the gravel: "+n[2]);gone(f,p[0]);p[0]=null;return;}
+            if(now[0]==null&&laid[0]==null){
+                if(all.isEmpty()&&left.isEmpty()){h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong of "+n[0]+": "+String.join("; ",wrong));h.succeed();return;}
+                n[0]++;n[1]=0;floor.clear();
+                if(!all.isEmpty()){var c=now[0]=all.poll();var d=SharedDoorTests.sends(f,c.door,to);p[0]=reader(h,f,"gravel_"+n[0]);SharedDoorTests.put(p[0],f.level(of(c.door)),c.at);Hand.on(h,p[0],handle(p[0],d),c.door);}
+                else{var id=laid[0]=left.poll();LabyrinthDoors.layBehind(f.level(of(id)),f.data().door(id),l,f.data().door(to.entryDoorId()),to,null);}
+                for(int x=-7;x<=7;x++)for(int z=1;z<=17;z++)if(l.getBlockState(b.offset(x,-1,z)).isCollisionShapeFullBlock(l,b.offset(x,-1,z)))floor.add(b.offset(x,-1,z));
+                return;}
+            if(p[0]!=null)stand(p[0]);
+            if(++n[1]<60&&(p[0]==null||p[0].isAlive()))return;
+            var what=now[0]==null?laid[0]:now[0].door+", opened from "+from(now[0].at,f.data().door(now[0].door).lower);
+            if(p[0]!=null){judge(l,b,p[0],what+": whoever opened it",wrong);gone(f,p[0]);p[0]=null;}
+            long fell=floor.stream().filter(at->l.getBlockState(at).getCollisionShape(l,at).isEmpty()).count();if(fell>0)wrong.add(what+": "+fell+" squares of the floor fell away");
+            now[0]=null;laid[0]=null;
         });
     }
     private static double drop(ServerLevel l,Vec3 at){return -Entity.collideBoundingBox(null,new Vec3(0,-100,0),new AABB(at.x-.3,at.y,at.z-.3,at.x+.3,at.y+1.8,at.z+.3),l,List.of()).y;}

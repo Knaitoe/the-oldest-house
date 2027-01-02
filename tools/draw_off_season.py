@@ -1491,6 +1491,7 @@ def files():
         if name in ANIMATED:
             for v in range(len(weights)):
                 out[f'textures/block/off_season/{name}_{v}.png.mcmeta'] = ANIMATED[name]
+    looks.laid(out, 'off_season_runner')
     for name, tex in STAIRS.items():
         t = {k: P + v for k, v in tex.items()}
         for suffix, parent in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')):

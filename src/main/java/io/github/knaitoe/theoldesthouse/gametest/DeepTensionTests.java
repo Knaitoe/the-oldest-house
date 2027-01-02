@@ -27,6 +27,7 @@ public final class DeepTensionTests {
     @AfterBatch(batch="deep_tension_pit") public static void pitDone(ServerLevel l){close();}
     @AfterBatch(batch="deep_tension_pit_old") public static void oldPitDone(ServerLevel l){close();}
     @AfterBatch(batch="deep_tension_springs") public static void springsDone(ServerLevel l){close();}
+    @AfterBatch(batch="deep_tension_door") public static void doorDone(ServerLevel l){close();}
     private static void close(){DeepTensionRooms.clearAll();if(active!=null){active.close();active=null;}}
     private static LiteraryTests.Fixture fixture(GameTestHelper h){
         active=new LiteraryTests.Fixture(h);var bounds=LabyrinthPlaces.slotBounds(active.origin,DeepTensionRooms.PLACE);
@@ -85,6 +86,19 @@ public final class DeepTensionTests {
                 h.assertTrue(TensionBlock.is(l.getBlockState(b.offset(0,-1,-38)),TensionBlock.Kind.PLATFORM)&&DeepTensionRooms.raised(l),"paying out afterwards leaves the caught platform up");
                 h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==witnesses,"the mechanical passage grants no story credit");
             }).thenSucceed();
+    }
+
+    /** 0.4.855: once the door in the middle is held, a hand got to the far door from down in the last pit. It opened, and nobody had to draw the last pin. */
+    @GameTest(template="empty",batch="deep_tension_door",timeoutTicks=3000)
+    public static void theLastDoorOpensOnlyWithThePlatformUp(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var place=DeepTensionRooms.PLACE;var to=LabyrinthPlace.SERVICE_LIFT;var b=f.base(place);var wrong=new java.util.ArrayList<String>();var slot=LabyrinthPlaces.slotBounds(f.origin,to);
+        f.chunks.hold(l,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));var p=reader(h,f,"cable_short_cut");var door=b.offset(PuzzleRooms.farDoor(place));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+                for(var one:java.util.List.of(place,to))h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),one),"built: "+one);SharedDoorTests.sends(f,place.id()+"/far",to);
+                wheel(p,l,b,DeepTensionRooms.ENTRY,4);wheel(p,l,b,DeepTensionRooms.MIDDLE,2);h.assertTrue(DeepTensionRooms.doorOpen(l,b)&&!DeepTensionRooms.raised(l),"the middle door is held, and the last platform is down");
+                HeaderTankTests.shut(h,p,b,door,.5,-2,-37.5,"from down on the platform","no floor",wrong);HeaderTankTests.shut(h,p,b,door,2.5,-3,-35.5,"from the floor of the pit","no floor",wrong);
+                wheel(p,l,b,DeepTensionRooms.FAR,2);h.assertTrue(DeepTensionRooms.raised(l),"the last pin is free");stand(p,l,b,.5,0,-37.5);Hand.on(h,p,door,"the far door, with the platform up");})
+            .thenIdle(30).thenExecute(()->{if(PuzzleRooms.at(p)==place)wrong.add("with the platform up the door does not open");h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join("; ",wrong));}).thenSucceed();
     }
 
     @GameTest(template="empty",batch="deep_tension_safety",timeoutTicks=2400)

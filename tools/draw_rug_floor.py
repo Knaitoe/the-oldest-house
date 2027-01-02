@@ -9,6 +9,8 @@ red one with a border of flowers, a brown one in stripes, and two plain ones, gr
 
 0.4.850: the rug of the manor's study, in either of its colorings, lies in the boards under the armchair and the barrel that stand on it. Its
 pictures are drawn by tools/draw_manor_rugs.py.
+
+0.4.855 (docs/LAID_THE_RIGHT_WAY_0_4_855.md): each of them lies any of the four ways. The brown one's ends are woven otherwise than its sides.
 """
 import random
 
@@ -34,6 +36,17 @@ FLOWER = ('...l....',
           '.p.h.p..',
           '..p.p..l',
           '...l....')
+
+
+WAYS = ('north', 'east', 'south', 'west')
+
+
+def come_to(part, quarters):
+    """Where a piece of a rug is once the whole rug has been turned by so many quarters."""
+    if part == 'center':
+        return part
+    sides = {WAYS[(WAYS.index(side) + quarters) % 4] for side in part.split('_')}
+    return '_'.join(side for side in ('north', 'south', 'east', 'west') if side in sides)
 
 
 def rim(x, y):
@@ -116,8 +129,10 @@ def data():
         for part, sides in SIDES.items():
             out[f'models/block/rug_{name}_{part}.json'] = {'parent': f'{NS}block/woven_rug/floor_{sides}', 'textures': {
                 'rug': f"{NS}block/{name.replace('study', 'study_rug')}", 'floor': 'minecraft:block/oak_planks'}}
-    out['blockstates/rug_floor.json'] = {'variants': {f'rim={part},tone={name}': {'model': f'{NS}block/rug_{name}_{part}'} for name in (*LAID, *STUDY) for part in
-                                                      ('center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west')}}
+    # 0.4.855: a rug turned with its hall is the same rug, each piece in the place it has come to and turned as the whole is.
+    out['blockstates/rug_floor.json'] = {'variants': {
+        f'laid={way},rim={come_to(part, i)},tone={name}': {'model': f'{NS}block/rug_{name}_{part}', **({'y': 90 * i} if i else {})} for name in (*LAID, *STUDY) for i, way in enumerate(WAYS) for part in
+        ('center', 'north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west')}}
     return out
 
 

@@ -882,6 +882,7 @@ def main():
     looks.looks(images, data, 'waxworks_plaster', 'block/waxworks_plaster', 40, [(plaster(1), 1)], looks.EVERY_WAY)
     looks.looks(images, data, 'waxworks_lino', 'block/waxworks_lino', 1, [(lino(1), 1), (lino(2), 1)])
     looks.looks(images, data, 'waxworks_tile', 'block/waxworks_tile', 1, [(ceiling_tile(1), 1), (ceiling_tile(2), 1)])
+    looks.laid(data, 'waxworks_runner')
     models = fitting_models()
     for kind in KINDS:
         for stage in range(STAGES.get(kind, 1)):

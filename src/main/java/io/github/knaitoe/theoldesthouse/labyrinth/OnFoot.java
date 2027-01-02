@@ -48,10 +48,25 @@ public final class OnFoot {
     static int steps(BlockGetter level,BoundingBox within,Predicate<BlockPos> shut,Predicate<Spot> wanted,int most,BlockPos... cells){
         var ways=new OnFoot(level,within,shut);var at=ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cells);return at!=null&&wanted.test(at)?ways.steps(at):-1;
     }
-    /** 0.4.854: the spots somebody who stands in one of these cells goes by to one that is wanted, that one first and where they stand last; none if they do not get to one. */
-    static List<Spot> way(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,BlockPos... cells){
-        var ways=new OnFoot(level,within,at->false);var out=new ArrayList<Spot>();var at=ways.walk(wanted,cells);
-        while(at!=null){out.add(at);var before=ways.from.get(at);at=before.equals(at)?null:before;}return out;
+    /** One step of a way: where somebody stands, and how high their feet come there, with the jump if it takes one. */
+    record Step(Spot at,double high){}
+    /** 0.4.854: the steps somebody who stands in one of these cells goes by to a spot that is wanted, that one first and where they stand last; none if they do not get to one. */
+    static List<Step> way(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,BlockPos... cells){
+        var ways=new OnFoot(level,within,at->false);var out=new ArrayList<Step>();double high=Double.NEGATIVE_INFINITY;
+        for(var at=ways.walk(wanted,cells);at!=null;){
+            var before=ways.from.get(at);boolean first=before.equals(at);double here=first?at.y:ways.high(before,at);
+            out.add(new Step(at,Math.max(high,here)));high=here;at=first?null:before;
+        }
+        return out;
+    }
+    /** How high their feet come on the way from one spot to the next: 0.4.855, over a rail it is the jump, and under a low ceiling there is none. */
+    private double high(Spot one,Spot next){
+        var side=Direction.fromDelta(next.x-one.x,0,next.z-one.z);
+        if(side!=null)for(double lift:lifts(one,side)){
+            if(!free(body(one.x+.5,one.y+lift,one.z+.5).expandTowards(side.getStepX(),0,side.getStepZ())))continue;
+            double y=floor(next.x,one.y+lift,next.z);if(!Double.isNaN(y)&&spot(next.x,y,next.z).equals(next))return one.y+lift;
+        }
+        return Math.max(one.y,next.y);
     }
     /** Whether whoever stands in this cell is shut in: they get to no more than {@code most} spots, and none of those is wanted. */
     static boolean shutIn(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,int most,BlockPos cell){

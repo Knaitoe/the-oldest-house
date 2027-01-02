@@ -57,7 +57,8 @@ public final class VignetteInteriorBlock extends HorizontalDirectionalBlock {
  @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return shape(s);}
  @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return s.getValue(KIND).surface()?Shapes.block():Shapes.empty();}
  @Override protected boolean propagatesSkylightDown(BlockState s,BlockGetter l,BlockPos p){return !s.getValue(KIND).surface();}
- @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
+ /** 0.4.855: which row of the workshop's tall window a pane is in is kept as its side, and that stays what it is however the window is turned. */
+ @Override protected BlockState rotate(BlockState s,Rotation r){return s.getValue(KIND)==Kind.WORKSHOP_PANES?s:s.setValue(FACING,r.rotate(s.getValue(FACING)));}
  @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
  @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos at,Player p,BlockHitResult hit){return interact(l,at,p);}
  /** Ordinary production use, also exercised directly by the native test. */

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "laid=north": {
       "model": "the_oldest_house:block/hall_laundry_ceiling"
+    },
+    "laid=east": {
+      "model": "the_oldest_house:block/hall_laundry_ceiling",
+      "y": 90
+    },
+    "laid=south": {
+      "model": "the_oldest_house:block/hall_laundry_ceiling",
+      "y": 180
+    },
+    "laid=west": {
+      "model": "the_oldest_house:block/hall_laundry_ceiling",
+      "y": 270
     }
   }
 }

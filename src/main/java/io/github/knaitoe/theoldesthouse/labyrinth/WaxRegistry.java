@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.LaidBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -25,7 +26,7 @@ public final class WaxRegistry {
      * panelling and their wallpaper above it, the parquet, the corridor's runner, its plaster ceiling. Behind all of it, the brick.
      */
     public static final java.util.List<String> MATERIAL_NAMES=java.util.List.of("block","lino","tile","panel","paper","parquet","runner","plaster","brick");
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("waxworks_"+name,fixed(switch(name){case "lino","tile","plaster"->Blocks.SMOOTH_STONE;case "panel","parquet"->Blocks.DARK_OAK_PLANKS;case "runner"->Blocks.RED_WOOL;case "brick"->Blocks.BRICKS;default->Blocks.WHITE_CONCRETE;})));}
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerBlock("waxworks_"+name,p->name.equals("runner")?new LaidBlock(p):new Block(p),fixed(switch(name){case "lino","tile","plaster"->Blocks.SMOOTH_STONE;case "panel","parquet"->Blocks.DARK_OAK_PLANKS;case "runner"->Blocks.RED_WOOL;case "brick"->Blocks.BRICKS;default->Blocks.WHITE_CONCRETE;})));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<WaxBlock>> FITTING_TYPE=CODECS.register("waxworks_fitting",()->WaxBlock.CODEC);
     public static final DeferredBlock<WaxBlock> FITTING=BLOCKS.registerBlock("waxworks_fitting",WaxBlock::new,fixed(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(WaxBlock::light));

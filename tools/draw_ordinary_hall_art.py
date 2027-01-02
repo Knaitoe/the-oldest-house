@@ -1230,6 +1230,7 @@ def main():
     laid('cistern_wall', 18, [(ashlar(3925, ASHLAR, run), 1) for run in (1, 2, 3, 4)])
     looks.turned(data, 'hall_cistern_under')
     laid('stacks_floor', 7, [(floorboards(3931, OLD_BOARD, 14, ends), 1) for ends in (((3, 4),), ((1, 11),), ((0, 7), (2, 13)))])
+    looks.laid(data, *(f'hall_{name}' for name in ('bedroom_runner', 'bedroom_floor', 'stacks_floor', 'stacks_ceiling', 'atrium_deck', 'laundry_ceiling', 'stair_worn')))
     for key, im in images.items():
         path = A / 'textures/block/ordinary_hall' / f'{key}.png'
         if check:

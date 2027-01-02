@@ -18,6 +18,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class OctoberFollowupTests {
     private static LiteraryTests.Fixture active;
     @AfterBatch(batch="hotel2170488") public static void hotelDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="hotel217_carpet0855") public static void carpetDone(ServerLevel ignored){close();}
     @AfterBatch(batch="mirror_idle0488") public static void mirrorDone(ServerLevel ignored){close();}
     @AfterBatch(batch="mirror_restart0830") public static void restartDone(ServerLevel ignored){close();}
     /**
@@ -66,6 +67,30 @@ public final class OctoberFollowupTests {
             f.in.setBlock(room,f.in.getBlockState(room).setValue(DoorBlock.OPEN,false),3);f.in.setBlock(room.above(),f.in.getBlockState(room.above()).setValue(DoorBlock.OPEN,false),3);
             reader.gameMode.useItemOn(reader,f.in,reader.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(room.getCenter().add(.5,0,0),Direction.EAST,room,false));
             h.assertTrue(f.in.getBlockState(room).getValue(DoorBlock.OPEN),"the made bedroom's native door also opens normally");
+        }).thenSucceed();
+    }
+    /**
+     * 0.4.855: whoever opens 217 from across the corridor is set down right before it in the hotel, where the other wall is nearer. The square of carpet there was in the way of their feet, a sixteenth of a block high, and was taken out
+     * of the corridor for everybody.
+     */
+    @GameTest(template="empty",batch="hotel217_carpet0855",timeoutTicks=2400)
+    public static void whoeverOpens217FromAcrossTheCorridorStandsOnItsCarpet(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var hallway=LabyrinthPlace.HOTEL_HALLWAY;var b=f.base(hallway);var hotel=f.base(LabyrinthPlace.HOTEL);
+        f.built.add(hallway);f.built.add(LabyrinthPlace.HOTEL);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,hallway).inflate(2));f.chunks.hold(f.in,IndianLakeRooms.bounds(hotel,LabyrinthPlace.HOTEL));
+        LabyrinthLoops.buildHallway(f.in,b,hallway);HotelRooms.build(f.in,hotel,LabyrinthPlace.HOTEL);LabyrinthBuilder.registerDoors(f.data(),hallway,b);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.HOTEL,hotel);
+        var reader=f.player("room217_across",hallway);var carpet=hotel.offset(HotelRooms.ROOM_DOOR).relative(Direction.EAST);
+        var sequence=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native corridor and hotel sections are ready"))
+            .thenExecute(()->{var at=b.offset(LabyrinthLoops.periodOrigin(1));reader.moveTo(at.getX()+.5,at.getY(),at.getZ()-4.5);LabyrinthDoors.tickPlayer(reader,f.origin);});
+        for(int lap=0;lap<8;lap++)sequence.thenExecute(()->{var at=b.offset(LabyrinthLoops.periodOrigin(2));reader.moveTo(at.getX()+.5,at.getY(),at.getZ()-4.5);LabyrinthDoors.tickPlayer(reader,f.origin);}).thenIdle(2);
+        sequence.thenExecute(()->{
+            var lower=b.offset(LabyrinthLoops.roomDoor(0,0));h.assertTrue(LabyrinthLoops.roomNumberAt(reader,b,lower)==217,"the door shows 217");
+            h.assertTrue(f.in.getBlockState(carpet).is(HouseBlocks.HOTEL_CARPET.get()),"there is carpet before 217");
+            // As far from it as the corridor is wide.
+            double away=1.5;while(away<4&&f.in.noCollision(reader,reader.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(Vec3.atBottomCenterOf(lower).add(away+.02,.0625,0))))away+=.02;
+            reader.moveTo(lower.getX()+.5+away,lower.getY()+.0625,lower.getZ()+.5);h.assertTrue(away>3&&f.in.noCollision(reader),"they stand against the other wall, "+away+" from it");Hand.on(h,reader,lower,"217 from across the corridor");
+            h.assertTrue(HotelVignette.inside(reader,LabyrinthPlace.HOTEL),"they are in the hotel, before its own 217");
+            h.assertTrue(f.in.getBlockState(carpet).is(HouseBlocks.HOTEL_CARPET.get()),"the carpet before it is there still: "+f.in.getBlockState(carpet));
+            h.assertTrue(f.in.noCollision(reader)&&Math.abs(reader.getY()-carpet.getY()-.0625)<.01,"and they stand on it: "+(reader.getY()-carpet.getY()));
         }).thenSucceed();
     }
     @GameTest(template="empty",batch="mirror_idle0488",timeoutTicks=2400)

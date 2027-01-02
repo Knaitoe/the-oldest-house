@@ -152,7 +152,7 @@ public final class HouseBlocks {
     public static final DeferredBlock<Block> LIFE_MOTHER_PAPER=life("mother_paper",Blocks.WHITE_CONCRETE);
     public static final DeferredBlock<Block> LIFE_MOTHER_CARPET=life("mother_carpet",Blocks.PINK_WOOL);
     public static final DeferredBlock<Block> LIFE_HALL_PAPER=life("hall_paper",Blocks.WHITE_CONCRETE);
-    public static final DeferredBlock<Block> LIFE_HALL_RUNNER=life("hall_runner",Blocks.RED_WOOL);
+    public static final DeferredBlock<Block> LIFE_HALL_RUNNER=BLOCKS.registerBlock("life_hall_runner",LaidBlock::new,BlockBehaviour.Properties.ofFullCopy(Blocks.RED_WOOL).noLootTable());
     public static final DeferredBlock<Block> LIFE_STAR_CEILING=life("star_ceiling",Blocks.BLUE_CONCRETE);
 
     private static DeferredBlock<Block> life(String id, Block like) {

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.LaidBlock;
 import java.util.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -22,7 +23,7 @@ public final class HallRegistry {
         for(String name:NAMES){
             var like=name.startsWith("floor")||name.equals("skirting")?Blocks.SPRUCE_PLANKS:name.equals("ceiling")?Blocks.WHITE_CONCRETE:Blocks.WHITE_TERRACOTTA;
             var properties=fixed(like);if(name.startsWith("window"))properties=properties.sound(SoundType.GLASS);
-            SURFACES.put(name,BLOCKS.registerSimpleBlock("hall_"+name,properties));
+            SURFACES.put(name,BLOCKS.registerBlock("hall_"+name,p->name.startsWith("floor")?new LaidBlock(p):new Block(p),properties));
         }
     }
     /** 0.4.374, the texture pass's second release (docs/TEXTURE_PASS_STONE_0_4_374.md): the stone halls' own surfaces (tools/draw_stone_hall_art.py). */

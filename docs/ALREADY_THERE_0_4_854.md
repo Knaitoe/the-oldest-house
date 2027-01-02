@@ -7,7 +7,7 @@ a room and not its middle. Most of it held. This is what did not, and what came 
 ## Behind a door that others come through
 
 Behind the door of a place lies the hall its reader came from. It is laid there as they come in, and laid anew for [each friend who comes by another hall](SHARED_DOORS_0_4_41.md). Whoever was standing in it already kept the
-cells they touched and no more: somebody who had stepped a few blocks aside was walled in when a friend came by a narrower one. They keep their way to the door now. No floor is taken from it, and nothing higher than a
+cells they touched and no more: somebody who had stepped a few blocks aside was walled in when a friend came by a narrower one. They keep their way to the door now, and [since 0.4.855](LAID_THE_RIGHT_WAY_0_4_855.md) from up a stair of that hall as well. No floor is taken from it, and nothing higher than a
 rug is set into what is open. An animal that was told to wait there keeps its way as well, and so does Hillary, who is somebody's as soon as they have petted her. And where two friends open two halls' doors into the
 same place in the same moment, neither comes out in the other's wall.
 
@@ -21,7 +21,7 @@ twelve of the 309 doors that lead on can be opened from lower than that: from th
 and jump out of it again. Out of doors there is nothing under it, and they fell to their death. Now they stand on it, and where there is no room for them there, right before the door.
 
 All 309 doors were asked, from every spot from which a hand reaches them, once with a hall of the House behind them and once with a place out of doors. Of 26,264 landings 25,725 are exactly what they were, 512 are on the floor and not in it, and 27
-are right before the door. Nobody is in a wall, or over a drop.
+are right before the door. Nobody is in a wall, or over a drop. That was asked at the moment they land: [a floor of gravel](LAID_THE_RIGHT_WAY_0_4_855.md) still fell away a moment later, until 0.4.855.
 
 On the way back there was something like it. Whoever opens a hall's far door, turns around behind the next one without going in, and walks six blocks back, is in the hall itself again, at the same spot. At seventeen doors of
 halls, the [rising stair's](RISING_STAIR_0_4_387.md) and the [spiral walkway's](SPIRAL_WALKWAY_LADDERS_0_4_308.md) among them, that spot could hang over a drop, up to nineteen blocks deep. They are right before the door now.
@@ -35,7 +35,7 @@ of the room, and nobody got past it there: there was only the way back. The far 
 
 Behind a door that looks another way a hall is laid turned, and what stands in it is turned with it. Nineteen kinds of the House's own pieces went on looking the way they had looked at home: the counters, the sink and the stove of
 [the familiar kitchen](FAMILIAR_ROOM_0_4_232.md) behind its side door, the sheets on their lines behind [the laundry's](LAUNDRY_CORRIDOR_0_4_390.md), the crib and the wardrobe of [the child's room](CHILD_ROOM_0_4_74.md), the clock in
-the doubled rooms. The fours painted beside the landing doors of the counting stair stood edge-on. They turn with their hall now.
+the doubled rooms. The fours painted beside the landing doors of the counting stair stood edge-on. They turn with their hall now, and since 0.4.855 [rugs, runners and the lines of a road](LAID_THE_RIGHT_WAY_0_4_855.md) do as well.
 
 ## Held fast, and smothered
 

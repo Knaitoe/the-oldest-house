@@ -41,6 +41,21 @@ def turned(data, *blocks):
         states[''] = [{**states[''], **({'y': y} if y else {})} for y in EVERY_WAY]
 
 
+def laid(data, *blocks):
+    """0.4.855: what runs one way, a runner between its borders or a floor of boards, lies the way the game says it was laid (LaidBlock), so that it still runs
+    along its hall where that is laid behind a door that looks another way. Comes last: it turns every look the block has."""
+    for block in blocks:
+        states = data[f'blockstates/{block}.json']['variants']
+        assert list(states) == [''], (block, list(states))
+        every = states.pop('')
+        for i, way in enumerate(('north', 'east', 'south', 'west')):
+            now = []
+            for one in every if isinstance(every, list) else [every]:
+                one = {**one, 'y': (one.get('y', 0) + 90 * i) % 360}
+                now.append(one if one['y'] else {k: v for k, v in one.items() if k != 'y'})
+            states[f'laid={way}'] = now if isinstance(every, list) else now[0]
+
+
 # The marks. Each is laid over a copy of the picture and lies wholly inside it: one that ran out over the edge would be cut off there by a neighbor.
 
 def _rgb(c):

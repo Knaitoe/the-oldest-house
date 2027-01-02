@@ -9,6 +9,7 @@ west), and the blocks' names. --check verifies everything written.
 from pathlib import Path
 import argparse
 import json
+import looks
 import random
 from PIL import Image
 
@@ -321,6 +322,7 @@ def files():
                 out[f'models/block/hall_{name}_{k}.json'] = cube(f'{tex}_{k}')
             variant = [{'model': model, 'weight': often}] + [{'model': model + f'_{k}', 'weight': 1} for k in range(1, more + 1)]
         out[f'blockstates/hall_{name}.json'] = {'variants': {'': variant}}
+    looks.laid(out, *(f'hall_{name}' for name, _, _ in BLOCKS if name.startswith('floor')))
     return out
 
 

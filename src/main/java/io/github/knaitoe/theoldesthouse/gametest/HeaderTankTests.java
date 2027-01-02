@@ -194,6 +194,47 @@ public final class HeaderTankTests {
             .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.FAR)>=HeaderTanks.FAR.lowest(),"the far platform comes up once more"));
         Afoot.walk(h,seq,"over the far platform",()->new Afoot(who[0],b).to(.5,0,-9.5).to(.5,-1,-12.6)).thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"and they are across")).thenSucceed();
     }
+    /**
+     * 0.4.855: the platform is to carry one to the doorway, and a hand got to the door over the pit from down on the low one: it opened, and the riddle was left behind unsolved. Nor does it open past a platform that has ridden up
+     * across its foot. Level with the gallery it does.
+     */
+    @GameTest(template="empty",batch="header_tank_door",timeoutTicks=4000)
+    public static void theDoorOverThePitOpensOnlyWithThePlatformBeforeIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.EARLY;var to=LabyrinthPlace.SERVICE_LIFT;var b=f.base(place);var l=f.in;hold(f,place);hold(f,to);var pit=HeaderTanks.EARLY_PIT;var wrong=new java.util.ArrayList<String>();
+        var p=NativeTestPlayers.survival(h,"tank_short_cut");f.players.add(p);p.setNoGravity(true);var valve=b.offset(HeaderTanks.EARLY_VALVE);var far=b.offset(PuzzleRooms.farDoor(place));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+                for(var one:java.util.List.of(place,to))h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),one),"built: "+one);SharedDoorTests.sends(f,place.id()+"/far",to);
+                shut(h,p,b,far,.5,top(l,b,pit),-7.5,"from down on the low platform","no floor",wrong);stand(p,l,b,3.5,0,-2.5);press(l,p,valve);press(l,p,valve);})
+            .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,pit)==2,"the platform comes up")).thenExecute(()->{
+                press(l,p,valve);shut(h,p,b,far,.5,top(l,b,pit)+1.2,-7.5,"at the top of a jump, two below the gallery","no floor",wrong);stand(p,l,b,3.5,0,-2.5);press(l,p,valve);})
+            .thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,pit)==pit.max(),"it rides past the gallery")).thenExecute(()->{
+                press(l,p,valve);shut(h,p,b,far,.5,top(l,b,pit),-6.5,"from the platform that has ridden past","across the foot",wrong);
+                stand(p,l,b,3.5,0,-2.5);h.assertTrue(press(l,p,b.offset(HeaderTanks.EARLY_PUMP))&&HeaderTanks.level(l,b,pit)==4,"a stroke of the pump brings it level");stand(p,l,b,.5,0,-5.6);Hand.on(h,p,far,"the far door, level with the gallery");})
+            .thenIdle(30).thenExecute(()->{if(PuzzleRooms.at(p)==place)wrong.add("level with the gallery the door does not open");if(!PuzzleRooms.solved(f.data(),place))wrong.add("they have gone through by the platform, and the room does not count as solved");h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join("; ",wrong));}).thenSucceed();
+    }
+    @AfterBatch(batch="header_tank_door") public static void theDoorOverThePitOpensOnlyWithThePlatformBeforeItDone(ServerLevel l){done(l);}
+    /** 0.4.855: and in the deep rooms, once the water has been run only part of the way across. */
+    @GameTest(template="empty",batch="header_tanks_door",timeoutTicks=9600)
+    public static void theLastDoorOpensOnlyWithTheFarPlatformBeforeIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=HeaderTanks.DEEP;var to=LabyrinthPlace.SERVICE_LIFT;var b=f.base(place);var l=f.in;hold(f,to);var wrong=new java.util.ArrayList<String>();var who=new ServerPlayer[1];
+        var far=b.offset(PuzzleRooms.farDoor(place));var transfer=b.offset(HeaderTanks.TRANSFER_AT);
+        turned(h,f,who,"tanks_short_cut").thenWaitUntil(()->h.assertTrue(HeaderTanks.level(l,b,HeaderTanks.FAR)==3,"the far platform comes up")).thenExecute(()->{
+                Hand.on(h,who[0],transfer,"the transfer valve, back to shut");h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),to),"and where the door leads");f.built.add(to);SharedDoorTests.sends(f,place.id()+"/far",to);
+                shut(h,who[0],b,far,.5,top(l,b,HeaderTanks.FAR),-12.9,"from down on the far platform","no floor",wrong);stand(who[0],l,b,2.5,0,-9.5);Hand.on(h,who[0],transfer,"the transfer valve once more");})
+            .thenWaitUntil(()->runAcross(h,f)).thenExecute(()->{stand(who[0],l,b,.5,top(l,b,HeaderTanks.FAR),-11.5);GroupCrossings.forget();Hand.on(h,who[0],far,"the far door, a step under the landing");})
+            .thenIdle(30).thenExecute(()->{if(PuzzleRooms.at(who[0])==place)wrong.add("with the platform before it the door does not open");if(!PuzzleRooms.solved(f.data(),place))wrong.add("they have gone through by the platforms, and the rooms do not count as solved");
+                h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join("; ",wrong));}).thenSucceed();
+    }
+    @AfterBatch(batch="header_tanks_door") public static void theLastDoorOpensOnlyWithTheFarPlatformBeforeItDone(ServerLevel l){done(l);}
+    /** Their hand on a door that is not to open to it from there, and what they are told. */
+    static void shut(GameTestHelper h,ServerPlayer p,BlockPos b,BlockPos door,double x,double y,double z,String where,String words,java.util.List<String> wrong){
+        var l=p.getServer().getLevel(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR);p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,0,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);GroupCrossings.forget();
+        h.assertTrue(l.noCollision(p),where+": they stand free");var at=Hand.reaches(p,door)?door:door.above();NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);Hand.on(h,p,at,where);NativeTestPlayers.flush(p);
+        var said=String.join(" ",NativeTestPlayers.messages(p));boolean gone=p.position().distanceTo(Vec3.atLowerCornerOf(b).add(x,y,z))>.5||LabyrinthDoors.isBusy(p);
+        if(gone)wrong.add(where+": the door opens, and the riddle stays behind");else if(!said.contains(words))wrong.add(where+": they are told \""+said+"\"");
+        // Back in the room for the next time.
+        if(gone){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,0,0);p.setDeltaMovement(Vec3.ZERO);}
+    }
     /** 0.4.852: a mark on the wall of the pit does not hold the water down. */
     @GameTest(template="empty",batch="header_tank_left",timeoutTicks=2400)
     public static void aMarkOnThePitsWallDoesNotHoldTheWaterDown(GameTestHelper h){

@@ -105,7 +105,8 @@ come to. In seven more nobody got as far as the story goes: [the God of the Pitt
 all, and [State Route 9 and Feet Up](FAR_DOORS_0_4_851.md). The far doors of the halls were asked about as well, and several were shut.
 Two more things have been asked everywhere since: what becomes of somebody who [quits the game in the middle of a story](LEFT_BEHIND_0_4_852.md)
 and comes back, and of everybody who is somewhere in the House [when another brings it down](ONCE_IT_HAS_COME_DOWN_0_4_853.md). The mends of the
-first were then gone through once more by somebody else, with [friends in there meanwhile and a server that has stopped](ALREADY_THERE_0_4_854.md).
+first were then gone through once more by somebody else, with [friends in there meanwhile and a server that has stopped](ALREADY_THERE_0_4_854.md),
+and so was [what is laid behind a door](LAID_THE_RIGHT_WAY_0_4_855.md), where the gravel of one yard had fallen away under whoever came by it.
 
 ### 4. The words still teach
 

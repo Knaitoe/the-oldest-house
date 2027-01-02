@@ -1514,6 +1514,8 @@ def files():
         data = {f'blockstates/life_{m}.json': {'variants': {'': {'model': NS + m}}}, f'models/block/life_stage/{m}.json': {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + m}}}
         looks.looks(pictures, data, f'life_{m}', f'block/life_stage/{m}', plain, marked, turns, lambda p: p.rsplit('/', 1)[1] + '.png', mirrored=m == 'apartment_boards')
         out.update({TEX / k: im for k, im in pictures.items()}); out.update({ROOT / k: flicker.dumps(obj, indent=2) + '\n' for k, obj in data.items()})
+    data = {'blockstates/life_hall_runner.json': {'variants': {'': {'model': NS + 'hall_runner'}}}}
+    looks.laid(data, 'life_hall_runner'); out.update({ROOT / k: flicker.dumps(obj, indent=2) + '\n' for k, obj in data.items()})
     out[STATES / 'life_star_ceiling.json'] = flicker.dumps({'variants': {'': {'model': NS + 'star_ceiling'}}}, indent=2) + '\n'
     out[MODELS / 'star_ceiling.json'] = flicker.dumps(star_ceiling_model(), indent=1) + '\n'
     return out

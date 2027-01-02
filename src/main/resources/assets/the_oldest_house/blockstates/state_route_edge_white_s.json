@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "laid=north": {
       "model": "the_oldest_house:block/state_route_edge_white_s"
+    },
+    "laid=east": {
+      "model": "the_oldest_house:block/state_route_edge_white_s",
+      "y": 90
+    },
+    "laid=south": {
+      "model": "the_oldest_house:block/state_route_edge_white_s",
+      "y": 180
+    },
+    "laid=west": {
+      "model": "the_oldest_house:block/state_route_edge_white_s",
+      "y": 270
     }
   }
 }

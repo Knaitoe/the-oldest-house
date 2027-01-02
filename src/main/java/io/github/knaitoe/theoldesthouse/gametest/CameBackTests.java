@@ -181,6 +181,21 @@ public final class CameBackTests {
         .thenIdle(60).thenExecute(()->h.assertTrue(a[0].isAlive()&&!a[0].isInWall()&&l.noCollision(a[0],a[0].getBoundingBox())&&toTheDoor(a[0],b),"they can walk to the door they came by: "+where(a[0],b))).thenSucceed();
     }
     @AfterBatch(batch="came_back_pocket") public static void pocketDone(ServerLevel l){close();}
+    /** 0.4.855: and up a stair. What is laid behind a door is more than seven blocks high, and only somebody less than three up counted as being behind it: whoever had quit on an upper floor came back in a closed attic of another hall. */
+    @GameTest(template="empty",batch="came_back_attic",timeoutTicks=6000)
+    public static void anAtticOfAnotherHallLaidWhereTheyHadClimbedUpBehindTheirDoor(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var to=LabyrinthPlace.NIGHTCLUB;var x=LabyrinthPlace.ATRIUM_HALL;var y=LabyrinthPlace.HE_DID_IT;var b=f.base(to);slot(f,to,x,y);var a=new ServerPlayer[]{reader(f,"attic_first")};var c=reader(f,"attic_next");
+        var doorX=leads(f,x,"floor",to);var doorY=leads(f,y,"onward",to);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
+            build(f,x,y,to);var at=Vec3.atBottomCenterOf(doorX.lower.relative(doorX.facing,2));a[0].teleportTo(l,at.x,at.y,at.z,180,0);a[0].hasChangedDimension();LabyrinthDoors.use(a[0],doorX);
+            h.assertTrue(LabyrinthDoors.placeOf(a[0],f.origin)==to,"they have come through: "+where(a[0],b));a[0].teleportTo(l,b.getX()-4.5,b.getY()+5,b.getZ()+5.5,180,0);
+            h.assertTrue(l.noCollision(a[0],a[0].getBoundingBox())&&toTheDoor(a[0],b),"up on the balcony behind the door, and a way down to it: "+where(a[0],b));})
+        .thenIdle(5).thenExecute(()->quits(f,a[0]))
+        .thenIdle(5).thenExecute(()->{var at=Vec3.atBottomCenterOf(doorY.lower.relative(doorY.facing,2));c.teleportTo(l,at.x,at.y,at.z,180,0);c.hasChangedDimension();LabyrinthDoors.use(c,doorY);h.assertTrue(LabyrinthDoors.placeOf(c,f.origin)==to,"the friend has come through: "+where(c,b));c.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-12.5,180,0);})
+        .thenIdle(5).thenExecute(()->{a[0]=back(f,a[0]);h.assertTrue(l.noCollision(a[0],a[0].getBoundingBox())&&!a[0].isInWall()&&!toTheDoor(a[0],b),"they stand free, in an attic with no way to the door: "+where(a[0],b));})
+        .thenIdle(60).thenExecute(()->h.assertTrue(a[0].isAlive()&&!a[0].isInWall()&&l.noCollision(a[0],a[0].getBoundingBox())&&toTheDoor(a[0],b),"they can walk to the door they came by: "+where(a[0],b))).thenSucceed();
+    }
+    @AfterBatch(batch="came_back_attic") public static void atticDone(ServerLevel l){close();}
     /** And whoever quit where one can only crawl is not held by anything: they come back in their crawl. */
     @GameTest(template="empty",batch="came_back_crawl",timeoutTicks=4000)
     public static void whoeverQuitInACrawlIsLeftInIt(GameTestHelper h){

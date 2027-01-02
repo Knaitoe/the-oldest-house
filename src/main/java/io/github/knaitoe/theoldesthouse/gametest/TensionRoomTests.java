@@ -100,6 +100,20 @@ public final class TensionRoomTests {
         .thenExecute(()->h.assertTrue(p[0].getY()-b.getY()>-.6&&l.noCollision(p[0])&&!p[0].isInWall(),"they are on top of the platform: "+CameBackTests.where(p[0],b))).thenSucceed();
     }
     @AfterBatch(batch="tension_room_under") public static void whoeverQuitOnTheLoweredPlatformIsOnTopOfItAgainDone(ServerLevel l){done(l);}
+    /** 0.4.855: with the platform locked down a hand got to the far door all the same, from beside the pit and from down in it. It opened, and the riddle was left behind unsolved. */
+    @GameTest(template="empty",batch="tension_room_door",timeoutTicks=3000)
+    public static void theDoorOverThePitOpensOnlyWithThePlatformUp(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TensionRooms.EARLY;var to=LabyrinthPlace.SERVICE_LIFT;var b=f.base(place);var l=f.in;hold(f,place);hold(f,to);var wrong=new java.util.ArrayList<String>();
+        var p=NativeTestPlayers.survival(h,"tension_short_cut");f.players.add(p);p.setNoGravity(true);var door=b.offset(PuzzleRooms.farDoor(place));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{
+                for(var one:java.util.List.of(place,to))h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),one),"built: "+one);SharedDoorTests.sends(f,place.id()+"/far",to);
+                HeaderTankTests.shut(h,p,b,door,.5,-2,-13.5,"from down on the platform","no floor",wrong);HeaderTankTests.shut(h,p,b,door,-1.5,0,-12.5,"from beside the pit","no floor",wrong);HeaderTankTests.shut(h,p,b,door,1.5,1.2,-12.5,"from beside the pit, at the top of a jump","no floor",wrong);
+                p.teleportTo(l,b.getX()-2.5,b.getY(),b.getZ()-2.5,90,0);
+                for(int i=0;i<5;i++)press(l,p,b.offset(TensionRooms.ENTRY_WHEEL),false);for(int i=0;i<2;i++)press(l,p,b.offset(TensionRooms.CLEAT_AT),false);for(int i=0;i<3;i++)press(l,p,b.offset(TensionRooms.FAR_WHEEL),false);
+                h.assertTrue(TensionRooms.platformUp(l,b)&&PuzzleRooms.solved(f.data(),place),"the pin is drawn and the platform up: "+state(l,b));p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-12.5,180,0);Hand.on(h,p,door,"the far door, with the platform up");})
+            .thenIdle(30).thenExecute(()->{if(PuzzleRooms.at(p)==place)wrong.add("with the platform up the door does not open");h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join("; ",wrong));}).thenSucceed();
+    }
+    @AfterBatch(batch="tension_room_door") public static void theDoorOverThePitOpensOnlyWithThePlatformUpDone(ServerLevel l){done(l);}
     /** 0.4.852: a string on the lowered platform does not hold it down. */
     @GameTest(template="empty",batch="tension_room_left",timeoutTicks=2400)
     public static void aStringOnThePlatformDoesNotHoldItDown(GameTestHelper h){

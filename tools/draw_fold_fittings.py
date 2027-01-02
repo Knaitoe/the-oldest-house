@@ -12,6 +12,7 @@ from pathlib import Path
 import argparse
 import json
 import flicker
+import looks
 import random
 from PIL import Image
 
@@ -292,6 +293,7 @@ def files():
     for name in materials():
         out[f'models/block/fold_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': P + name}}
         out[f'blockstates/fold_{name}.json'] = {'variants': {'': {'model': NS + f'block/fold_{name}'}}}
+    looks.laid(out, 'fold_track', 'fold_track_worn', 'fold_ceiling_track')
     for key, obj in fitting_models().items():
         out[f'models/block/fold/{key}.json'] = obj
     variants = {}

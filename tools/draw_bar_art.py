@@ -558,7 +558,7 @@ def booth_files():
                 name = {'panel': 'booth_panel', 'screen': 'booth_screen', 'candle': 'booth_candle',
                         'post': f'booth_post_{n}', 'picture': f'booth_picture_{max(1, n)}'}[kind]
                 v = {'model': B + name}
-                if y and kind not in ('panel', 'candle'):
+                if y and kind != 'panel':
                     v['y'] = y
                 variants[f'facing={facing},kind={kind},number={n}'] = v
     out['blockstates/bar_booth.json'] = {'variants': variants}

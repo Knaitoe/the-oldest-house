@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "laid=north": {
       "model": "the_oldest_house:block/hall_floor_worn"
+    },
+    "laid=east": {
+      "model": "the_oldest_house:block/hall_floor_worn",
+      "y": 90
+    },
+    "laid=south": {
+      "model": "the_oldest_house:block/hall_floor_worn",
+      "y": 180
+    },
+    "laid=west": {
+      "model": "the_oldest_house:block/hall_floor_worn",
+      "y": 270
     }
   }
 }

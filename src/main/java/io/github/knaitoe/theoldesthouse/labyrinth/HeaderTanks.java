@@ -323,13 +323,26 @@ public final class HeaderTanks {
         if(TankBlock.is(g,GAUGE)&&g.getValue(TankBlock.STAGE)!=t)set(l,b,gaugeAt(place),g.setValue(TankBlock.STAGE,t));
         if(!solved(l,place)){
             var pit=last(place);int level=level(l,b,pit);
-            if(pit.valid(level))for(var e:riders(l,b,pit,level))if(e instanceof ServerPlayer p&&p.getZ()<=b.getZ()+pit.z1()+2.5){
-                PuzzleRooms.solve(l,place,place==EARLY?"Level with the old watermark, the platform carries you across to the doorway."
-                    :"Level with the landing, the far platform carries you across to the doorway.");
-                if(place==DEEP)dial(l,b,0);
-                break;
-            }
+            if(pit.valid(level))for(var e:riders(l,b,pit,level))if(e instanceof ServerPlayer p&&p.getZ()<=b.getZ()+pit.z1()+2.5){over(l,b,place);break;}
         }
+    }
+    /** Somebody is across to the doorway by the platform, and the riddle is solved. */
+    private static void over(ServerLevel l,BlockPos b,LabyrinthPlace place){
+        PuzzleRooms.solve(l,place,place==EARLY?"Level with the old watermark, the platform carries you across to the doorway."
+            :"Level with the landing, the far platform carries you across to the doorway.");
+        if(place==DEEP)dial(l,b,0);
+    }
+    /** What a door over a pit says to a hand that gets to it from down there, or past the edge. */
+    static final String NO_FLOOR="There is no floor before the door. You can't get it open from here.";
+    /**
+     * 0.4.855: whether the platform is still too low for the far door, or stands across its foot, and whoever has a hand on the door is told so. The door had opened to a hand from down on the low platform, and behind it the riddle stayed
+     * unsolved. Level with the doorway it opens, and whoever opens it from the platform is across, however far off they stand.
+     */
+    static boolean apart(ServerPlayer p,LabyrinthData.Door door){
+        var place=door.id.equals(EARLY.id()+"/far")?EARLY:door.id.equals(DEEP.id()+"/far")?DEEP:null;var l=p.serverLevel();if(place==null||solved(l,place))return false;
+        var b=PuzzleRooms.base(p.server,place);if(b==null)return false;var pit=last(place);int level=level(l,b,pit);if(level<0)return false;
+        if(pit.valid(level)){if(riders(l,b,pit,level).contains(p))over(l,b,place);return false;}
+        PuzzleRooms.say(p,level<pit.lowest()?NO_FLOOR:"The platform stands across the foot of the door. It won't open.");return true;
     }
     /**
      * 0.4.851: what a reader who has been over to the landing leaves behind them. The way on needs the near pit's water in the far one, and the valve that runs it back is on the landing. For whoever came by the entry after

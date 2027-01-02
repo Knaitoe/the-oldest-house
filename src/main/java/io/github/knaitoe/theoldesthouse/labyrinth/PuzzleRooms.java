@@ -65,12 +65,12 @@ public final class PuzzleRooms {
         // 0.4.254: the fuse board (FuseRooms, docs/FUSE_BOARD_0_4_254.md). The far doors are ordinary doors: the shutters are what wait.
         FUSE_ROOM(LabyrinthPlace.FUSE_ROOM,Family.POWER,false,null),
         FUSE_ROOMS(LabyrinthPlace.FUSE_ROOMS,Family.POWER,true,null),
-        // 0.4.256: the header tank (HeaderTanks, docs/HEADER_TANK_0_4_256.md), early and deep.
+        // 0.4.256: the header tank (HeaderTanks, docs/HEADER_TANK_0_4_256.md), early and deep. The far doors wait for the platform (HeaderTanks.apart).
         HEADER_TANK(LabyrinthPlace.HEADER_TANK,Family.WATER,false,null),
         HEADER_TANKS(LabyrinthPlace.HEADER_TANKS,Family.WATER,true,null),
-        // 0.4.306: the tension room (TensionRooms, docs/TENSION_ROOM_0_4_306.md), early only for now. The far door is ordinary: the pit is what waits.
-        TENSION_ROOM(LabyrinthPlace.TENSION_ROOM,Family.TENSION,false,null),
-        TENSION_ROOMS(LabyrinthPlace.TENSION_ROOMS,Family.TENSION,true,null),
+        // 0.4.306: the tension room (TensionRooms), and 0.4.313 the deep ones (DeepTensionRooms, docs/CABLE_AND_YARD_0_4_313.md). The pit is what waits; 0.4.855: and the door over it, which a hand got to from down there.
+        TENSION_ROOM(LabyrinthPlace.TENSION_ROOM,Family.TENSION,false,HeaderTanks.NO_FLOOR),
+        TENSION_ROOMS(LabyrinthPlace.TENSION_ROOMS,Family.TENSION,true,HeaderTanks.NO_FLOOR),
         // 0.4.360: the resonant pipes (ResonantPipes, docs/RESONANT_PIPES_0_4_360.md), early and deep. The far door is what waits: its catch is wired to the reeds.
         RESONANT_PIPE(LabyrinthPlace.RESONANT_PIPE,Family.RESONANCE,false,"The door won't give. A catch holds it, wired to the reeds beside it."),
         RESONANT_PIPES(LabyrinthPlace.RESONANT_PIPES,Family.RESONANCE,true,"The door won't give. A catch holds it, wired to the three reeds beside it."),
@@ -163,7 +163,7 @@ public final class PuzzleRooms {
     /** The far door, before its room is solved, when the far door itself is what waits. */
     public static boolean holds(ServerPlayer p,LabyrinthData.Door door){
         for(var q:Puzzle.values())if(q.held!=null&&door.id.equals(q.place.id()+"/far")&&!solved(p.server,q.place)){say(p,q.held);return true;}
-        return FoldingRooms.across(p,door);
+        return FoldingRooms.across(p,door)||HeaderTanks.apart(p,door);
     }
     public static BlockPos farDoor(LabyrinthPlace place){return place.doors().stream().filter(d->d.name().equals("far")).findFirst().orElseThrow().rel();}
     /** A far door with no handle on this side: iron, shut, then opened for good. */

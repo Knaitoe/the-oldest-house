@@ -56,9 +56,12 @@ The valve, the pump and the gauge are on the east wall by the entry.
   through.
 - **Too little (two or fewer).** The platform is out of reach.
 
-**Solved.** When a reader on the platform, at a level it can be crossed at, is within the last rows by the doorway, the room is solved:
-"Level with the old watermark, the platform carries you across to the doorway." Built again, the platform stands level with the
-gallery.
+A hand gets to the door over the pit from down on a platform that is too low, and until 0.4.855 it opened: whoever went through had left the room unsolved. At two layers or fewer it says "There is no floor before the door. You can't get
+it open from here.", and at five "The platform stands across the foot of the door. It won't open."
+
+**Solved.** When a reader on the platform, at a level it can be crossed at, is within the last rows by the doorway, or opens its door from
+farther back on the platform (0.4.855), the room is solved: "Level with the old watermark, the platform carries you across to the doorway."
+Built again, the platform stands level with the gallery.
 
 ## The header tanks (deep)
 
@@ -87,8 +90,9 @@ with nobody on the landing or beyond it, and fewer than three layers left on the
 pit by itself and the water comes back (0.4.851). Before that, whoever had run it across and gone back down the near side could not raise
 the near platform to the landing again, and neither could anybody else. Whoever leans over an edge of the landing is still on it.
 
-**Solved.** When a reader on the far platform, at a level it can be crossed at, is by the doorway, the rooms are solved: "Level with
-the landing, the far platform carries you across to the doorway." The transfer valve's dial goes to shut, and from then on both platforms
+**Solved.** When a reader on the far platform, at a level it can be crossed at, is by the doorway or has a hand on its door, the rooms are
+solved: "Level with the landing, the far platform carries you across to the doorway." Below five layers, and at seven, the door stays shut
+as the early room's does (0.4.855). The transfer valve's dial goes to shut, and from then on both platforms
 come to stand for the way through, the near at four and the far at six, unless somebody on the landing has the dial turned. They are built
 that way again as well. The House tops the water up to manage it. Until 0.4.851 they had stayed as the first reader across left them, and
 for whoever came by the entry afterward there was not enough water to get over.
@@ -142,3 +146,5 @@ for whoever came by the entry afterward there was not enough water to get over.
 - `theDialStaysAsItWasTurnedWhileWhoeverTurnedItLeansOverTheEdge` (0.4.851): the valve goes over by itself only where nobody is.
 - `whoeverRunsTheWaterAcrossAndGoesBackDownComesUpToTheLandingAgain` (0.4.851): a reader who drops off the landing into the near pit is
   brought up to it again by the water, and gets across.
+- `theDoorOverThePitOpensOnlyWithThePlatformBeforeIt` and `theLastDoorOpensOnlyWithTheFarPlatformBeforeIt` (0.4.855): by a real hand from
+  each height the platforms stand at, and level with the doorway from the platform's far end.

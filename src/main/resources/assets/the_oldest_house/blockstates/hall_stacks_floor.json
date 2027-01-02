@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "laid=north": [
       {
         "model": "the_oldest_house:block/hall_stacks_floor",
         "weight": 7
@@ -16,6 +16,72 @@
       {
         "model": "the_oldest_house:block/hall_stacks_floor_3",
         "weight": 1
+      }
+    ],
+    "laid=east": [
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor",
+        "weight": 7,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_1",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_2",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_3",
+        "weight": 1,
+        "y": 90
+      }
+    ],
+    "laid=south": [
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor",
+        "weight": 7,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_1",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_2",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_3",
+        "weight": 1,
+        "y": 180
+      }
+    ],
+    "laid=west": [
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor",
+        "weight": 7,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_1",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_2",
+        "weight": 1,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/hall_stacks_floor_3",
+        "weight": 1,
+        "y": 270
       }
     ]
   }

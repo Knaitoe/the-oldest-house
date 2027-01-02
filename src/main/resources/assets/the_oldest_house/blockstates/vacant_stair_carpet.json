@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "laid=north": {
       "model": "the_oldest_house:block/vacant_stair_carpet"
+    },
+    "laid=east": {
+      "model": "the_oldest_house:block/vacant_stair_carpet",
+      "y": 90
+    },
+    "laid=south": {
+      "model": "the_oldest_house:block/vacant_stair_carpet",
+      "y": 180
+    },
+    "laid=west": {
+      "model": "the_oldest_house:block/vacant_stair_carpet",
+      "y": 270
     }
   }
 }

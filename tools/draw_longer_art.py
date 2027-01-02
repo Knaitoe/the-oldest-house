@@ -939,6 +939,7 @@ def files():
         for v in range(1, len(weights)):
             out[f'models/block/longer_{name}_{v}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/longer_{name}_{v}'}}
         out[f'blockstates/longer_{name}.json'] = {'variants': {'': [{'model': NS + f'block/longer_{name}' + (f'_{v}' if v else ''), 'weight': w} for v, w in enumerate(weights)]}}
+    looks.laid(out, 'longer_runner')
     # 0.4.839: the flat's front wall, one block thick: papered within, brick on the side it turns to the street. 0.4.845: and brick round its
     # windows, which had been papered from outside.
     out['models/block/longer_front.json'] = {'parent': 'minecraft:block/cube', 'textures': {

@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.LaidBlock;
 import java.util.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.*;
@@ -38,7 +39,9 @@ public final class OrdinaryHallRegistry {
         if(name.equals("atrium_skylight"))return Blocks.GLASS;
         return Blocks.BRICKS;
     }
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("hall_"+name,name.equals("atrium_skylight")?fixed(like(name)).lightLevel(s->14):name.equals("daylight")?fixed(like(name)).lightLevel(s->15):fixed(like(name))));}
+    /** Those whose picture runs one way: the runner, the boards and the beams. */
+    private static final Set<String> ONE_WAY=Set.of("bedroom_runner","bedroom_floor","stacks_floor","stacks_ceiling","atrium_deck","laundry_ceiling","stair_worn");
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerBlock("hall_"+name,p->ONE_WAY.contains(name)?new LaidBlock(p):new Block(p),name.equals("atrium_skylight")?fixed(like(name)).lightLevel(s->14):name.equals("daylight")?fixed(like(name)).lightLevel(s->15):fixed(like(name))));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static boolean isMaterial(net.minecraft.world.level.block.state.BlockState state){for(var block:MATERIALS.values())if(state.is(block.get()))return true;return false;}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallFurnitureBlock>> HALL_FURNITURE_TYPE=CODECS.register("hall_furniture",()->HallFurnitureBlock.CODEC);

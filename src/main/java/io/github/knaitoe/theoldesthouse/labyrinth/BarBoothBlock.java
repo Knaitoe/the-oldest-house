@@ -50,7 +50,7 @@ public final class BarBoothBlock extends HorizontalDirectionalBlock {
             case PANEL->Shapes.block();
             case SCREEN->MarshBlock.turned(f,5,0,0,11,16,16);
             case POST->Shapes.or(MarshBlock.turned(f,3,0,0,13,16,10),MarshBlock.turned(f,5,0,10,11,16,16));
-            case CANDLE->Block.box(1,0,6,5,1,10);
+            case CANDLE->MarshBlock.turned(f,1,0,6,5,1,10);
             case PICTURE->MarshBlock.turned(f,1,2,14,15,14,16);
         };
     }

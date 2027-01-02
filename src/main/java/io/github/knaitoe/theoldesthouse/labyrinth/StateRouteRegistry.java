@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.LaidBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -27,7 +28,7 @@ public final class StateRouteRegistry {
     private static final java.util.Map<String,DeferredBlock<Block>> MATERIALS=new java.util.LinkedHashMap<>();
     /** Wet asphalt, and the rows of it that carry the lines: a white edge on the near or far side, the dashed lane line, the yellow edges by the median. */
     public static final java.util.List<String> MATERIAL_NAMES=java.util.List.of("asphalt","edge_white_s","edge_white_n","dash_n","edge_yellow_n","edge_yellow_s");
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("state_route_"+name,fixed(Blocks.BLACKSTONE)));}
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerBlock("state_route_"+name,p->name.equals("asphalt")?new Block(p):new LaidBlock(p),fixed(Blocks.BLACKSTONE)));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<StateRouteAnchorBlock>> ANCHOR_TYPE=CODECS.register("state_route_anchor",()->StateRouteAnchorBlock.CODEC);
     public static final DeferredBlock<StateRouteAnchorBlock> ANCHOR=BLOCKS.registerBlock("state_route_anchor",StateRouteAnchorBlock::new,fixed(Blocks.STONE));
