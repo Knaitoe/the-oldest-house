@@ -178,6 +178,56 @@ public final class CollapseTests {
             h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong));h.succeed();
         });
     }
+    private static Fixture sealed;
+    @AfterBatch(batch="collapse_sealed") public static void cleanSealed(ServerLevel l){if(sealed!=null){sealed.close();sealed=null;}}
+    /** Where water would run out of the way down and the dark below it, or into them: the first cells outside of both, each with the place it is at. */
+    private static Map<String,String> openings(Fixture f){
+        var open=new TreeMap<String,String>();var seen=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();var start=f.b.offset(-20,30,76);next.add(start);seen.add(start);
+        while(!next.isEmpty()){var at=next.poll();
+            for(var d:Direction.values()){var to=at.relative(d);if(seen.contains(to)||f.l.getBlockState(to).isCollisionShapeFullBlock(f.l,to))continue;
+                int x=to.getX()-f.b.getX(),y=to.getY(),z=to.getZ()-f.b.getZ();
+                boolean dark=Math.abs(x)<=30&&y>=-26&&y<=22&&z>=71&&z<=120,fall=x>=-22&&x<=-18&&y>22&&y<FinaleArchitecture.ARENA&&z>=74&&z<=78,passage=x>=-23&&x<=-18&&y>=FinaleArchitecture.ARENA&&y<=FinaleArchitecture.ARENA+4&&z>=63&&z<=79;
+                if(!dark&&!fall&&!passage){open.putIfAbsent(y>=FinaleArchitecture.ARENA-1?"the passage behind the broken wall":y>22?"the fall":"the dark",x+" "+y+" "+z);continue;}
+                seen.add(to);next.add(to);}}
+        return open;
+    }
+    private static int wet(Fixture f){int wet=0;
+        for(int x=-30;x<=30;x++)for(int z=71;z<=120;z++)for(int y=-26;y<=22;y++){boolean pool=y==3&&x>=-22&&x<=-18&&z>=74&&z<=78;if(!pool&&!f.l.getFluidState(f.b.offset(x,y,z)).isEmpty())wet++;}
+        for(int x=-22;x<=-18;x++)for(int z=74;z<=78;z++)for(int y=23;y<FinaleArchitecture.ARENA;y++)if(!f.l.getFluidState(f.b.offset(x,y,z)).isEmpty())wet++;
+        return wet;}
+    /**
+     * 0.4.853: the House's places are carved out of real ground, and the last way out stood open to it. The dark had walls and a floor and nothing over it, the fall went down through bare rock, and
+     * the passage behind the broken wall had hardly any sides: caves, a lake or the country itself lay open beside whoever ran, and water came down on the walkways. It is shut on all sides now, and what
+     * had run in is gone; where the way had been laid before, this is done as somebody escapes.
+     */
+    @GameTest(template="empty",batch="collapse_sealed",timeoutTicks=2400) public static void nothingOfTheGroundComesIntoTheLastWayOut(GameTestHelper h){
+        sealed=new Fixture(h,38200);var f=sealed;var p=f.player();var data=LabyrinthData.get(f.l.getServer());var wrong=new ArrayList<String>();
+        java.util.function.Consumer<String> lintel=when->{for(int x:new int[]{10,14}){var at=f.b.offset(x,5,96);if(!f.l.getBlockState(at).isCollisionShapeFullBlock(f.l,at)||!f.l.getBlockState(at.below()).isCollisionShapeFullBlock(f.l,at.below()))wrong.add(when+" the lintel that has dropped rests on nothing at "+x);}};
+        FinaleCollapse.ensure(f.l,f.origin);openings(f).forEach((where,at)->wrong.add("in a new House "+where+" is open at "+at));lintel.accept("in a new House");
+        for(int y=4;y<=6;y++)for(int x:new int[]{10,14})f.l.setBlock(f.b.offset(x,y,96),Blocks.AIR.defaultBlockState(),18);
+        // An older world: the lid, the fall's sides and the passage's as they were, a lake over the walkways and a spring beside the fall.
+        for(int x=-31;x<=31;x++)for(int z=70;z<=121;z++)f.l.setBlock(f.b.offset(x,23,z),Blocks.AIR.defaultBlockState(),18);
+        for(int y=23;y<FinaleArchitecture.ARENA;y++)for(int x=-23;x<=-17;x++)for(int z=73;z<=79;z++)if(x==-23||x==-17||z==73||z==79)f.l.setBlock(f.b.offset(x,y,z),Blocks.STONE.defaultBlockState(),18);
+        for(int y=FinaleArchitecture.ARENA+1;y<=FinaleArchitecture.ARENA+4;y++)for(int z=62;z<=80;z++)f.l.setBlock(f.b.offset(-24,y,z),Blocks.AIR.defaultBlockState(),18);
+        var laid=data.state("collapse_geometry_0423");laid.remove("Shut");data.setState("collapse_geometry_0423",laid);
+        for(int x=-6;x<=-2;x++)f.l.setBlock(f.b.offset(x,23,86),Blocks.WATER.defaultBlockState(),3);f.l.setBlock(f.b.offset(-23,60,76),Blocks.WATER.defaultBlockState(),3);
+        var own=new CompoundTag();own.putInt("DescentVersion",423);own.putBoolean("Descended",true);var start=Vec3.atBottomCenterOf(FinaleArchitecture.bottomStart(f.origin));int[] before={0};
+        h.startSequence().thenIdle(200).thenExecute(()->{before[0]=wet(f);h.assertTrue(before[0]>40,"water comes down where it is open: "+before[0]);p.teleportTo(f.l,start.x,start.y,start.z,0,0);})
+        .thenExecuteFor(40,()->{p.setDeltaMovement(Vec3.ZERO);FinaleCollapse.tickEscape(p,f.origin,own);}).thenExecute(()->{
+            openings(f).forEach((where,at)->wrong.add("in an older world "+where+" is open at "+at));lintel.accept("in an older world");int wet=wet(f);if(wet>0)wrong.add("in an older world water still stands or falls in "+wet+" places of "+before[0]);
+            for(int x=-22;x<=-18;x++)for(int z=74;z<=78;z++)if(!f.l.getFluidState(f.b.offset(x,3,z)).isSource())wrong.add("the pool that catches whoever falls is gone at "+x+" "+z);
+            h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong));
+        }).thenSucceed();
+    }
+    private static CompoundTag unasked;
+    @AfterBatch(batch="collapse_unasked") public static void cleanUnasked(ServerLevel l){if(unasked!=null){LabyrinthData.get(l.getServer()).setState("collapse_geometry_0423",unasked);unasked=null;}}
+    /** 0.4.853: all of that needs the whole of its ground, and somebody with a short view has only a part of it around them: what is missing is asked for. */
+    @GameTest(template="empty",batch="collapse_unasked",timeoutTicks=2400) public static void theLastWayOutIsShutWhateverSomebodysViewReaches(GameTestHelper h){
+        var l=HouseTestLevel.get(h.getLevel().getServer(),HouseDimensions.INTERIOR);var data=LabyrinthData.get(l.getServer());unasked=data.state("collapse_geometry_0423");
+        var origin=new BlockPos(38800,80,38800);var b=FinaleArchitecture.base(origin);h.assertTrue(!Chunks.column(l,b.offset(0,0,100)),"nobody has asked for that ground yet");
+        var laid=new CompoundTag();laid.putLong("Origin",origin.asLong());laid.putBoolean("Frame",true);data.setState("collapse_geometry_0423",laid);
+        h.startSequence().thenExecuteFor(300,()->FinaleCollapse.ensure(l,origin)).thenExecute(()->h.assertTrue(data.state("collapse_geometry_0423").getBoolean("Shut")&&l.getBlockState(b.offset(0,23,100)).is(Blocks.DEEPSLATE_TILES),"the dark below the House has its ceiling where nobody's view had reached")).thenSucceed();
+    }
     @AfterBatch(batch="collapse_ground") public static void cleanGround(ServerLevel l){if(groundHeld!=null){groundHeld.close();groundHeld=null;}shutDone(ground);ground=null;}
     /** A reader who has come down the whole stair and stands there. */
     private static ServerPlayer descended(GameTestHelper h,Fixture f,String name,Vec3 at){

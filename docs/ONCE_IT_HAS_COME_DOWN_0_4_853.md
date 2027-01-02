@@ -30,6 +30,10 @@ cloth comes off.
 - **The floor of the dark.** Nobody climbs up again from the floor far below the last walkways. Somebody who came to lie there alive, and was not escaping, stayed there. They are back in the hall they came from now.
 - **The last door's wall.** The door stood free in the dark between two pieces of plaster wall, with a block of nothing on either side of it, and one could walk around it. It stands in a wall now, with its casing, a
   piece of a room like those that come down overhead, and the light is before it and not over it.
+- **The way down and the dark.** The House's places are carved out of real ground, and the last way out stood open to it. The dark had walls and a floor but nothing over it, the fall went down through bare rock, and
+  the passage behind the broken wall had hardly any sides. Laid at sixteen places in ground like that of a player's world, the passage stood in the open country at thirteen of them, and at fifteen a cave, a lake or
+  lava lay open over the dark. At one, water ran across the last walkway. All of it is shut on every side now, and what had run in is gone. The fallen lintel hangs between two posts that are left of its doorway; it
+  had hung on nothing.
 
 ## The ground outside
 
@@ -45,8 +49,8 @@ somebody comes back [the House looks whether they stand in a wall](LEFT_BEHIND_0
 
 ## Older worlds
 
-All of it goes by the new rules at once. Somebody who escaped long ago, and has met the Sphinx, can still have the dream. Where the way down to the last door was already laid, the door's wall goes up while
-somebody escapes, and not into whoever stands in its place.
+All of it goes by the new rules at once. Somebody who escaped long ago, and has met the Sphinx, can still have the dream. Where the way down to the last door was already laid, it is shut against the ground and
+the door's wall goes up while somebody escapes, and not into whoever stands in its place.
 
 ## How it was tested
 
@@ -60,4 +64,7 @@ Every case below failed on the code before it.
 - `CollapseTests#whoeverIsShutInWithAFightThatRestsLeavesByTheGate` has the one whose fight it is quit, and a friend in the chamber lean on the gate.
 - `CollapseTests#theLastDoorLetsOutWhoeverIsNotEscaping` has a friend at the last door before the one who escapes, and again after that one has fallen; and a third under the walkways.
 - `CollapseTests#theLastDoorStandsInAWall` tries to walk around it on both sides, in a new House and in an older one.
+- `CollapseTests#nothingOfTheGroundComesIntoTheLastWayOut` looks for every opening in it, in a new House and in an older one with a lake over the dark and a spring beside the fall.
+  `#theLastWayOutIsShutWhateverSomebodysViewReaches` asks the same where nobody has come yet.
 - `CollapseTests#nobodyIsBuriedWhereTheLotIsFilled` has readers, a dog, and some who have quit stand in the hollows of the lot while it is filled.
+- A reader whom a case has just made does not count as one who has come back into the game anymore (`NativeTestPlayers`). Now and then the House had taken one out of the very spot the case was about.

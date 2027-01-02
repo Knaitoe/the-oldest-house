@@ -11,6 +11,7 @@ import net.minecraft.sounds.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.*;
@@ -30,7 +31,7 @@ public final class FinaleCollapse {
     /** Add only this new side route to existing scenes; never rebuild their arena/caches/cell. */
     public static void ensure(ServerPlayer p,BlockPos origin){ensure(p.serverLevel(),origin);}
     public static void ensure(ServerLevel l,BlockPos origin){
-        var data=LabyrinthData.get(l.getServer());var all=data.state("collapse_geometry_0423");if(all.contains("Origin")&&all.getLong("Origin")==origin.asLong()){frame(l,origin);return;}
+        var data=LabyrinthData.get(l.getServer());var all=data.state("collapse_geometry_0423");if(all.contains("Origin")&&all.getLong("Origin")==origin.asLong()){shut(l,origin);frame(l,origin);return;}
         BlockPos b=FinaleArchitecture.base(origin);int top=FinaleArchitecture.ARENA;
         // A supported dogleg, visible only once the wall tears open.
         NovelRooms.box(l,b,-23,top,63,-18,top+5,79,Blocks.AIR.defaultBlockState());
@@ -56,8 +57,35 @@ public final class FinaleCollapse {
         var exit=FinaleArchitecture.exit(origin);for(int x=-1;x<=1;x++)for(int y=0;y<=4;y++)for(int z:new int[]{-2,2})l.setBlock(exit.offset(x,y,z),NovelRegistry.PLASTER.get().defaultBlockState(),F);
         NovelRooms.door(l,exit,Direction.WEST,Blocks.DARK_OAK_DOOR,false);
         // Store the checkpoint after placing the new geometry; a depleted cache never refills.
-        all.putLong("Origin",origin.asLong());all.remove("Frame");data.setState("collapse_geometry_0423",all);frame(l,origin);
+        all.putLong("Origin",origin.asLong());all.remove("Frame");all.remove("Shut");data.setState("collapse_geometry_0423",all);shut(l,origin);frame(l,origin);
     }
+    /**
+     * 0.4.853: the House's places are carved out of real ground, and the last way out stood open to it. The dark had walls and a floor and nothing over it, the fall went down through bare rock, and the
+     * passage behind the broken wall had hardly any sides: in most worlds the country itself lay open beside whoever ran, and often caves, a lake or lava over the walkways. It is shut on all sides now,
+     * and what had run in is gone. Where the way was laid before, this is done as somebody escapes, as soon as no reader and no pet stands in a wall's place.
+     */
+    private static void shut(ServerLevel l,BlockPos origin){
+        var data=LabyrinthData.get(l.getServer());var all=data.state("collapse_geometry_0423");if(all.getBoolean("Shut")||!all.contains("Origin")||all.getLong("Origin")!=origin.asLong())return;
+        var b=FinaleArchitecture.base(origin);int top=FinaleArchitecture.ARENA;var room=new AABB(Vec3.atLowerCornerOf(b.offset(-31,-27,62)),Vec3.atLowerCornerOf(b.offset(32,top+6,122)));
+        // All of its ground at once, more than somebody with a short view has around them: what is missing is asked for, and looked for again on a later tick.
+        if(!Chunks.all(l,room)){for(int x=b.getX()-31>>4;x<=b.getX()+32>>4;x++)for(int z=b.getZ()+62>>4;z<=b.getZ()+122>>4;z++){var c=new ChunkPos(x,z);l.getChunkSource().addRegionTicket(TicketType.PORTAL,c,0,c.getWorldPosition());}return;}
+        var plaster=NovelRegistry.PLASTER.get().defaultBlockState();var rock=Blocks.DEEPSLATE_TILES.defaultBlockState();var walls=new LinkedHashMap<BlockPos,BlockState>();
+        // The passage, in the plaster of its ceiling; its side toward the chamber stands already, as far as the chamber goes.
+        for(int y=top;y<=top+4;y++){for(int z=62;z<=80;z++){walls.put(b.offset(-24,y,z),plaster);if(z>=70)walls.put(b.offset(-17,y,z),plaster);}for(int x=-23;x<=-18;x++){walls.put(b.offset(x,y,62),plaster);walls.put(b.offset(x,y,80),plaster);}}
+        for(int y=23;y<top;y++)for(int x=-23;x<=-17;x++)for(int z=73;z<=79;z++)if(x==-23||x==-17||z==73||z==79)walls.put(b.offset(x,y,z),y==top-1?Blocks.POLISHED_DEEPSLATE.defaultBlockState():rock);
+        for(int x=-31;x<=31;x++)for(int z=70;z<=121;z++)if(x<-22||x>-18||z<74||z>78)walls.put(b.offset(x,23,z),rock);
+        // What is left of the doorway the lintel has dropped in.
+        var path=FinaleArchitecture.escapeRoute(origin);var at=path.get(CHECKPOINTS[1]);var side=Direction.getNearest(path.get(CHECKPOINTS[1]+1).getX()-at.getX(),0,path.get(CHECKPOINTS[1]+1).getZ()-at.getZ()).getClockWise();
+        for(int y=0;y<=2;y++){walls.put(at.relative(side,2).above(y),plaster);if(y<2)walls.put(at.relative(side,-2).above(y),plaster);}
+        for(var e:l.getEntitiesOfClass(LivingEntity.class,room,e->e instanceof ServerPlayer||e instanceof TamableAnimal)){var body=e.getBoundingBox();
+            for(var cell:BlockPos.betweenClosed(BlockPos.containing(body.minX,body.minY,body.minZ),BlockPos.containing(body.maxX,body.maxY,body.maxZ)))if(walls.containsKey(cell))return;}
+        walls.forEach((cell,state)->l.setBlock(cell,state,F));
+        for(var cell:BlockPos.betweenClosed(b.offset(-30,-26,71),b.offset(30,22,120)))if(cell.getY()!=3||!pool(b,cell))dry(l,cell);
+        for(var cell:BlockPos.betweenClosed(b.offset(-22,23,74),b.offset(-18,top-1,78)))dry(l,cell);
+        all.putBoolean("Shut",true);data.setState("collapse_geometry_0423",all);
+    }
+    private static boolean pool(BlockPos b,BlockPos cell){int x=cell.getX()-b.getX(),z=cell.getZ()-b.getZ();return x>=-22&&x<=-18&&z>=74&&z<=78;}
+    private static void dry(ServerLevel l,BlockPos cell){var state=l.getBlockState(cell);if(!state.getFluidState().isEmpty())l.setBlock(cell,state.hasProperty(BlockStateProperties.WATERLOGGED)?state.setValue(BlockStateProperties.WATERLOGGED,false):Blocks.AIR.defaultBlockState(),F);}
     /**
      * 0.4.853: the wall the last door stands in, with its casing, as it would be in a room. There had been only the two pieces of wall on either side, and one walked around the door. Where the way down there
      * was laid before, it goes up during an escape, as soon as nobody stands in its place.
@@ -106,7 +134,7 @@ public final class FinaleCollapse {
     public static void tickEscape(ServerPlayer p,BlockPos origin,CompoundTag own){if(!once(p))return;
         // Saved old escapes start downstairs and need no repeat of the fall.
         if(own.getInt("DescentVersion")<423){own.putBoolean("Descended",true);own.putInt("DescentVersion",423);ensure(p,origin);}
-        frame(p.serverLevel(),origin);int clock=own.getInt("EscapeTicks")+1;own.putInt("EscapeTicks",clock);BlockPos b=FinaleArchitecture.base(origin);
+        shut(p.serverLevel(),origin);frame(p.serverLevel(),origin);int clock=own.getInt("EscapeTicks")+1;own.putInt("EscapeTicks",clock);BlockPos b=FinaleArchitecture.base(origin);
         if(!own.getBoolean("Descended")){
             if(p.getY()<=FinaleArchitecture.BOTTOM+2&&p.distanceToSqr(Vec3.atBottomCenterOf(FinaleArchitecture.bottomStart(origin)))<100){own.putBoolean("Descended",true);caption(p,own,"Water breaks the fall. Tom's radio is silent. There is a little light beside the barrel.");}
             if(p.getY()>FinaleArchitecture.BOTTOM+7){dust(p,own,.7F);if(clock%80==0)p.playNotifySound(NovelRegistry.COLLAPSE.get(),SoundSource.BLOCKS,.75F,.7F);return;}

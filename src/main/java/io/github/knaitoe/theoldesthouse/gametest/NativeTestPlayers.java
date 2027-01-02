@@ -29,7 +29,16 @@ final class NativeTestPlayers {
         var channel=new EmbeddedChannel(connection);NetworkRegistry.configureMockConnection(connection);
         h.getLevel().getServer().getPlayerList().placeNewPlayer(connection,p,cookie);
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);CONNECTIONS.put(p.getUUID(),connection);CHANNELS.put(p.getUUID(),channel);
+        if(BEEN.add(id))made(p);
         return p;
+    }
+    private static final java.util.Set<UUID> BEEN=new java.util.HashSet<>();
+    /**
+     * 0.4.853: whoever a case has just made is set down wherever the case wants them, often for a moment in something solid. They have not come back into the game there, and for them the House does not look whether they stand in a wall
+     * (ComingBack): now and then it had taken one out of the very spot a case was about. Whoever is in the game for the second time has come back.
+     */
+    private static void made(ServerPlayer p){
+        try{var back=io.github.knaitoe.theoldesthouse.labyrinth.ComingBack.class.getDeclaredField("BACK");back.setAccessible(true);((java.util.Map<?,?>)back.get(null)).remove(p.getUUID());}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
     }
     /**
      * What the player has been shown since the last look: chat and the action bar, and (0.4.675) every caption said within their
