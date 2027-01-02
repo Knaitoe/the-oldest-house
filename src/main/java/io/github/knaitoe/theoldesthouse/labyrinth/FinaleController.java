@@ -139,6 +139,9 @@ public final class FinaleController {
             // 0.4.826: four rooms could stand in the well (RoomsInTheWell), and whoever came into one was held where the head of the stair
             // would be. With no stair there yet there is nothing to hold them to: they go back by the door they came by.
             if(!FinaleArchitecture.standing(player.server,origin)){returnFromStaircase(player);return true;}
+            // 0.4.853: nobody climbs up again from the floor under the last walkways. Whoever has come to lie there alive, and has nothing to escape from, is back in the hall they came from.
+            if(player.getY()<0&&player.onGround()){FinaleProgress.save(player.server,player.getUUID(),record);returnFromStaircase(player);return true;}
+            if(gateGives(player,origin))return true;
             if(StaircaseFire.tick(player,origin,record)){FinaleProgress.save(player.server,player.getUUID(),record);return true;}
             StairCompany.down(player,origin,record);
         }
@@ -200,6 +203,22 @@ public final class FinaleController {
         if(old.isEmpty()){boy.caged();boy.moveTo(cell.getX()+.5,cell.getY(),cell.getZ()+4.5,180,0);level.addFreshEntity(boy);}
         world.putUUID("CagedCreature",boy.getUUID());LabyrinthData.get(level.getServer()).setState(FinaleProgress.STATE,world);CAGED.put(level.getServer(),boy);return boy;
     }
+    /** 0.4.853: whether nobody is in the last rooms whose fight or escape it is. It rests for as long as they are out of the game. */
+    private static boolean rests(MinecraftServer server,BlockPos origin){
+        var world=FinaleProgress.world(server);var owner=world.hasUUID("Owner")?server.getPlayerList().getPlayer(world.getUUID("Owner")):null;
+        return owner==null||!owner.serverLevel().dimension().equals(HouseDimensions.INTERIOR)||!FinaleArchitecture.contains(origin,owner.blockPosition());
+    }
+    /**
+     * 0.4.853: the gate shuts in whoever is in the chamber when somebody opens the cell. While that one is out of the game nobody else can end
+     * what they began, and from inside the gate gives to whoever leans on it.
+     */
+    private static boolean gateGives(ServerPlayer player,BlockPos origin){
+        var b=FinaleArchitecture.base(origin);double x=player.getX()-b.getX()-.5,y=player.getY()-FinaleArchitecture.ARENA,z=player.getZ()-b.getZ();
+        if(z<29.9||z>30.4||Math.abs(x)>FinaleArchitecture.GATE_HALF+.5||y<-.1||y>1.3||player.getLookAngle().z>-.5)return false;
+        if(!rests(player.server,origin)||player.serverLevel().getBlockState(b.offset(0,FinaleArchitecture.ARENA,29)).isAir())return false;
+        HouseInternalTeleport.shift(player,new Vec3(player.getX(),FinaleArchitecture.ARENA,b.getZ()+28.3),player.getYRot());
+        player.displayClientMessage(Component.literal("The gate gives where you lean on it, and is whole again behind you."),true);return true;
+    }
     private static void returnFromStaircase(ServerPlayer player){
         if(LabyrinthDoors.isBusy(player))return;
         LabyrinthData data=LabyrinthData.get(player.server);var back=data.peekReturn(player.getUUID());
@@ -230,6 +249,17 @@ public final class FinaleController {
         }
         if(phase==FinaleProgress.Phase.ESCAPE&&event.getPos().distManhattan(FinaleArchitecture.exit(origin))<=1&&player.distanceToSqr(event.getPos().getCenter())<20){
             event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);var record=FinaleProgress.player(player.server,player.getUUID());boolean open=FinaleCollapse.pull(player,origin,record);FinaleProgress.save(player.server,player.getUUID(),record);if(open)finish(player,record.getBoolean("Guided"));return;
+        }
+        // 0.4.853: the wall that one reader's fight has broken stays broken, and others come down through it. Under their hands the last door swung open like any other, before whoever was
+        // still on the way to it. It holds while somebody escapes; once nobody does it ends nothing for them, and lets them out.
+        if(!FinaleProgress.terminal(phase)&&event.getPos().distManhattan(FinaleArchitecture.exit(origin))<=1&&player.distanceToSqr(event.getPos().getCenter())<20){
+            event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
+            // Whoever is on the way home from their own release has the stairs still to climb.
+            if(phase==FinaleProgress.Phase.HOMEWARD)HouseInternalTeleport.shift(player,Vec3.atBottomCenterOf(FinaleArchitecture.base(origin).offset(0,FinaleArchitecture.ARENA,34)),180);
+            else if(FinaleProgress.committed(phase)||!rests(player.server,origin)){
+                player.serverLevel().playSound(null,event.getPos(),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,SoundSource.BLOCKS,.35F,.75F);player.displayClientMessage(Component.literal("The frame shifts. The latch holds."),true);
+            }else{player.serverLevel().playSound(null,event.getPos(),SoundEvents.WOODEN_DOOR_OPEN,SoundSource.BLOCKS,.7F,.8F);returnFromStaircase(player);}
+            return;
         }
         BlockPos door=FinaleArchitecture.cellDoor(origin);
         if(event.getPos().equals(door)||event.getPos().equals(door.above())){
@@ -543,10 +573,21 @@ public final class FinaleController {
             for(;cursor<end;cursor++){int x=lot.x0()+cursor%nx,z=lot.z0()+(cursor/nx)%nz,y=lot.y0()+cursor/(nx*nz);BlockPos pos=origin.offset(x,y,z);
                 var replacement=y<0?Blocks.DIRT.defaultBlockState():y==0?Blocks.GRASS_BLOCK.defaultBlockState():Blocks.AIR.defaultBlockState();YardBoxes.takeUp(server.overworld(),pos,taken);server.overworld().setBlock(pos,replacement,FLAGS);
                 if(interior!=null)interior.setBlock(pos,Blocks.AIR.defaultBlockState(),FLAGS);}
+            if(world.getInt("Demolition")<nx*nz*(1-lot.y0()))raise(server.overworld(),origin);
             if(cursor!=world.getInt("Demolition")){world.putInt("Demolition",cursor);world.put("Taken",taken);changed=true;}
             if(cursor==total&&!taken.isEmpty()){YardBoxes.setDown(server.overworld(),origin,taken);world.remove("Taken");changed=true;}
         }
         if(changed)LabyrinthData.get(server).setState(FinaleProgress.STATE,world);
+    }
+    /**
+     * 0.4.853: the lot is filled up to its new lawn. Whoever stands lower than that will be, a friend who waits on the grass or an animal, comes
+     * up with the ground and is not buried under it.
+     */
+    private static void raise(ServerLevel level,BlockPos origin){
+        var lot=HouseLayout.SITE;var low=new AABB(origin.getX()+lot.x0(),origin.getY()+lot.y0(),origin.getZ()+lot.z0(),origin.getX()+lot.x1()+1,origin.getY()+1,origin.getZ()+lot.z1()+1);
+        for(var body:level.getEntitiesOfClass(Entity.class,low,e->(e instanceof LivingEntity||e instanceof net.minecraft.world.entity.vehicle.VehicleEntity)&&!e.isSpectator()&&!e.isPassenger()&&low.contains(e.position()))){
+            body.teleportTo(body.getX(),origin.getY()+1,body.getZ());body.resetFallDistance();
+        }
     }
     /**
      * The pages left at the reader's home (HomeBed), read when they are delivered; beside the reader if they have none, and then only

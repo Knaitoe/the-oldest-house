@@ -147,6 +147,152 @@ public final class CollapseTests {
             h.assertTrue(wrong.isEmpty(),"what somebody keeps in the yard outlasts the House: "+wrong);
         }).thenSucceed();
     }
+    private static Fixture shutIn,bottom,ground;private static NativeTestChunks groundHeld;private static final List<ServerPlayer> SHUT=new ArrayList<>();
+    private static void shutDone(Fixture f){for(var p:SHUT)NativeTestPlayers.remove(p);SHUT.clear();HouseTransitionEvents.clearAll();if(f!=null)f.close();}
+    @AfterBatch(batch="collapse_shut") public static void cleanShut(ServerLevel l){shutDone(shutIn);shutIn=null;}
+    @AfterBatch(batch="collapse_bottom") public static void cleanBottom(ServerLevel l){shutDone(bottom);bottom=null;}
+    private static Fixture framed;
+    @AfterBatch(batch="collapse_frame") public static void cleanFrame(ServerLevel l){if(framed!=null){framed.close();framed=null;}}
+    /**
+     * 0.4.853: the escape's last door stood free between two pieces of wall, and one could walk around it. It stands in a wall now. Where the way down there had been laid before, that wall goes up while
+     * somebody escapes, and not into whoever stands in its place.
+     */
+    @GameTest(template="empty",batch="collapse_frame",timeoutTicks=2400) public static void theLastDoorStandsInAWall(GameTestHelper h){
+        framed=new Fixture(h,37800);var f=framed;var p=f.player();var data=LabyrinthData.get(f.l.getServer());var exit=FinaleArchitecture.exit(f.origin);var wrong=new ArrayList<String>();
+        java.util.function.Consumer<String> around=when->{
+            for(int side:new int[]{-1,1}){p.teleportTo(f.l,exit.getX()-1.5,exit.getY(),exit.getZ()+.5+side,-90,0);p.setDeltaMovement(Vec3.ZERO);for(int i=0;i<45;i++)walk(p,new Vec3(exit.getX()+3.5,exit.getY(),exit.getZ()+.5+side),false);
+                if(p.getX()>exit.getX()+.1)wrong.add(when+", one walks around the last door, to "+spot(f.b,p));}
+            for(int z=-1;z<=1;z++)for(int y=0;y<=4;y++){var at=exit.offset(0,y,z);if((z!=0||y>1)&&!f.l.getBlockState(at).isCollisionShapeFullBlock(f.l,at))wrong.add(when+", there is a hole in the last door's wall, "+y+" up and "+z+" beside it");}
+        };
+        FinaleCollapse.ensure(f.l,f.origin);around.accept("in a new House");
+        // An older world: the door between its two pieces of wall, and somebody who escapes and stands beside it.
+        for(int z=-1;z<=1;z++)for(int y=0;y<=5;y++)if(z!=0||y>1)f.l.setBlock(exit.offset(0,y,z),Blocks.AIR.defaultBlockState(),2);
+        f.l.setBlock(exit.above(2),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,8),2);var laid=data.state("collapse_geometry_0423");laid.remove("Frame");data.setState("collapse_geometry_0423",laid);
+        var own=new CompoundTag();own.putInt("DescentVersion",423);own.putBoolean("Descended",true);int[] n={0};
+        h.onEachTick(()->{
+            if(++n[0]<=5)p.teleportTo(f.l,exit.getX()+.5,exit.getY(),exit.getZ()-.5,-90,0);else if(n[0]==6)p.teleportTo(f.l,exit.getX()-2.5,exit.getY(),exit.getZ()+.5,-90,0);
+            p.setDeltaMovement(Vec3.ZERO);FinaleCollapse.tickEscape(p,f.origin,own);
+            if(n[0]==5&&!f.l.noCollision(p))wrong.add("the wall goes up around whoever stands in its place");
+            if(n[0]<30)return;
+            if(n[0]==30){int light=f.l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,exit.west());if(light<7)wrong.add("the last door is in the dark: "+light);around.accept("in an older world");}
+            h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong));h.succeed();
+        });
+    }
+    @AfterBatch(batch="collapse_ground") public static void cleanGround(ServerLevel l){if(groundHeld!=null){groundHeld.close();groundHeld=null;}shutDone(ground);ground=null;}
+    /** A reader who has come down the whole stair and stands there. */
+    private static ServerPlayer descended(GameTestHelper h,Fixture f,String name,Vec3 at){
+        var p=NativeTestPlayers.survival(h,name);SHUT.add(p);p.teleportTo(f.l,at.x,at.y,at.z,0,0);p.hasChangedDimension();
+        var own=FinaleProgress.player(p.server,p.getUUID());own.putString("Phase","STAIRCASE");own.putInt("StairFires",5);own.putBoolean("Discovered",true);own.putBoolean("Warned",true);FinaleProgress.save(p.server,p.getUUID(),own);return p;}
+    private static void quit(ServerPlayer p){SHUT.remove(p);NativeTestPlayers.remove(p);}
+    private static ServerPlayer again(GameTestHelper h,ServerPlayer gone){var p=NativeTestPlayers.survival(h,gone.getGameProfile().getName(),gone.getUUID());SHUT.add(p);return p;}
+    private static String spot(BlockPos b,ServerPlayer p){return String.format(java.util.Locale.ROOT,"%.2f %.2f %.2f",p.getX()-b.getX(),p.getY()-b.getY(),p.getZ()-b.getZ())+" in "+p.serverLevel().dimension().location().getPath();}
+    private static int gate(Fixture f){int shut=0;for(int x=-FinaleArchitecture.GATE_HALF;x<=FinaleArchitecture.GATE_HALF;x++)for(int y=0;y<FinaleArchitecture.GATE_HIGH;y++)if(!f.l.getBlockState(f.b.offset(x,FinaleArchitecture.ARENA+y,29)).isAir())shut++;return shut;}
+    /**
+     * 0.4.853: the gate shuts everybody in with the one who opens the cell. Should that one leave the game, a friend was shut in for as long as they stayed away, and quitting and coming back changed
+     * nothing. Now the gate gives to whoever leans on it from inside then, whether they stayed in the game or quit in there themselves. It stays whole, and while the one who opened the cell is in the
+     * game it gives to nobody: not to them, and not to the friend.
+     */
+    @GameTest(template="empty",batch="collapse_shut",timeoutTicks=3000) public static void whoeverIsShutInWithAFightThatRestsLeavesByTheGate(GameTestHelper h){
+        shutIn=new Fixture(h,36200);var f=shutIn;var server=f.l.getServer();int whole=(2*FinaleArchitecture.GATE_HALF+1)*FinaleArchitecture.GATE_HIGH;
+        for(var q:FinaleArchitecture.plan(f.origin)){int z=q.pos().getZ()-f.b.getZ();if(z>=24&&z<30&&q.pos().getY()>=FinaleArchitecture.ARENA-1&&q.pos().getY()<=FinaleArchitecture.ARENA+16)f.l.setBlock(q.pos(),q.block(),2);}
+        var one=new ServerPlayer[]{descended(h,f,"shut_fighter",Vec3.atBottomCenterOf(FinaleArchitecture.cell(f.origin).north(8)))};var stays=descended(h,f,"shut_stays",Vec3.atBottomCenterOf(f.b.offset(1,FinaleArchitecture.ARENA,36)));
+        var quits=new ServerPlayer[]{descended(h,f,"shut_quits",Vec3.atBottomCenterOf(f.b.offset(-1,FinaleArchitecture.ARENA,36)))};var wrong=new ArrayList<String>();
+        quit(quits[0]);
+        h.assertTrue(gate(f)==0&&FinaleController.start(one[0])&&gate(f)==whole,"the cell is opened, and the gate shuts behind them: "+gate(f));
+        java.util.function.Consumer<ServerPlayer> north=p->{Leap.keys(p,180,true,false);NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));};
+        // What came out of the cell is kept from charging: this is about the gate.
+        Runnable spared=()->{var own=FinaleProgress.player(server,one[0].getUUID());if(own.hasUUID("Creature")&&f.l.getEntity(own.getUUID("Creature")) instanceof MinotaurEntity m&&m.motion()!=MinotaurEntity.CAGED)m.stagger();};
+        java.util.function.BiConsumer<ServerPlayer,String> out=(p,who)->{
+            if(p.serverLevel()!=f.l||!(p.getZ()<f.b.getZ()+29)||Math.abs(p.getY()-FinaleArchitecture.ARENA)>.1||!p.isAlive())wrong.add(who+" is not out on the stair's side: "+spot(f.b,p));
+            if(FinaleProgress.phase(server,p.getUUID())!=FinaleProgress.Phase.STAIRCASE)wrong.add(who+" counts as "+FinaleProgress.phase(server,p.getUUID()));
+            if(gate(f)!=whole)wrong.add("after "+who+" the gate has "+gate(f)+" of its "+whole+" blocks");};
+        h.startSequence().thenExecuteFor(120,()->{spared.run();north.accept(stays);}).thenExecute(()->{
+            if(stays.getZ()<f.b.getZ()+30||stays.getZ()>f.b.getZ()+30.5||gate(f)!=whole)wrong.add("with the fight going on the friend is at "+spot(f.b,stays)+", and the gate has "+gate(f)+" of its "+whole+" blocks");
+            quit(one[0]);
+        }).thenExecuteFor(10,()->{Leap.keys(stays,0,false,false);NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(stays));}).thenExecute(()->{
+            if(stays.getZ()<f.b.getZ()+30)wrong.add("the gate gives to somebody who only stands there with their back to it");
+        }).thenExecuteFor(6,()->north.accept(stays)).thenExecute(()->{out.accept(stays,"the friend who stayed in the game");quits[0]=again(h,quits[0]);})
+        .thenExecuteFor(60,()->{if(quits[0].getZ()>=f.b.getZ()+29)north.accept(quits[0]);}).thenExecute(()->{
+            out.accept(quits[0],"the friend who had quit in there");one[0]=again(h,one[0]);one[0].teleportTo(f.l,f.b.getX()+.5,FinaleArchitecture.ARENA,f.b.getZ()+34.5,180,0);
+        }).thenExecuteFor(100,()->{spared.run();north.accept(one[0]);}).thenExecute(()->{
+            if(one[0].getZ()<f.b.getZ()+30||FinaleProgress.phase(server,one[0].getUUID())!=FinaleProgress.Phase.FIGHT)wrong.add("the one who opened the cell is at "+spot(f.b,one[0])+" and counts as "+FinaleProgress.phase(server,one[0].getUUID()));
+            h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong));
+        }).thenSucceed();
+    }
+    /**
+     * 0.4.853: the wall one reader's fight has broken stays broken, and others go down through it. The last door answered only the one who escapes; under anybody else's hand it swung open like any other,
+     * on nothing, before whoever was still on the way, and whoever was left down there had no way out alive. Now it holds while somebody escapes, and once nobody does it lets the others out into the
+     * hall they had come to the stairs from, and ends nothing. Whoever has come to lie under the walkways alive gets there too.
+     */
+    @GameTest(template="empty",batch="collapse_bottom",timeoutTicks=4000) public static void theLastDoorLetsOutWhoeverIsNotEscaping(GameTestHelper h){
+        bottom=new Fixture(h,36600);var f=bottom;var server=f.l.getServer();var c=Vec3.atBottomCenterOf(FinaleArchitecture.cell(f.origin).north(8));var wrong=new ArrayList<String>();
+        var hall=LabyrinthPlaces.base(f.origin,LabyrinthPlace.LONG_HALLWAY).offset(0,0,-4);f.l.getChunkAt(hall);for(var g:BlockPos.betweenClosed(hall.offset(-2,-1,-2),hall.offset(2,-1,2)))f.l.setBlock(g,Blocks.STONE.defaultBlockState(),2);
+        var a=descended(h,f,"bottom_fighter",c);var b=descended(h,f,"bottom_friend",c.add(5,0,-6));var low=descended(h,f,"bottom_fallen",c.add(5,0,-4));var route=FinaleArchitecture.escapeRoute(f.origin);var exit=FinaleArchitecture.exit(f.origin);
+        for(var p:List.of(b,low))LabyrinthData.get(server).pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,Vec3.atBottomCenterOf(hall),0,false));
+        java.util.function.BiConsumer<ServerPlayer,String> home=(p,who)->{
+            if(p.serverLevel()!=f.l||p.distanceToSqr(Vec3.atBottomCenterOf(hall))>4||!p.isAlive())wrong.add(who+" is not back in the hall they came from: "+spot(f.b,p));
+            else if(FinaleProgress.phase(server,p.getUUID())!=FinaleProgress.Phase.UNSEEN||FinaleController.lockedOut(p)||FinaleProgress.player(server,p.getUUID()).getInt("DoorPulls")!=0)wrong.add("it has ended something for "+who+": "+FinaleProgress.player(server,p.getUUID()));};
+        h.assertTrue(FinaleController.start(a),"the cell is opened");
+        int[] stage={0},point={0},n={0};
+        h.onEachTick(()->{
+            if(stage[0]==0){FinaleController.tickPlayer(a,f.origin);var own=FinaleProgress.player(server,a.getUUID());if(own.hasUUID("Creature")&&f.l.getEntity(own.getUUID("Creature")) instanceof MinotaurEntity m){FinaleController.wound(a,m);stage[0]=1;}return;}
+            if(stage[0]==1){FinaleController.tickPlayer(a,f.origin);if(FinaleProgress.phase(server,a.getUUID())!=FinaleProgress.Phase.ESCAPE)return;
+                // Down there both of them; the friend is at the last door first.
+                var start=Vec3.atBottomCenterOf(FinaleArchitecture.bottomStart(f.origin));a.teleportTo(f.l,start.x,start.y,start.z,0,0);b.teleportTo(f.l,exit.getX()-.7,exit.getY(),exit.getZ()+.5,-90,0);Hand.on(h,b,exit,"the last door");
+                if(f.l.getBlockState(exit).getValue(net.minecraft.world.level.block.DoorBlock.OPEN))wrong.add("a friend's hand opens the last door, with somebody still on the way to it");
+                if(b.distanceToSqr(Vec3.atBottomCenterOf(exit))>4)wrong.add("the last door takes a friend away from whoever is still escaping, to "+spot(f.b,b));
+                // The one who escapes falls on the way.
+                b.teleportTo(f.l,start.x,start.y,start.z+4,0,0);a.hurt(a.damageSources().genericKill(),Float.MAX_VALUE);a.setHealth(0);
+                h.assertTrue(FinaleProgress.phase(server,a.getUUID())==FinaleProgress.Phase.LOCKED_OUT&&!HouseSavedData.get(server).isCollapsed(),"one has fallen, and the House stands");stage[0]=2;return;}
+            if(stage[0]<4)NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(b));
+            if(stage[0]==2){if(point[0]>=route.size()-2){stage[0]=3;n[0]=0;b.setShiftKeyDown(false);b.setForcedPose(null);b.setPose(Pose.STANDING);return;}
+                var target=Vec3.atBottomCenterOf(route.get(point[0]));if(b.position().multiply(1,0,1).distanceToSqr(target.multiply(1,0,1))<.35){point[0]++;return;}
+                boolean crouched=point[0]>=68&&point[0]<=77;b.setShiftKeyDown(crouched);b.setForcedPose(crouched?Pose.CROUCHING:null);b.setPose(crouched?Pose.CROUCHING:Pose.STANDING);
+                walk(b,target,point[0]>=26&&point[0]<=31||point[0]>=106&&point[0]<=111||b.isInWater()||b.horizontalCollision&&point[0]<8);return;}
+            if(stage[0]==3){b.setDeltaMovement(Vec3.ZERO);if(++n[0]==5)Hand.on(h,b,exit,"the last door");if(n[0]<30)return;
+                home.accept(b,"whoever is not escaping, by the last door");stage[0]=4;n[0]=0;
+                // On the floor of the dark, eight blocks from the walkways' end: nobody climbs up from there.
+                low.teleportTo(f.l,f.b.getX()+.5,-26,f.b.getZ()+100.5,0,0);return;}
+            if(stage[0]==4){if(low.getY()<0)Leap.keys(low,0,false,false);NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(low));if(++n[0]<30)return;
+                home.accept(low,"whoever has come to lie under the walkways");h.assertTrue(!HouseSavedData.get(server).isCollapsed(),"the House stands");
+                h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong));stage[0]=5;h.succeed();}
+        });
+    }
+    /**
+     * 0.4.853: when the House has come down its lot is filled up to a level lawn, and the ground was laid over whoever stood lower than that on the grass outside. They come up with it now, animals too;
+     * and whoever had quit down there, or on open ground that the House has been set down on since, comes back standing on what is there and not inside it.
+     */
+    @GameTest(template="empty",batch="collapse_ground",timeoutTicks=2400) public static void nobodyIsBuriedWhereTheLotIsFilled(GameTestHelper h){
+        ground=new Fixture(h,37400);var f=ground;var a=f.player();var server=a.server;var out=server.overworld();groundHeld=new NativeTestChunks();var o=f.origin;
+        var yard=new AABB(o.getX()-4,o.getY()-6,o.getZ()-22,o.getX()+30,o.getY()+23,o.getZ()+30);groundHeld.hold(out,yard);groundHeld.hold(f.l,yard);
+        // Four hollows in the grass before the House, three deep, three, two and one.
+        int[][] hollows={{0,-3},{5,-3},{10,-2},{20,0}};for(var at:hollows)for(var g:BlockPos.betweenClosed(o.offset(at[0]-1,at[1]-1,-7),o.offset(at[0]+1,at[1]-1,-5)))out.setBlock(g,Blocks.STONE.defaultBlockState(),3);
+        var in=new ArrayList<ServerPlayer>();var names=new java.util.HashMap<ServerPlayer,String>();int[] n={0};
+        java.util.function.BiFunction<int[],String,ServerPlayer> set=(at,name)->{var p=NativeTestPlayers.survival(h,name);SHUT.add(p);p.teleportTo(out,o.getX()+at[0]+.5,o.getY()+at[1],o.getZ()-5.5,0,0);return p;};
+        var deep=set.apply(hollows[0],"ground_deep");in.add(deep);names.put(deep,"who stood three blocks down");var step=set.apply(hollows[3],"ground_step");in.add(step);names.put(step,"who stood one block down");
+        var left=set.apply(hollows[2],"ground_left");quit(left);
+        var dog=net.minecraft.world.entity.EntityType.WOLF.create(out);dog.moveTo(o.getX()+5.5,o.getY()-3,o.getZ()-5.5,0,0);dog.setTame(true,true);dog.setOwnerUUID(deep.getUUID());dog.setOrderedToSit(true);dog.setInSittingPose(true);dog.setPersistenceRequired();out.addFreshEntity(dog);float whole=dog.getHealth();
+        var last=o.offset(HouseLayout.MAX_X,HouseLayout.MAX_Y,HouseLayout.MAX_Z);out.setBlock(last,Blocks.STONE.defaultBlockState(),2);var wrong=new ArrayList<String>();
+        java.util.function.BiConsumer<ServerPlayer,String> stands=(p,who)->{double y=p.getY()-o.getY();if(y<1||y>1.01||p.isInWall()||p.getHealth()<20||p.serverLevel()!=out)wrong.add(who+" is at "+spot(o,p)+(p.isInWall()?", in the ground,":"")+" with "+p.getHealth()+" of 20");};
+        h.onEachTick(()->{for(var p:in)if(p.isAlive())Leap.keys(p,0,false,false);});
+        var later=new ServerPlayer[2];
+        h.startSequence().thenIdle(80).thenExecute(()->{
+            // The front step is gone here, and the ground before the door a block lower than the lawn will be: so who comes out is asked too.
+            var doorstep=o.offset(HouseLayout.FRONT_DOOR.x(),HouseLayout.FRONT_DOOR.y()-2,HouseLayout.FRONT_DOOR.z()-2);for(var g:BlockPos.betweenClosed(doorstep.offset(-3,0,-3),doorstep.offset(3,0,0)))out.setBlock(g,Blocks.STONE.defaultBlockState(),3);
+            FinaleController.finish(a,true);h.assertTrue(HouseSavedData.get(server).isCollapsed()&&a.serverLevel()==out&&a.getY()<o.getY()+1,"one reader's escape brings the House down, and they stand before it: "+spot(o,a));
+        }).thenWaitUntil(()->h.assertTrue(out.getBlockState(last).isAir(),"the lot is cleared to its last block")).thenIdle(10).thenExecute(()->{
+            for(var p:in)stands.accept(p,names.get(p));if(Math.abs(a.getY()-o.getY()-1)>.01)wrong.add("who has just come out of the House is at "+spot(o,a));
+            if(dog.getY()<o.getY()+1||dog.getHealth()<whole||!dog.isAlive())wrong.add("the dog in the grass is "+(dog.getY()-o.getY())+" high with "+dog.getHealth()+" of "+whole);
+            later[0]=again(h,left);in.add(later[0]);
+            // And somebody who quits on open ground, where the House is set down over them before they come back.
+            var over=set.apply(new int[]{26,1},"ground_over");quit(over);for(var g:BlockPos.betweenClosed(o.offset(24,1,-8),o.offset(28,4,-4)))out.setBlock(g,Blocks.OAK_PLANKS.defaultBlockState(),3);
+            later[1]=again(h,over);in.add(later[1]);
+        }).thenIdle(50).thenExecute(()->{
+            stands.accept(later[0],"who had quit in a hollow of the lawn");
+            if(later[1].isInWall()||later[1].getHealth()<20||later[1].serverLevel()!=out)wrong.add("who had quit where the House was set down is at "+spot(o,later[1])+(later[1].isInWall()?", in its wall,":"")+" with "+later[1].getHealth()+" of 20");
+            dog.discard();h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong));
+        }).thenSucceed();
+    }
     @GameTest(template="empty") public static void spectatorAndUnwalkedRouteCannotForceTheFinalLatch(GameTestHelper h){
         var p=h.makeMockServerPlayerInLevel();var own=new CompoundTag();own.putBoolean("Descended",true);own.putBoolean("Passed0",true);own.putBoolean("Passed1",true);
         h.assertTrue(!FinaleCollapse.pull(p,BlockPos.ZERO,own)&&own.getInt("DoorPulls")==0,"two checkpoints do not replace crossing the last damaged passage");p.server.getPlayerList().remove(p);h.succeed();}

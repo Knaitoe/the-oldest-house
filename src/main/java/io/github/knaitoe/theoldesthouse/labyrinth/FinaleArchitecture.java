@@ -64,6 +64,8 @@ public final class FinaleArchitecture {
     public static BlockPos lectern(BlockPos manor) { return base(manor).offset(-4, ARENA, 56); }
     public static BlockPos bottomStart(BlockPos manor) { return base(manor).offset(-20, BOTTOM, 76); }
     public static BlockPos exit(BlockPos manor) { return base(manor).offset(24, BOTTOM, 112); }
+    /** Before the last door, which stands in a wall since 0.4.853: until then its light was over it. */
+    static BlockPos exitLight(BlockPos manor){return exit(manor).offset(-1,2,0);}
     private record Step(BlockPos feet,Direction direction,int index){}
     private static List<Step> allSteps(BlockPos manor){
         if(manor.equals(routeOrigin)&&stepsCache!=null)return stepsCache;
@@ -449,7 +451,7 @@ public final class FinaleArchitecture {
             int ceiling=lamp.getY()>TOP?TOP+4:ARENA+13;
             for(int y=lamp.getY()+1;y<ceiling;y++)level.setBlock(new BlockPos(lamp.getX(),y,lamp.getZ()),Blocks.CHAIN.defaultBlockState(),FLAGS);
         }
-        level.setBlock(exit(manor).above(2),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,8),FLAGS);
+        level.setBlock(exitLight(manor),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,10),FLAGS);
     }
     public static void seal(ServerLevel level,BlockPos manor,boolean closed) {
         BlockPos b=base(manor);for(int x=-GATE_HALF;x<=GATE_HALF;x++)for(int y=ARENA;y<ARENA+GATE_HIGH;y++)

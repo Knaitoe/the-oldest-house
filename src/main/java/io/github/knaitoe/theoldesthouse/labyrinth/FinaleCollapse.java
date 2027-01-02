@@ -30,7 +30,7 @@ public final class FinaleCollapse {
     /** Add only this new side route to existing scenes; never rebuild their arena/caches/cell. */
     public static void ensure(ServerPlayer p,BlockPos origin){ensure(p.serverLevel(),origin);}
     public static void ensure(ServerLevel l,BlockPos origin){
-        var data=LabyrinthData.get(l.getServer());var all=data.state("collapse_geometry_0423");if(all.contains("Origin")&&all.getLong("Origin")==origin.asLong())return;
+        var data=LabyrinthData.get(l.getServer());var all=data.state("collapse_geometry_0423");if(all.contains("Origin")&&all.getLong("Origin")==origin.asLong()){frame(l,origin);return;}
         BlockPos b=FinaleArchitecture.base(origin);int top=FinaleArchitecture.ARENA;
         // A supported dogleg, visible only once the wall tears open.
         NovelRooms.box(l,b,-23,top,63,-18,top+5,79,Blocks.AIR.defaultBlockState());
@@ -56,7 +56,22 @@ public final class FinaleCollapse {
         var exit=FinaleArchitecture.exit(origin);for(int x=-1;x<=1;x++)for(int y=0;y<=4;y++)for(int z:new int[]{-2,2})l.setBlock(exit.offset(x,y,z),NovelRegistry.PLASTER.get().defaultBlockState(),F);
         NovelRooms.door(l,exit,Direction.WEST,Blocks.DARK_OAK_DOOR,false);
         // Store the checkpoint after placing the new geometry; a depleted cache never refills.
-        all.putLong("Origin",origin.asLong());data.setState("collapse_geometry_0423",all);
+        all.putLong("Origin",origin.asLong());all.remove("Frame");data.setState("collapse_geometry_0423",all);frame(l,origin);
+    }
+    /**
+     * 0.4.853: the wall the last door stands in, with its casing, as it would be in a room. There had been only the two pieces of wall on either side, and one walked around the door. Where the way down there
+     * was laid before, it goes up during an escape, as soon as nobody stands in its place.
+     */
+    private static void frame(ServerLevel l,BlockPos origin){
+        var data=LabyrinthData.get(l.getServer());var all=data.state("collapse_geometry_0423");var exit=FinaleArchitecture.exit(origin);
+        if(all.getBoolean("Frame")||!all.contains("Origin")||all.getLong("Origin")!=origin.asLong()||!Chunks.here(l,exit))return;
+        if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(exit.north()).minmax(new AABB(exit.south().above())).inflate(.1)).isEmpty())return;
+        var wall=new LinkedHashMap<BlockPos,BlockState>();DoorCasingBlock.round(wall::put,exit,Direction.WEST,DoorCasingBlock.Wall.COLLAPSE,DoorCasingBlock.Wall.COLLAPSE);
+        // Torn off along the top, higher on one side than on the other.
+        for(int z=-2;z<=1;z++)for(int y=3;y<=(z<0?5:4);y++)wall.put(exit.offset(0,y,z),NovelRegistry.PLASTER.get().defaultBlockState());
+        for(var at:wall.keySet())if(PlacedLights.setter(l.getServer(),at)!=null)PlacedLights.drop(l,at,exit.west());
+        wall.forEach((at,state)->l.setBlock(at,state,F));l.setBlock(FinaleArchitecture.exitLight(origin),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,10),F);
+        all.putBoolean("Frame",true);data.setState("collapse_geometry_0423",all);
     }
     public static void dress(ServerLevel l,BlockPos origin){
         var data=LabyrinthData.get(l.getServer());var all=data.state("finale_dressing_0423");if(all.getLong("Origin")==origin.asLong()&&all.getBoolean("Done"))return;
@@ -91,7 +106,7 @@ public final class FinaleCollapse {
     public static void tickEscape(ServerPlayer p,BlockPos origin,CompoundTag own){if(!once(p))return;
         // Saved old escapes start downstairs and need no repeat of the fall.
         if(own.getInt("DescentVersion")<423){own.putBoolean("Descended",true);own.putInt("DescentVersion",423);ensure(p,origin);}
-        int clock=own.getInt("EscapeTicks")+1;own.putInt("EscapeTicks",clock);BlockPos b=FinaleArchitecture.base(origin);
+        frame(p.serverLevel(),origin);int clock=own.getInt("EscapeTicks")+1;own.putInt("EscapeTicks",clock);BlockPos b=FinaleArchitecture.base(origin);
         if(!own.getBoolean("Descended")){
             if(p.getY()<=FinaleArchitecture.BOTTOM+2&&p.distanceToSqr(Vec3.atBottomCenterOf(FinaleArchitecture.bottomStart(origin)))<100){own.putBoolean("Descended",true);caption(p,own,"Water breaks the fall. Tom's radio is silent. There is a little light beside the barrel.");}
             if(p.getY()>FinaleArchitecture.BOTTOM+7){dust(p,own,.7F);if(clock%80==0)p.playNotifySound(NovelRegistry.COLLAPSE.get(),SoundSource.BLOCKS,.75F,.7F);return;}

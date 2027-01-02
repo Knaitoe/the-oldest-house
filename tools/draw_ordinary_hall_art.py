@@ -1057,7 +1057,9 @@ def rake_model(step, foot, laid=False):
 # 0.4.841: the casing round a door (DoorCasingBlock), let into the wall the door stands in: each wall's own picture, as it is drawn for that wall.
 CASED = {'sprig': P + 'bedroom_wall', 'sprig_dado': P + 'bedroom_dado',
          **{wall: NS + 'block/life_stage/' + name for wall, name in (('hall', 'hall_paper'), ('nursery', 'nursery_paper'), ('child', 'child_paper'), ('teen', 'teen_paint'),
-                                                                      ('apartment', 'apartment_wall'), ('hospital', 'hospital_tile'), ('mother', 'mother_paper'))}}
+                                                                      ('apartment', 'apartment_wall'), ('hospital', 'hospital_tile'), ('mother', 'mother_paper'))},
+         # 0.4.853: the piece of a room at the end of the escape, in the same plaster as the ceilings that come down there.
+         'collapse': NS + 'block/zampano_plaster'}
 # What each piece shows on its front: rectangles in the picture's own pixels, from the left and from the top, each of the wall ('w') or of the casing.
 CUTS = {'jamb_left': (('w', 0, 0, 13, 16), ('jamb', 13, 0, 16, 16)), 'jamb_right': (('jamb', 0, 0, 3, 16), ('w', 3, 0, 16, 16)),
         'corner_left': (('w', 0, 0, 16, 13), ('w', 0, 13, 13, 16), ('head', 13, 13, 16, 16, 13, 0)), 'corner_right': (('w', 0, 0, 16, 13), ('head', 0, 13, 3, 16, 0, 0), ('w', 3, 13, 16, 16)),

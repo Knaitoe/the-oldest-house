@@ -189,7 +189,7 @@ public final class StillnessTests {
             .thenExecute(()->by(f,c))
             .thenWaitUntil(()->h.assertTrue(target(f,c),"it stands over the second"))
             .thenIdle(Stillness.REACH_GRACE+4)
-            .thenExecute(()->{c.invulnerableTime=0;var r=rel(f,c);place(f,c,r.x,r.z+1);})
+            .thenExecute(()->{c.invulnerableTime=0;var r=rel(f,c);place(f,c,r.x,r.z-1);h.assertTrue(f.in.noCollision(c),"they move to a free spot, and not into a pillar");})
             .thenWaitUntil(()->h.assertTrue(c.isDeadOrDying(),"with nothing raised, the goring is a death"))
             .thenSucceed();
     }

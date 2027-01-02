@@ -22,9 +22,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  */
 public final class DoorCasingBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<DoorCasingBlock> CODEC=simpleCodec(DoorCasingBlock::new);
-    /** The wall the casing is let into: the long bedroom hall's sprigged paper and the dado under it, and the seven rooms of the Wheel. */
+    /** The wall the casing is let into: the long bedroom hall's sprigged paper and the dado under it, the seven rooms of the Wheel, and the piece of a room at the end of the escape (0.4.853). */
     public enum Wall implements StringRepresentable {
-        SPRIG,SPRIG_DADO,HALL,NURSERY,CHILD,TEEN,APARTMENT,HOSPITAL,MOTHER;
+        SPRIG,SPRIG_DADO,HALL,NURSERY,CHILD,TEEN,APARTMENT,HOSPITAL,MOTHER,COLLAPSE;
         @Override public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public enum Cut implements StringRepresentable {

@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
@@ -15,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -62,7 +64,8 @@ public final class ComingBack {
 
     private static void look(ServerPlayer p) {
         var level = p.serverLevel();
-        if (!p.isAlive() || !p.gameMode.isSurvival() || !HouseDimensions.isHouseDimension(level.dimension()) || p.isPassenger() || p.isSleeping()
+        var outside = onTheLot(p);
+        if (!p.isAlive() || !p.gameMode.isSurvival() || !HouseDimensions.isHouseDimension(level.dimension()) && !outside || p.isPassenger() || p.isSleeping()
                 || LabyrinthDoors.isBusy(p) || !Chunks.here(level, p.blockPosition())) return;
         if (!p.isInWall() && !walled(level, p.position())) return;
         var to = open(p, level, p.position());
@@ -70,7 +73,18 @@ public final class ComingBack {
         TheOldestHouse.LOGGER.info("{} came back inside a wall at {} and is set at {}.", p.getGameProfile().getName(), p.blockPosition().toShortString(), BlockPos.containing(to).toShortString());
         HousePackets.send(p, new HouseFadePayload(0, 10, 24));
         set(p, level, to, p.getYRot(), p.getXRot());
-        LabyrinthDoors.settle(p, HouseSavedData.get(p.server).houseOrigin() == null ? null : LabyrinthDoors.placeOf(p, HouseSavedData.get(p.server).houseOrigin()));
+        LabyrinthDoors.settle(p, outside || HouseSavedData.get(p.server).houseOrigin() == null ? null : LabyrinthDoors.placeOf(p, HouseSavedData.get(p.server).houseOrigin()));
+    }
+
+    /**
+     * 0.4.853: whether they are on the House's lot, outside. It is set down on open ground, and its lot is filled up to a new lawn when it has
+     * come down: either may have been laid over somebody who quit the game there.
+     */
+    private static boolean onTheLot(ServerPlayer p) {
+        var lot = HouseSavedData.get(p.server).stood();
+        if (lot == null || !p.serverLevel().dimension().equals(Level.OVERWORLD)) return false;
+        var at = p.blockPosition();
+        return HouseLayout.SITE.contains(at.getX() - lot.getX(), at.getY() - lot.getY(), at.getZ() - lot.getZ());
     }
 
     /** Sets somebody down on their feet, at rest. */
@@ -100,7 +114,7 @@ public final class ComingBack {
 
     /** The nearest ground to a walled spot from which one gets to a door of its place, or a good way about. */
     private static @Nullable Vec3 open(ServerPlayer p, ServerLevel level, Vec3 from) {
-        var origin = HouseSavedData.get(p.server).houseOrigin();
+        var origin = onTheLot(p) ? null : HouseSavedData.get(p.server).houseOrigin();
         var here = p.level() == level && p.position().distanceToSqr(from) < .01;
         var place = origin == null ? null : here ? LabyrinthDoors.placeOf(p, origin) : LabyrinthPlaces.placeAt(origin, BlockPos.containing(from));
         var entry = place == null ? null : here ? LabyrinthDoors.wayIn(p, place) : LabyrinthData.get(p.server).door(place.entryDoorId());
