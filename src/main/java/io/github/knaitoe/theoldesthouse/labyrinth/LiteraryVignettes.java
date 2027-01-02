@@ -44,6 +44,8 @@ public final class LiteraryVignettes {
     private static final Map<UUID,Crawl> CRAWLS=new HashMap<>();
     /** 0.4.767: readers who have just come into the game, and how many passes each has waited for the place they stand in to load. */
     private static final Map<UUID,Integer> RETURNED=new HashMap<>();
+    /** 0.4.854: readers who have left the game inside a story that keeps its day in memory, and the very day they left. */
+    private static final Map<UUID,java.lang.ref.WeakReference<Object>> AWAY=new HashMap<>();
     private LiteraryVignettes(){}
     private static String state(LabyrinthPlace place){return "literary_0436_"+place.id();}
     public static String stateId(LabyrinthPlace place){return state(place);}
@@ -166,7 +168,7 @@ public final class LiteraryVignettes {
         if(DarkHalls.horror(place)&&d.returnDepth(p)<DarkHalls.DARK_DEPTH)return false;
         if(place==LabyrinthPlace.FAMILY_COPY||place==LabyrinthPlace.OLD_CABIN)return d.isReady("literary_copy_"+p+"_"+place.id())&&!personal(d,p,place).getBoolean("Completed");
         return place.kind()==LabyrinthPlace.Kind.RECURRING||!personal(d,p,place).getBoolean("Completed");}
-    public static void onArrive(ServerPlayer p,LabyrinthPlace place){if(place==LabyrinthPlace.LAKE_HOUSE_EMPTY)place=LabyrinthPlace.LAKE_HOUSE;if(!LiteraryRooms.isLiterary(place)||!participant(p))return;var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);FriendlyNpcWarnings.enter(own);
+    public static void onArrive(ServerPlayer p,LabyrinthPlace place){if(place==LabyrinthPlace.LAKE_HOUSE_EMPTY)place=LabyrinthPlace.LAKE_HOUSE;if(!LiteraryRooms.isLiterary(place)||!participant(p))return;RETURNED.remove(p.getUUID());AWAY.remove(p.getUUID());var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);FriendlyNpcWarnings.enter(own);
         int visit=own.getInt("Visit");if(place==LabyrinthPlace.BORRASCA){BorrascaStory.arrive(p,own);save(d,p.getUUID(),place,own);return;}if(place==LabyrinthPlace.LAKE_HOUSE)own.putBoolean("LakeFreshVisit",visit==0||own.getBoolean("LakeDeparted"));if(visit==0||own.getInt("Beat")>=visit&&(place!=LabyrinthPlace.LAKE_HOUSE||own.getBoolean("LakeDeparted")))own.putInt("Visit",visit+1);own.putBoolean("Here",true);own.putInt("Present",0);own.putInt("ThisVisitTicks",0);own.putInt("ExamineTicks",0);own.putInt("FanTicks",0);own.putInt("StillTicks",0);own.putBoolean("Betrayed",false);own.remove("LastPosition");own.remove("CameraLease");own.putBoolean("Interrupted",false);
         save(d,p.getUUID(),place,own);if(place==LabyrinthPlace.FAMILY_COPY||place==LabyrinthPlace.OLD_CABIN)LiteraryCopies.arrived(p,place);
         if (place == LabyrinthPlace.HOLY_RABBIT && !rabbitCommitted(own)) {
@@ -598,8 +600,12 @@ public final class LiteraryVignettes {
         TallyCounterItem.clearAll();LookoutNight.clearAll();WayOut.clearAll();CostumeNight.clearAll();MovieNightCast.clearAll();
         WorkPrint.clearAll();ShelfFilms.clearAll();
     }
-    public static void clearAll(){RepairVisit.clearAll();OtherPlatform.clearAll();NightCollection.clearAll();GoodNightOut.clearAll();OffSeason.clearAll();HeDidIt.clearAll();for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){crawl(p,false);scale(p,false);HolyRabbit.release(p);RETURNED.remove(p.getUUID());}}
+    public static void clearAll(){RepairVisit.clearAll();OtherPlatform.clearAll();NightCollection.clearAll();GoodNightOut.clearAll();OffSeason.clearAll();HeDidIt.clearAll();for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();AWAY.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){crawl(p,false);scale(p,false);HolyRabbit.release(p);
+        // Gone again before their turn had come, they are still away from the day they left first.
+        if(RETURNED.remove(p.getUUID())!=null)return;
+        var place=current(p);var day=place==null?null:day(place,base(p,place));
+        if(day==null)AWAY.remove(p.getUUID());else AWAY.put(p.getUUID(),new java.lang.ref.WeakReference<>(day));}}
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)RETURNED.put(p.getUUID(),0);}
     /**
      * 0.4.767: a reader who comes back into the game standing in a story. Thirteen stories keep what is going on (the day, the
@@ -608,21 +614,37 @@ public final class LiteraryVignettes {
      * nothing could be finished until they walked out and in again. In three of them the way out was shut as well, with nothing
      * left to open it: the station's cellar after the light, the corner house, and the seed house on the list's night. Such a
      * reader now arrives again, as by the door, once the place is loaded (or after ten seconds), and finds the place begun again.
+     * 0.4.854: and so does whoever is back after that. The day the first of them had begun anew passed for the one all of them had left,
+     * and the next one back never came in to it: they kept what they had done on a day that was gone, and nobody counted on them.
      */
     private static void returned(ServerPlayer p,LabyrinthPlace place,LabyrinthData d){
         var id=p.getUUID();int waited=RETURNED.get(id);var b=base(p,place);
-        if(b==null||running(p.server,d,id,place,b)||!personal(d,id,place).getBoolean("Here")){RETURNED.remove(id);return;}
+        if(b==null||goesOn(p.server,d,id,place,b)||!personal(d,id,place).getBoolean("Here")){RETURNED.remove(id);AWAY.remove(id);return;}
         if(waited<40&&!standing(p.serverLevel(),b,place)){IndianLakeRooms.keepLoaded(p.serverLevel(),b,place);RETURNED.put(id,waited+1);return;}
-        RETURNED.remove(id);onArrive(p,place);
+        if(p.position().distanceToSqr(b.getCenter())>144)FAR_IN.add(id);
+        try{onArrive(p,place);}finally{FAR_IN.remove(id);}
     }
-    /** Whether a story that keeps its day in memory has one for this place; 0.4.826: and whether the evening a reader came into goes on, in one that is put back when it stands empty (the club's is saved, and is gone all the same once it has been). Every other story answers yes. */
-    private static boolean running(net.minecraft.server.MinecraftServer server,LabyrinthData d,UUID id,LabyrinthPlace place,BlockPos b){
+    /** 0.4.854: whoever is just being let in again where they had left the game, and that is not at the way in. */
+    private static final Set<UUID> FAR_IN=new HashSet<>();
+    /** Whether somebody who arrives in a story stands at its way in, to be told what is to be seen from there. */
+    static boolean atTheWayIn(ServerPlayer p){return !FAR_IN.contains(p.getUUID());}
+    /**
+     * Whether what a reader was in when they left the game still goes on. In a story that keeps its day in memory it must be the very day they left. 0.4.826: and the evening a reader came into, in one that is put back when it stands empty
+     * (the club's is saved, and is gone all the same once it has been). The club, the coach station and the radio shop see for themselves who is new to what goes on there. Every other story answers yes.
+     */
+    private static boolean goesOn(net.minecraft.server.MinecraftServer server,LabyrinthData d,UUID id,LabyrinthPlace place,BlockPos b){
         return switch(place){
-            case GOOD_NIGHT_OUT->GoodNightOut.running(server);
-            case FALLOW->Fallow.running(b);case THE_LIST->TheList.running(b);case LAST_SEEN->LastSeen.running(b);case PINEHOOK->Pinehook.running(b);case UNTIL_EVENING->UntilEvening.running(b);
-            case LAST_CROSSING->LastCrossing.running(b);case THE_DRAWING->Drawing.running(b);case CORNER_HOUSE->Corner.running(b);case BLACK_CITY->BlackCity.running(b);
-            case LITTLE_LONGER->LongerRowan.running(b);case WAXWORKS->Waxworks.SITES.contains(b.asLong());case COLD_ROOM->ColdNight.night(b)!=null;case KEPT->Kept.running(b);case LAST_ORDERS->LastOrders.running(b);case MARSH_SUPPER->MarshSupper.running(b);case TALL_GRASS->TallGrass.running(b);
-            case GROWING_THINGS->GrowingThings.running(b);case REPAIR_VISIT,OTHER_PLATFORM,NIGHT_COLLECTION->SceneEvening.goesOn(shared(d,place),personal(d,id,place));default->true;};
+            case GOOD_NIGHT_OUT->GoodNightOut.running(server);case UNTIL_EVENING->UntilEvening.running(b);case LITTLE_LONGER->LongerRowan.running(b);
+            case FALLOW,THE_LIST,LAST_SEEN,PINEHOOK,LAST_CROSSING,THE_DRAWING,CORNER_HOUSE,BLACK_CITY,WAXWORKS,COLD_ROOM,KEPT,LAST_ORDERS,MARSH_SUPPER,TALL_GRASS,GROWING_THINGS->{var left=AWAY.get(id);var day=day(place,b);yield day!=null&&left!=null&&left.get()==day;}
+            case REPAIR_VISIT,OTHER_PLATFORM,NIGHT_COLLECTION->SceneEvening.goesOn(shared(d,place),personal(d,id,place));default->true;};
+    }
+    /** The day, the night or the run a story has going on in memory in this place; null when it has none, or keeps none there. */
+    private static @Nullable Object day(LabyrinthPlace place,@Nullable BlockPos b){
+        if(b==null)return null;
+        return switch(place){
+            case FALLOW->Fallow.afternoon(b);case THE_LIST->TheList.ACTIVE.get(b.asLong());case LAST_SEEN->LastSeen.day(b);case PINEHOOK->Pinehook.run(b);case LAST_CROSSING->LastCrossing.run(b);case THE_DRAWING->Drawing.day(b);
+            case CORNER_HOUSE->Corner.day(b);case BLACK_CITY->BlackCity.site(b);case WAXWORKS->Waxworks.SITES.get(b.asLong());case COLD_ROOM->ColdNight.night(b);case KEPT->Kept.scene(b);case LAST_ORDERS->LastOrders.scene(b);
+            case MARSH_SUPPER->MarshSupper.supper(b);case TALL_GRASS->TallGrass.field(b);case GROWING_THINGS->GrowingThings.day(b);default->null;};
     }
     /** Whether every chunk a place stands on is loaded. */
     private static boolean standing(ServerLevel l,BlockPos b,LabyrinthPlace place){

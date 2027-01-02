@@ -192,8 +192,6 @@ public final class LastSeen {
         Day(BlockPos b,long id){base=b;this.id=id;Arrays.fill(held,-1);}
     }
     static final Map<Long,Day> DAYS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return DAYS.containsKey(b.asLong());}
     @Nullable static Day day(@Nullable BlockPos b){return b==null?null:DAYS.get(b.asLong());}
     /** The morning's stage at a park, or -1 if nobody has been there since the server started. */
     public static int stage(BlockPos b){var d=day(b);return d==null?-1:d.stage;}
@@ -604,7 +602,8 @@ public final class LastSeen {
             // The night: the table bare, the front door shut, the fence and the notices up already; the eight at their places facing the
             // avenue, Tomás in his coat, Daiana at the gate. Patricia and Luz have gone home.
             table(l,d,0);door(l,d,false);d.stage=DUSK;d.dusk=true;d.coat=true;d.daiana=4;d.meshed=true;
-            for(var cell:fenceCells())raise(l,d,cell);
+            // 0.4.854: what somebody stands in goes up later (panels). A server that stops leaves the fence, and whoever had leaned on it is back before the night is.
+            for(var cell:fenceCells())if(raise(l,d,cell)<0)d.fence.add(cell);
             for(var lamp:LastSeenSite.LAMPS){var at=d.base.offset(lamp);if(LastSeenBlock.is(l.getBlockState(at),LastSeenBlock.Kind.LAMP_POST))l.setBlock(at,LastSeenBlock.of(LastSeenBlock.Kind.LAMP_POST,LastSeenSite.noticeFacing(lamp),LastSeenBlock.NOTICE),3);}
         }else if(d.number>=2){
             table(l,d,0);door(l,d,true);d.stage=PARK;
@@ -875,11 +874,20 @@ public final class LastSeen {
     static boolean free(ServerLevel l,BlockPos at,net.minecraft.world.level.block.state.BlockState st){
         return st.isAir()||st.canBeReplaced()||st.getCollisionShape(l,at).isEmpty()&&!st.hasBlockEntity()&&!(st.getBlock() instanceof LastSeenBlock);
     }
-    /** 0.4.852: once the ring is whole, with nobody in it, whoever is back in the game in the playground is outside it, by where the gap in the hedge was. Nothing in there opens, and it stands through the night. */
+    /** 0.4.852: once the ring is whole, with nobody in it, whoever is back in the game in the playground is outside it, by where the gap in the playground's own low fence was. Nothing in there opens, and it stands through the night. */
     static void outOfTheRing(ServerLevel l,Day d,List<ServerPlayer> here){
-        if(!d.meshed||!d.fence.isEmpty()||d.tick%10!=0)return;
+        if(d.tick%10!=0)return;
         for(var p:here){var r=p.position().subtract(Vec3.atLowerCornerOf(d.base));
-            if(r.x>6&&r.x<21&&r.z>-38&&r.z<-21&&r.y>-1&&LastSeenBlock.is(l.getBlockState(d.base.offset(13,0,-21)),LastSeenBlock.Kind.FENCE))ComingBack.set(p,l,Vec3.atBottomCenterOf(d.base.offset(13,0,-19)),p.getYRot(),p.getXRot());}
+            if(r.x>5.5&&r.x<21.5&&r.z>-38.5&&r.z<-20.5&&r.y>-1&&ringStands(l,d))ComingBack.set(p,l,Vec3.atBottomCenterOf(d.base.offset(13,0,-19)),p.getYRot(),p.getXRot());}
+    }
+    /** 0.4.854: whether the city's fence stands around the playground with no way through: in every cell of it a panel upright, or something built there that it meets. Nobody gets past a corner that is left out. The blocks are asked, and not what this day has put up: on the day after, it lies flat along the same line, and everybody walks where they like. */
+    static boolean ringStands(ServerLevel l,Day d){
+        for(var cell:fenceCells()){
+            if((cell.getX()==5||cell.getX()==21)&&(cell.getZ()==-39||cell.getZ()==-21))continue;
+            var at=d.base.offset(cell);var st=l.getBlockState(at);
+            if(LastSeenBlock.is(st,LastSeenBlock.Kind.FENCE)?st.getValue(LastSeenBlock.STAGE)>=LastSeenBlock.FALLEN:free(l,at,st)&&free(l,at.above(),l.getBlockState(at.above())))return false;
+        }
+        return true;
     }
     static boolean ringed(Vec3 r){return r.x>5&&r.x<22&&r.z>-39&&r.z<-20;}
     /** One cell of the fence put up: 1 if it went up, 0 if something built there leaves it out (a post, a bench: the fence meets it), -1 if
@@ -898,6 +906,16 @@ public final class LastSeen {
     /** The city: the fence goes up a panel at a time, and the notices onto the lamp posts, only where nobody sees, and never round a reader. */
     static void city(ServerLevel l,Day d,List<ServerPlayer> here){
         if(d.since<CITY_AT)return;
+        panels(l,d,here);
+        if(d.tick%10==5&&!d.notices.isEmpty()){
+            var lamp=d.notices.pollFirst();var at=d.base.offset(lamp);var st=l.getBlockState(at);
+            if(!LastSeenBlock.is(st,LastSeenBlock.Kind.LAMP_POST))return;
+            if(Drawing.seen(here,Vec3.atCenterOf(at))){d.notices.addLast(lamp);return;}
+            l.setBlock(at,LastSeenBlock.of(LastSeenBlock.Kind.LAMP_POST,LastSeenSite.noticeFacing(lamp),LastSeenBlock.NOTICE),3);
+        }
+    }
+    /** What is still to go up of the fence. */
+    private static void panels(ServerLevel l,Day d,List<ServerPlayer> here){
         if(d.tick%4==0&&!d.fence.isEmpty()&&here.stream().noneMatch(p->ringed(p.position().subtract(Vec3.atLowerCornerOf(d.base))))){
             for(int tries=Math.min(4,d.fence.size());tries>0;tries--){
                 var cell=d.fence.pollFirst();var at=d.base.offset(cell);
@@ -910,12 +928,6 @@ public final class LastSeen {
                 if(l.getRandom().nextInt(3)==0)l.playSound(null,at,SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.5F,.7F);
                 break;
             }
-        }
-        if(d.tick%10==5&&!d.notices.isEmpty()){
-            var lamp=d.notices.pollFirst();var at=d.base.offset(lamp);var st=l.getBlockState(at);
-            if(!LastSeenBlock.is(st,LastSeenBlock.Kind.LAMP_POST))return;
-            if(Drawing.seen(here,Vec3.atCenterOf(at))){d.notices.addLast(lamp);return;}
-            l.setBlock(at,LastSeenBlock.of(LastSeenBlock.Kind.LAMP_POST,LastSeenSite.noticeFacing(lamp),LastSeenBlock.NOTICE),3);
         }
     }
     /** Mr. Ocampo, from the city: in by the gate, through the office to Nora's desk; what he tells her, and her answer; and out again. */
@@ -1014,6 +1026,7 @@ public final class LastSeen {
     }
 
     static void night(ServerLevel l,Day d,List<ServerPlayer> here){
+        panels(l,d,here);
         leading(l,d,here);
         nightKids(l,d,here);
         men(l,d,here);
@@ -1382,7 +1395,8 @@ public final class LastSeen {
             if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&loaded(l,d)){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
             d.empty=0;
             boolean fresh=d.fresh;
-            if(fresh){if(!loaded(l,d))continue;d.fresh=false;start(l,d,here);}
+            // 0.4.854: put back first. A server that stops leaves the city's fence, the chain on the gate and the dark lamps as they were, and a day began among them.
+            if(fresh){if(!loaded(l,d))continue;d.fresh=false;reset(l,d);start(l,d,here);}
             d.tick++;d.since++;
             if(fresh||d.tick%20==0)strays(l,d);
             outOfTheRing(l,d,here);

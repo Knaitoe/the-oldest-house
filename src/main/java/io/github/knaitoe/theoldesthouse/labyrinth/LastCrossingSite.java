@@ -100,6 +100,8 @@ public final class LastCrossingSite {
     public static final int GALLERY_W=30,GALLERY_E=40,GALLERY_S=-49,GALLERY_N=-57,GALLERY_FLOOR=-12,CHAMBER_W=42,CHAMBER_E=46,CHAMBER_S=-50,CHAMBER_N=-56;
     /** Where the source shows through the glass, and where the gallery's stair comes down. */
     public static final Vec3 SOURCE_SEEN=new Vec3(44.5,-10.5,-52.5),GALLERY_FOOT=new Vec3(30.5,-11,-55.5);
+    /** 0.4.854: in the gallery, before the feed gate and before the heaps, for whoever was beyond them when the station was set back. */
+    static final Vec3 GATE_SIDE=new Vec3(39.5,-11,-52.5),HEAP_SIDE=new Vec3(33.5,-11,-49.5);
     /** 0.4.356, Night Three: where the things come up onto the landing with the master bypass open; where Vera stands aboard the ferry; the
      * far landing, where those aboard step off and where everyone is brought at the end, and where Vera calls the last roll; the cells of
      * the ramp's approach the master's water comes up over. */

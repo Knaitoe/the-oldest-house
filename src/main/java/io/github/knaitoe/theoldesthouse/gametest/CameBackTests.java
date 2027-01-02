@@ -66,9 +66,12 @@ public final class CameBackTests {
         var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.WEST);l.setBlock(o.offset(w,1,w/2),door,QUIET);l.setBlock(o.offset(w,2,w/2),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),QUIET);
     }
     /** Two homes' bedrooms copied, a large one and a small one, for two readers of the Red Room; and the ground of the room held. */
-    private static HomeRooms bedrooms(LiteraryTests.Fixture f,ServerPlayer large,ServerPlayer small){
+    private static HomeRooms bedrooms(LiteraryTests.Fixture f,ServerPlayer large,ServerPlayer small){return bedrooms(f,large,small,false);}
+    /** The small one two blocks high, if they want it low, with shelves along two of its walls. */
+    private static HomeRooms bedrooms(LiteraryTests.Fixture f,ServerPlayer large,ServerPlayer small,boolean low){
         var h=f.h;var l=h.getLevel();var s=l.getServer();var o=h.absolutePos(BlockPos.ZERO).offset(-260,6,220);
-        f.chunks.hold(l,new AABB(o).expandTowards(40,9,16).inflate(1));bedroom(l,o,12,5);bedroom(l,o.offset(22,0,0),6,4);
+        f.chunks.hold(l,new AABB(o).expandTowards(40,9,16).inflate(1));bedroom(l,o,12,5);bedroom(l,o.offset(22,0,0),6,low?3:4);
+        if(low)for(int i=1;i<=3;i++){l.setBlock(o.offset(22+i,1,1),Blocks.BOOKSHELF.defaultBlockState(),QUIET);l.setBlock(o.offset(23,1,i),Blocks.BOOKSHELF.defaultBlockState(),QUIET);}
         var one=RedRoom.capture(l,o.offset(6,1,6),5L,1L,0L);var other=RedRoom.capture(l,o.offset(25,1,3),5L,1L,0L);h.assertTrue(one!=null&&other!=null,"two bedrooms are copied");
         homes=HomeRooms.get(s);var rooms=new HomeRooms();s.overworld().getDataStorage().set("the_oldest_house_home_rooms",rooms);rooms.setSnapshot(large.getUUID(),one);rooms.setSnapshot(small.getUUID(),other);
         for(var at:BlockPos.betweenClosed(o,o.offset(40,6,14)))l.setBlock(at,Blocks.AIR.defaultBlockState(),QUIET);
@@ -91,6 +94,27 @@ public final class CameBackTests {
         .thenIdle(60).thenExecute(()->free(h,a[0],place,b,"whoever quit in a larger room")).thenSucceed();
     }
     @AfterBatch(batch="came_back_room") public static void roomDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: it need not be a wall. A friend's low room has its corner shelf where they stood: their feet are in it, a shelf or a wall is on every side of it, and the ceiling is right over their head. They could
+     * neither move nor suffocate, and nothing took them out. And the dog they had told to wait beside them was inside the other room's wall, and died there.
+     */
+    @GameTest(template="empty",batch="came_back_corner",timeoutTicks=4000)
+    public static void theCornerShelfOfAnothersRoomHoldsNobody(GameTestHelper h){
+        var f=fixture(h);var place=LabyrinthPlace.RED_ROOM;var a=new ServerPlayer[]{reader(f,"corner_large")};var c=reader(f,"corner_small");var rooms=bedrooms(f,a[0],c,true);var b=f.base(place);BlockPos[] shelf={null};net.minecraft.world.entity.animal.Wolf[] dog={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
+            h.assertTrue(RedRoom.prepare(c),"the low room, to see where its corner shelf is");var r=place.room();
+            for(var at:BlockPos.betweenClosed(b.getX()+r.minX(),b.getY(),b.getZ()+r.minZ(),b.getX()+r.maxX(),b.getY()+3,b.getZ()+r.maxZ()))if(f.in.getBlockState(at).is(Blocks.BOOKSHELF)&&Direction.Plane.HORIZONTAL.stream().allMatch(d->f.in.getBlockState(at.relative(d)).isCollisionShapeFullBlock(f.in,at.relative(d))))shelf[0]=at.immutable();
+            h.assertTrue(shelf[0]!=null&&f.in.getBlockState(shelf[0].above()).isAir()&&!f.in.getBlockState(shelf[0].above(2)).isAir(),"a shelf in the corner, two blocks under the ceiling");
+            h.assertTrue(RedRoom.prepare(a[0])&&rooms.isPlaced(rooms.choiceFor(a[0].getUUID())),"and the large one");LabyrinthBuilder.registerDoors(f.data(),place,b);var at=Vec3.atBottomCenterOf(shelf[0]);a[0].teleportTo(f.in,at.x,at.y,at.z,180,0);a[0].hasChangedDimension();
+            dog[0]=net.minecraft.world.entity.EntityType.WOLF.create(f.in);dog[0].tame(a[0]);dog[0].setOrderedToSit(true);dog[0].moveTo(at.add(-1,0,-1));f.in.addFreshEntity(dog[0]);f.extras.add(dog[0]);})
+        .thenIdle(5).thenExecute(()->{h.assertTrue(f.in.noCollision(a[0],a[0].getBoundingBox())&&f.in.noCollision(dog[0],dog[0].getBoundingBox()),"both stand free in it");free(h,a[0],place,b,"whoever is in the large room");quits(f,a[0]);})
+        .thenIdle(5).thenExecute(()->h.assertTrue(RedRoom.prepare(c)&&rooms.isPlaced(rooms.choiceFor(c.getUUID())),"the second reader's room stands"))
+        .thenIdle(5).thenExecute(()->{a[0]=back(f,a[0]);h.assertTrue(!a[0].isInWall()&&!f.in.noCollision(a[0],a[0].getBoundingBox()),"their feet are in the shelf, and their head is free: "+where(a[0],b));})
+        .thenIdle(60).thenExecute(()->{var wrong=new ArrayList<String>();if(!a[0].isAlive()||!f.in.noCollision(a[0],a[0].getBoundingBox())||!home(a[0],place,b))wrong.add("whoever quit there does not walk home: "+where(a[0],b));
+            if(!dog[0].isAlive()||dog[0].getHealth()<dog[0].getMaxHealth()||dog[0].isInWall()||!f.in.noCollision(dog[0],dog[0].getBoundingBox()))wrong.add("the dog: alive "+dog[0].isAlive()+", health "+dog[0].getHealth()+" of "+dog[0].getMaxHealth()+", in a wall "+dog[0].isInWall()+", at "+dog[0].position().subtract(Vec3.atLowerCornerOf(b)));
+            h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));}).thenSucceed();
+    }
+    @AfterBatch(batch="came_back_corner") public static void cornerDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="came_back_bed",timeoutTicks=4000)
     public static void theWayBackToTheirBedLeadsToWhereOneCanStand(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.RED_ROOM;var a=reader(f,"sleeper_large");var c=reader(f,"sleeper_small");var rooms=bedrooms(f,a,c);var b=f.base(place);slot(f,LabyrinthPlace.JUNCTION,LabyrinthPlace.GRAY_CORRIDOR);
@@ -129,6 +153,40 @@ public final class CameBackTests {
         .thenIdle(60).thenExecute(()->{var r=a[0].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(a[0].isAlive()&&!a[0].isInWall()&&l.noCollision(a[0],a[0].getBoundingBox())&&Math.abs(r.x-.5)<1&&r.z>1&&r.z<4,"they stand before the middle of the door: "+where(a[0],b));}).thenSucceed();
     }
     @AfterBatch(batch="came_back_behind") public static void behindDone(ServerLevel l){close();}
+    private static LabyrinthData.Door leads(LiteraryTests.Fixture f,LabyrinthPlace from,String name,LabyrinthPlace to){
+        var spec=from.doors().stream().filter(d->d.name().equals(name)).findFirst().orElseThrow();
+        return new LabyrinthData.Door("came_back/"+from+"/"+name,f.in.dimension(),f.base(from).offset(spec.rel()),spec.facing(),LabyrinthData.toPlace(to),false);
+    }
+    /** Whether somebody walks from where they stand to the cell before the door they came in by. */
+    private static boolean toTheDoor(ServerPlayer p,BlockPos b){
+        return OnFoot.from(p.serverLevel(),new net.minecraft.world.level.levelgen.structure.BoundingBox(b).inflatedBy(20),BlockPos.containing(p.getX(),p.getY()+.2,p.getZ())).reached().stream().anyMatch(s->s.distance(b.getX()+.5,b.getY(),b.getZ()+2.5)<1);
+    }
+    /** 0.4.854: nor need there be a wall where they were. Another hall may have a room of its own there, from which nobody gets to the door: the Masque's is four cells long and one wide. */
+    @GameTest(template="empty",batch="came_back_pocket",timeoutTicks=6000)
+    public static void aSideRoomOfAnotherHallLaidWhereTheyStoodBehindTheirDoor(GameTestHelper h){
+        var f=fixture(h);var l=f.in;var to=LabyrinthPlace.NIGHTCLUB;var x=LabyrinthPlace.JUNCTION;var y=LabyrinthPlace.MASQUE;var b=f.base(to);slot(f,to,x,y);var a=new ServerPlayer[]{reader(f,"pocket_first")};var c=reader(f,"pocket_next");
+        var doorX=leads(f,x,"west",to);var doorY=leads(f,y,"onward",to);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground")).thenExecute(()->{
+            build(f,x,y,to);var at=Vec3.atBottomCenterOf(doorX.lower.relative(doorX.facing,2));a[0].teleportTo(l,at.x,at.y,at.z,180,0);a[0].hasChangedDimension();LabyrinthDoors.use(a[0],doorX);
+            h.assertTrue(LabyrinthDoors.placeOf(a[0],f.origin)==to,"they have come through: "+where(a[0],b));a[0].teleportTo(l,b.getX()-4.5,b.getY(),b.getZ()+3.5,180,0);
+            h.assertTrue(l.noCollision(a[0],a[0].getBoundingBox())&&toTheDoor(a[0],b),"five blocks aside behind the door, and a way back to it: "+where(a[0],b));})
+        .thenIdle(5).thenExecute(()->quits(f,a[0]))
+        .thenIdle(5).thenExecute(()->{var at=Vec3.atBottomCenterOf(doorY.lower.relative(doorY.facing,2));c.teleportTo(l,at.x,at.y,at.z,180,0);c.hasChangedDimension();LabyrinthDoors.use(c,doorY);h.assertTrue(LabyrinthDoors.placeOf(c,f.origin)==to,"the friend has come through: "+where(c,b));c.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-12.5,180,0);})
+        .thenIdle(5).thenExecute(()->{a[0]=back(f,a[0]);h.assertTrue(l.noCollision(a[0],a[0].getBoundingBox())&&!a[0].isInWall()&&!toTheDoor(a[0],b),"they stand free, in a room with no way to the door: "+where(a[0],b));})
+        .thenIdle(60).thenExecute(()->h.assertTrue(a[0].isAlive()&&!a[0].isInWall()&&l.noCollision(a[0],a[0].getBoundingBox())&&toTheDoor(a[0],b),"they can walk to the door they came by: "+where(a[0],b))).thenSucceed();
+    }
+    @AfterBatch(batch="came_back_pocket") public static void pocketDone(ServerLevel l){close();}
+    /** And whoever quit where one can only crawl is not held by anything: they come back in their crawl. */
+    @GameTest(template="empty",batch="came_back_crawl",timeoutTicks=4000)
+    public static void whoeverQuitInACrawlIsLeftInIt(GameTestHelper h){
+        var f=fixture(h);var place=LabyrinthPlace.YARD_DITCH;var b=f.base(place);var l=f.level(place);var p=new ServerPlayer[]{reader(f,"pipe_reader")};hold(f,place);boolean[] on={true};
+        h.onEachTick(()->{if(on[0]&&f.players.contains(p[0]))p[0].doTick();});
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ditch is resident")).thenExecute(()->{build(f,place);p[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-16.5,180,0);p[0].hasChangedDimension();h.assertTrue(l.getBlockState(b.offset(0,0,-17)).isAir()&&l.getBlockState(b.offset(0,1,-17)).isCollisionShapeFullBlock(l,b.offset(0,1,-17)),"a pipe one block high");})
+        .thenIdle(5).thenExecute(()->{h.assertTrue(p[0].getBbHeight()<.7&&!p[0].isInWall(),"they lie in it: "+where(p[0],b));quits(f,p[0]);})
+        .thenIdle(5).thenExecute(()->p[0]=back(f,p[0]))
+        .thenIdle(320).thenExecute(()->{on[0]=false;h.assertTrue(p[0].isAlive()&&p[0].getHealth()==p[0].getMaxHealth()&&p[0].getBbHeight()<.7&&p[0].position().distanceTo(Vec3.atLowerCornerOf(b).add(.5,0,-16.5))<.3,"they are where they were: "+where(p[0],b));}).thenSucceed();
+    }
+    @AfterBatch(batch="came_back_crawl") public static void crawlDone(ServerLevel l){close();}
 
     // ------------------------------------------------------------------ sets that stand once for everybody
     /** Somebody quits at a spot they had a way home from; what happens meanwhile happens; and they come back to it and have one again. */
@@ -204,4 +262,49 @@ public final class CameBackTests {
         .thenIdle(60).thenExecute(()->free(h,p[0],place,b,"whoever quit in the chapel")).thenSucceed();
     }
     @AfterBatch(batch="came_back_harrigan") public static void harriganDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: fifteen stories keep their day, their night or their run only in memory. Two readers are in one when the server stops. The first one back begins it anew, and the second comes back to what the first has begun: they come in too, as by the door. They kept what
+     * they had done on a day that was gone, and nobody had counted them in on this one. Whoever drops out for a moment while a friend goes on is still where they were in it.
+     */
+    private static void secondBack(GameTestHelper h,LabyrinthPlace... places){
+        var f=fixture(h);ServerPlayer[] c=new ServerPlayer[2];var wrong=new java.util.ArrayList<String>();var seq=h.startSequence();
+        for(var place:places)seq=seq.thenExecute(()->{f.build(place);hold(f,place);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground of "+place))
+            .thenExecute(()->{for(int i=0;i<2;i++)c[i]=f.player("second_back_"+i,place);}).thenIdle(20)
+            .thenExecute(()->{for(var p:c)note(f,p,place);quits(f,c[1]);}).thenIdle(20).thenExecute(()->c[1]=back(f,c[1])).thenIdle(20)
+            .thenExecute(()->{if(!noted(f,c[1],place))wrong.add(place+": gone for a second, and taken for somebody who has just come in");for(var p:c){note(f,p,place);quits(f,p);}stop(f);f.reload();c[0]=back(f,c[0]);}).thenIdle(20)
+            .thenExecute(()->{if(noted(f,c[0],place))wrong.add(place+": the first one back does not come in");c[1]=back(f,c[1]);}).thenIdle(20)
+            .thenExecute(()->{if(noted(f,c[1],place))wrong.add(place+": the second one back does not come in");for(var p:c)quits(f,p);stop(f);});
+        seq.thenExecute(()->{h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));close();h.succeed();});
+    }
+    /** What fifteen stories have in memory, gone as with a server that stops. The museum and the cold room hear of that for themselves. */
+    private static void stop(LiteraryTests.Fixture f){LiteraryVignettes.stopped();Uptime.stopped(f.in.getServer(),Waxworks.class,WaxShift.class,ColdNight.class);}
+    /** A count every arrival begins anew (LiteraryVignettes.onArrive), and which these stories leave alone. */
+    private static void note(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){var own=f.own(p,place);own.putInt("FanTicks",777);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);}
+    private static boolean noted(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){return f.own(p,place).getInt("FanTicks")==777;}
+    @GameTest(template="empty",batch="second_back_one",timeoutTicks=6000)
+    public static void theSecondOneBackComesInTooInFourStories(GameTestHelper h){secondBack(h,LabyrinthPlace.FALLOW,LabyrinthPlace.THE_LIST,LabyrinthPlace.LAST_SEEN,LabyrinthPlace.PINEHOOK);}
+    @AfterBatch(batch="second_back_one") public static void secondBackOneDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="second_back_two",timeoutTicks=6000)
+    public static void theSecondOneBackComesInTooInFourMore(GameTestHelper h){secondBack(h,LabyrinthPlace.LAST_CROSSING,LabyrinthPlace.THE_DRAWING,LabyrinthPlace.CORNER_HOUSE,LabyrinthPlace.BLACK_CITY);}
+    @AfterBatch(batch="second_back_two") public static void secondBackTwoDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="second_back_three",timeoutTicks=6000)
+    public static void theSecondOneBackComesInTooInTheLastSeven(GameTestHelper h){secondBack(h,LabyrinthPlace.WAXWORKS,LabyrinthPlace.COLD_ROOM,LabyrinthPlace.KEPT,LabyrinthPlace.LAST_ORDERS,LabyrinthPlace.MARSH_SUPPER,LabyrinthPlace.TALL_GRASS,LabyrinthPlace.GROWING_THINGS);}
+    @AfterBatch(batch="second_back_three") public static void secondBackThreeDone(ServerLevel l){close();}
+    /** 0.4.854: ten of them say to whoever comes in what is to be seen from the way in. Whoever is back in the game far inside stands nowhere near it, and is not told of an alley or a woodshed there. */
+    @GameTest(template="empty",batch="back_far_in",timeoutTicks=9000)
+    public static void nobodyBackFarInsideIsToldWhatTheWayInLooksLike(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var wrong=new java.util.ArrayList<String>();var seq=h.startSequence();
+        var lines=new java.util.LinkedHashMap<LabyrinthPlace,String>();lines.put(LabyrinthPlace.PINEHOOK,"A woodshed at the end");lines.put(LabyrinthPlace.LAST_CROSSING,"A farm road, running north");lines.put(LabyrinthPlace.THE_DRAWING,"A lane between hedges");
+        lines.put(LabyrinthPlace.CORNER_HOUSE,"A street of low houses");lines.put(LabyrinthPlace.BLACK_CITY,"A hut on the ice");lines.put(LabyrinthPlace.KEPT,"Cabinets on both sides");lines.put(LabyrinthPlace.LAST_ORDERS,"bar");
+        lines.put(LabyrinthPlace.MARSH_SUPPER,"Corn, cut into paths");lines.put(LabyrinthPlace.TALL_GRASS,"A county road");lines.put(LabyrinthPlace.GROWING_THINGS,"An alley behind");
+        for(var e:lines.entrySet()){
+            var place=e.getKey();var line=e.getValue();
+            seq=seq.thenExecute(()->{f.build(place);hold(f,place);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground of "+place))
+                .thenExecute(()->{p[0]=f.player("back_far_in",place);NativeTestPlayers.flush(p[0]);if(NativeTestPlayers.messages(p[0]).stream().noneMatch(m->m.contains(line)))wrong.add(place+": whoever comes in by the door is told");
+                    f.at(p[0],place,.5,0,-20.5);quits(f,p[0]);stop(f);f.reload();p[0]=back(f,p[0]);}).thenIdle(60)
+                .thenExecute(()->{NativeTestPlayers.flush(p[0]);if(NativeTestPlayers.messages(p[0]).stream().anyMatch(m->m.contains(line)))wrong.add(place+": told of the way in, twenty blocks from it");if(!f.own(p[0],place).getBoolean("Here"))wrong.add(place+": not in it");quits(f,p[0]);stop(f);});
+        }
+        seq.thenExecute(()->{h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));close();h.succeed();});
+    }
+    @AfterBatch(batch="back_far_in") public static void backFarInDone(ServerLevel l){close();}
 }

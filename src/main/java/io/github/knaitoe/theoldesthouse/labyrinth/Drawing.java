@@ -121,8 +121,6 @@ public final class Drawing {
         int marked(){return markedIn(year);}
     }
     private static final Map<Long,Day> DAYS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return DAYS.containsKey(b.asLong());}
     /** Readers whose day has been cut: the square is empty for them. */
     private static final Set<UUID> CUT_OUT=new HashSet<>();
     /** Readers being set at the head of the lane once the white has come up. */
@@ -240,7 +238,7 @@ public final class Drawing {
         CUT_OUT.remove(p.getUUID());d.cut.remove(p.getUUID());
         if(!d.order.contains(p.getUUID()))d.order.add(p.getUUID());
         if(d.stage>=OPENING&&d.stage<OVER)own.putBoolean("Late",true);
-        cue(p,d.stage>=OVER?"The square is empty. The box is on its stool.":d.stage>=OPENING?"A village square in the sun, full of people, all of them looking at one place.":"A lane between hedges, and at the end of it a village square in the sun. People are coming into it from every side.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,d.stage>=OVER?"The square is empty. The box is on its stool.":d.stage>=OPENING?"A village square in the sun, full of people, all of them looking at one place.":"A lane between hedges, and at the end of it a village square in the sun. People are coming into it from every side.");
     }
 
     // ------------------------------------------------------------------------------------------------ the morning's clock

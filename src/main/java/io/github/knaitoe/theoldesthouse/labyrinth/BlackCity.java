@@ -60,8 +60,6 @@ public final class BlackCity {
         Site(BlockPos base){this.base=base;}
     }
     private static final Map<Long,Site> SITES=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return SITES.containsKey(b.asLong());}
     /** Readers in the dark after it took them, and how long until they come to. */
     private static final Map<UUID,Integer> DARK=new HashMap<>();
     private static final Map<UUID,Long> SENT=new HashMap<>();
@@ -97,7 +95,7 @@ public final class BlackCity {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;SITES.computeIfAbsent(b.asLong(),k->new Site(b));
         for(var key:List.of("MuralTicks","LookTicks","Chased","ChaseCredit","CrestCue","ShoreCue","RampCue","Skipped"))own.remove(key);
-        cue(p,own.getBoolean("Survived")?"The camp again, and it is dawn. The wind has dropped a little. The radio is still on in the hut.":"A hut on the ice, a radio hissing on a crate, and outside a wind that blows the snow flat across a camp with nobody in it.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,own.getBoolean("Survived")?"The camp again, and it is dawn. The wind has dropped a little. The radio is still on in the hut.":"A hut on the ice, a radio hissing on a crate, and outside a wind that blows the snow flat across a camp with nobody in it.");
     }
 
     // ------------------------------------------------------------------------------------------------ the scene's clock

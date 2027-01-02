@@ -918,4 +918,81 @@ public final class LastSeenTests {
         .thenIdle(40).thenExecute(()->{var r=c[0].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(!(r.x>5&&r.x<22&&r.z>-39&&r.z<-20.9)&&l.noCollision(c[0]),"they are not in the ring: "+CameBackTests.where(c[0],b));done();h.succeed();});
     }
     @AfterBatch(batch="last_seen_came_back") public static void cameBackDone(ServerLevel l){done();}
+    /** How many panels of the city's fence stand upright. */
+    private static int upright(ServerLevel l,BlockPos b){int n=0;for(int x=5;x<=21;x++)for(int z=-39;z<=-21;z++)if((x==5||x==21||z==-39||z==-21)&&fitting(l,b,new BlockPos(x,0,z),LastSeenBlock.Kind.FENCE)&&stage(l,b,new BlockPos(x,0,z))<LastSeenBlock.FALLEN)n++;return n;}
+    /** A server that stops: nobody is there, no goodbye is heard, and what was kept in memory only is gone. */
+    private static void stops(LiteraryTests.Fixture f,ServerPlayer... here){for(var p:here)CameBackTests.quits(f,p);LastSeen.clearAll();LiteraryVignettes.clearAll();f.reload();}
+    /** 0.4.854: on the day after, the city's fence lies flat along its line, and whoever walks over it is in the playground and stays there. It was taken for a ring that stands, and it put everybody out again, twice a second. */
+    @GameTest(template="empty",batch="last_seen_flat",timeoutTicks=3000)
+    public static void theFenceThatLiesFlatKeepsNobodyOutOfThePlayground(GameTestHelper h){
+        var f=place(h);ServerPlayer[] c={f.player("last_seen_flat",P)};afterOf(f,c[0]);var l=f.level(P);var b=f.base(P);var in=new Vec3(13.5,0,-29.5);double[] far={0};
+        Leap.walk(h,h.startSequence().thenIdle(2).thenExecute(()->archive(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.AFTER&&stage(l,b,new BlockPos(13,0,-21))>=LastSeenBlock.FALLEN&&upright(l,b)==0,"the day after, the fence flat"))
+            .thenExecute(()->{f.at(c[0],P,13.5,0,-18.5);c[0].setNoGravity(false);}),"over the flat fence into the playground",()->new Leap(c[0],b).walk(13.5,0,-23.5).walk(in.x,in.y,in.z)
+                .asLongAs(()->{double z=c[0].getZ()-b.getZ();boolean on=z<far[0]+1;far[0]=Math.min(far[0],z);return on;},"they are put out of it again"))
+        .thenIdle(30).thenExecute(()->{h.assertTrue(c[0].position().subtract(Vec3.atLowerCornerOf(b)).distanceTo(in)<1,"they are still in there: "+CameBackTests.where(c[0],b));CameBackTests.quits(f,c[0]);})
+        .thenIdle(20).thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(60)
+        .thenExecute(()->{h.assertTrue(c[0].position().subtract(Vec3.atLowerCornerOf(b)).distanceTo(in)<1,"and so they are when they quit in there and come back: "+CameBackTests.where(c[0],b));CameBackTests.free(h,c[0],P,b,"whoever is in the playground on the day after");done();h.succeed();});
+    }
+    @AfterBatch(batch="last_seen_flat") public static void flatDone(ServerLevel l){done();}
+    /**
+     * 0.4.854: the second day, and a reader quits in the playground; the city's fence goes up around it, and then the server stops. Whoever is the first back, the one who had quit in there is not shut in: the day begins again with the fence down, and once it stands again they are outside it. Nobody is moved
+     * who is in there while it is still going up. And Lautaro has his hands on the fence when it stands, as he had before the stop.
+     */
+    @GameTest(template="empty",batch="last_seen_stopped",timeoutTicks=12000)
+    public static void theRingHoldsNobodyOnceTheServerHasStopped(GameTestHelper h){
+        var f=place(h);ServerPlayer[] c={f.player("last_seen_stays",P),f.player("last_seen_playground",P)};for(var p:c)secondDay(f,p);var l=f.level(P);var b=f.base(P);var in=new Vec3(13.5,0,-29.5);var wrong=new ArrayList<String>();int[] up={0};
+        h.startSequence().thenIdle(2).thenExecute(()->{archive(f,c[0]);f.at(c[1],P,in.x,in.y,in.z);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==2&&LastSeen.stage(b)==LastSeen.PARK,"the second day"))
+        .thenExecute(()->{CameBackTests.free(h,c[1],P,b,"whoever is in the playground before the fence");CameBackTests.quits(f,c[1]);LastSeen.at(b,LastSeen.CITY_AT);})
+        .thenWaitUntil(()->h.assertTrue(upright(l,b)>=20,"the fence going up: "+upright(l,b))).thenExecute(()->{c[1]=CameBackTests.back(f,c[1]);up[0]=upright(l,b);})
+        .thenIdle(60).thenExecute(()->{h.assertTrue(c[1].position().subtract(Vec3.atLowerCornerOf(b)).distanceTo(in)<.01&&upright(l,b)==up[0],"back while it is going up, they stay where they are and it waits for them: "+CameBackTests.where(c[1],b));CameBackTests.free(h,c[1],P,b,"and they");CameBackTests.quits(f,c[1]);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.fenced(b)&&upright(l,b)==68,"the ring whole: "+LastSeen.fenceLeft(b)))
+        .thenExecute(()->{stops(f,c[0]);c[1]=CameBackTests.back(f,c[1]);}).thenIdle(100)
+        .thenExecute(()->{if(!CameBackTests.home(c[1],P,b))wrong.add("the first back after the stop is shut in: "+CameBackTests.where(c[1],b));stops(f,c[1]);c[0]=CameBackTests.back(f,c[0]);archive(f,c[0]);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==2&&LastSeen.stage(b)==LastSeen.PARK&&LastSeen.kid(l,b,LastSeen.LAUTARO)!=null,"the second day again, for the other")).thenExecute(()->LastSeen.at(b,LastSeen.CITY_AT))
+        .thenWaitUntil(()->h.assertTrue(LastSeen.fenced(b)&&upright(l,b)==68,"the ring whole again: "+LastSeen.fenceLeft(b))).thenExecute(()->c[1]=CameBackTests.back(f,c[1])).thenIdle(100)
+        .thenExecute(()->{if(!CameBackTests.home(c[1],P,b))wrong.add("back after their friend, once it stands, they are shut in: "+CameBackTests.where(c[1],b));
+            if(LastSeen.kid(l,b,LastSeen.LAUTARO).gesture()!=LastSeen.MESH)wrong.add("Lautaro stands at the fence with his hands down");
+            h.assertTrue(wrong.isEmpty(),"after a server stop: "+wrong);done();h.succeed();});
+    }
+    @AfterBatch(batch="last_seen_stopped") public static void stoppedDone(ServerLevel l){done();}
+    /** 0.4.854: a server that stops in the night leaves the men's chain on the park's gate. Whoever stood on the avenue then and is the first back, on their second day, finds the gate shut as it is every morning, and a hand opens it. */
+    @GameTest(template="empty",batch="last_seen_chain",timeoutTicks=6000)
+    public static void theChainIsOffTheGateOnADayBegunAfterAStop(GameTestHelper h){
+        var f=place(h);ServerPlayer[] c={f.player("last_seen_chain_night",P),f.player("last_seen_chain_avenue",P)};nightOf(f,c[0],2);secondDay(f,c[1]);var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(2).thenExecute(()->{archive(f,c[0]);f.at(c[1],P,-8,0,-92.5);c[1].setYRot(0);c[1].setYHeadRot(0);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT,"the night")).thenExecute(()->LastSeen.at(b,LastSeen.MEN_AT))
+        .thenWaitUntil(()->h.assertTrue(LastSeen.chained(b)&&stage(l,b,LastSeenSite.GATE_W)==LastSeenBlock.CHAINED,"the men chain the gate"))
+        .thenExecute(()->{stops(f,c);c[1]=CameBackTests.back(f,c[1]);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==2&&LastSeen.stage(b)==LastSeen.PARK,"the second day, for the one who is back"))
+        .thenExecute(()->{f.at(c[1],P,-8,0,LastSeenSite.PARK_N-1);Hand.on(h,c[1],b.offset(LastSeenSite.GATE_W),"the park's gate");})
+        .thenIdle(2).thenExecute(()->{h.assertTrue(stage(l,b,LastSeenSite.GATE_W)==LastSeenBlock.OPEN,"a hand opens the gate from the avenue: "+stage(l,b,LastSeenSite.GATE_W)+", "+told(c[1]));CameBackTests.free(h,c[1],P,b,"whoever was on the avenue when the server stopped");done();h.succeed();});
+    }
+    @AfterBatch(batch="last_seen_chain") public static void chainDone(ServerLevel l){done();}
+    /**
+     * 0.4.854: the night begins again after a stop, and somebody leans on the fence from outside as they did when they quit. The one piece of it they stand in is left out around them, and goes up once they have gone and nobody sees it. Until then
+     * a corner left out is no way through, so whoever is back in the playground is brought out as if the ring were whole; a panel left out is one, and they walk out by it.
+     */
+    private static void leaning(GameTestHelper h,String name,double z,BlockPos left,boolean out){
+        var f=place(h);ServerPlayer[] c={f.player(name+"_lean",P),f.player(name+"_in",P)};nightOf(f,c[0],2);nightOf(f,c[1],1);var l=f.level(P);var b=f.base(P);
+        h.startSequence().thenIdle(2).thenExecute(()->{f.at(c[1],P,13.5,0,-29.5);CameBackTests.quits(f,c[1]);archive(f,c[0]);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT&&upright(l,b)==68,"the night, the ring whole: "+upright(l,b)))
+        .thenExecute(()->f.at(c[0],P,3.5,0,z)).thenExecuteFor(40,()->Leap.keys(c[0],-90,true,false))
+        .thenExecute(()->{stops(f,c[0]);c[0]=CameBackTests.back(f,c[0]);})
+        .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT&&upright(l,b)>=60,"the night again")).thenIdle(20)
+        .thenExecute(()->{h.assertTrue(upright(l,b)==67&&!fitting(l,b,left,LastSeenBlock.Kind.FENCE),"only what they lean on is left out: "+upright(l,b)+", they at "+CameBackTests.where(c[0],b));c[1]=CameBackTests.back(f,c[1]);}).thenIdle(100)
+        .thenExecute(()->{
+            CameBackTests.free(h,c[1],P,b,"whoever is back in the playground, "+left.toShortString()+" left out,");
+            h.assertTrue((c[1].getZ()-b.getZ()>-20.5)==out,(out?"they are outside the ring: ":"they are where they were: ")+CameBackTests.where(c[1],b));
+            archive(f,c[0]);archive(f,c[1]);
+        })
+        .thenIdle(200).thenExecute(()->{h.assertTrue(LastSeen.dayNumber(b)==LastSeen.NIGHT&&upright(l,b)==68,"it goes up once nobody stands in it or sees it, the same night: "+upright(l,b));done();h.succeed();});
+    }
+    @GameTest(template="empty",batch="last_seen_corner_out",timeoutTicks=6000)
+    public static void aCornerLeftOutOfTheRingIsNoWayThrough(GameTestHelper h){leaning(h,"last_seen_corner",-38.4,new BlockPos(5,0,-39),true);}
+    @AfterBatch(batch="last_seen_corner_out") public static void cornerOutDone(ServerLevel l){done();}
+    @GameTest(template="empty",batch="last_seen_panel_out",timeoutTicks=6000)
+    public static void aPanelSomebodyLeansOnGoesUpOnceTheyHaveGone(GameTestHelper h){leaning(h,"last_seen_panel",-30.5,new BlockPos(5,0,-31),false);}
+    @AfterBatch(batch="last_seen_panel_out") public static void panelOutDone(ServerLevel l){done();}
 }

@@ -133,8 +133,6 @@ public final class LastCrossing {
         Run(BlockPos b,long id){base=b;this.id=id;}
     }
     private static final Map<Long,Run> RUNS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return RUNS.containsKey(b.asLong());}
     public static void clearAll(){RUNS.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
 
@@ -279,9 +277,10 @@ public final class LastCrossing {
         // One of the crew who died here watches the rest of it from the far bank.
         if(r.dead.contains(p.getUUID())){own.putBoolean("Watching",true);var to=world(b,LastCrossingSite.FAR_WATCH);p.teleportTo(l,to.x,to.y,to.z,180,0);
             cue(p,"You watch from the far bank, across the water.");HousePackets.send(p,payload(r));return;}
-        if(r.crew.containsKey(p.getUUID())){own.putBoolean("Rejoined",true);cue(p,"Vera looks up from the clipboard. “"+LastCrossingTexts.BACK+"”");}
-        else if(r.phase>=DAY)own.putBoolean("Partway",true);
-        cue(p,"A farm road, running north and down into floodwater. Beside it a power line on poles goes up a levee toward a station by a river.");
+        boolean crew=r.crew.containsKey(p.getUUID());if(crew)own.putBoolean("Rejoined",true);else if(r.phase>=DAY)own.putBoolean("Partway",true);
+        // 0.4.854: one or the other; her line had been gone again before anybody could read it, under the one that says what the road looks like.
+        if(crew)cue(p,"Vera looks up from the clipboard. “"+LastCrossingTexts.BACK+"”");
+        else if(LiteraryVignettes.atTheWayIn(p))cue(p,"A farm road, running north and down into floodwater. Beside it a power line on poles goes up a levee toward a station by a river.");
         HousePackets.send(p,payload(r));
     }
     /** 0.4.357: dealt once each, after the yard's ordinary crossings. 0.4.598: to a reader on their own as to a crew standing together

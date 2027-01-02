@@ -68,15 +68,15 @@ public final class PlaceForYouBond {
         var own=own(p);
         if(!own.getString("Bond").equals("asked")||own.getBoolean("AskedAgain")||!who.equals(own.getString("OlderGuide"))||Talk.waiting(p))return false;
         int ch=own.getInt("Chapter");if(ch!=PlaceForYou.DINNER&&!(ch==PlaceForYou.OPEN&&own.getString(who+"End").isEmpty()))return false;
-        PlaceForYou.edit(p,o->o.putBoolean("AskedAgain",true));
         Talk.begin(p,"bond_again",who);
         PlaceForYou.line(p,h,who,"You were going to ask me something again.");
         Talk.ask(p,Talk.reply("I'm asking again.",q->{PlaceForYou.line(q,h,who,"All right. Yes.");PlaceForYou.line(q,h,who,"Ask me tomorrow what that means. I'd like there to be a tomorrow to ask in.");bondLater(q,"romance");})
             ,Talk.reply("Friends is enough.",q->{PlaceForYou.line(q,h,who,"Friends, then.");bondLater(q,"friend");})
-            ,Talk.reply("Not now.",q->{PlaceForYou.line(q,h,who,"All right.");Talk.end(q);}));
+            ,Talk.reply("Not now.",q->{PlaceForYou.line(q,h,who,"All right.");bondLater(q,"asked");}));
         return true;
     }
-    static void bondLater(ServerPlayer p,String how){PlaceForYou.edit(p,o->o.putString("Bond",how));Talk.end(p);}
+    /** 0.4.854: raised once, and that is once they have answered. The account of whoever had left the game at the question said that they had put it off. */
+    static void bondLater(ServerPlayer p,String how){PlaceForYou.edit(p,o->{o.putString("Bond",how);o.putBoolean("AskedAgain",true);});Talk.end(p);}
 
     // ------------------------------------------------------------------------------------------------ the account
     /** After the landing: what kind of something, and how it was settled. */

@@ -154,7 +154,7 @@ public final class LookoutNight {
         if(t.getInt("Night")==0)begin(l,b,t,readers);
         // 0.4.852: the forest of towers is the fourth night's, and only that night opens the hatch there. Whoever is back in the game in it on another is before the finder, in the cab.
         if(t.getInt("Night")!=4)for(var p:readers)if(inVoid(p,b)){HousePackets.send(p,new HouseFadePayload(0,20,30));cue(p,"The lamp goes out. When it comes on again the cab has been put in order, and it is another evening.");var w=at(b,LookoutTower.CAB_WAKE);ComingBack.set(p,l,w,0,0);}
-        if(s.getTickCount()%20==0){unkept(l,b,t,readers);strays(l,b,t);}
+        if(s.getTickCount()%20==0){unkept(l,b,t,readers);strays(l,b,t,readers);}
         var who=new ListTag();for(var p:readers)who.add(NbtUtils.createUUID(p.getUUID()));t.put("Who",who);
         int night=t.getInt("Night");
         boolean started=t.getBoolean("Started");
@@ -195,7 +195,8 @@ public final class LookoutNight {
             HousePackets.send(p,new HouseFadePayload(0,20,30));cue(p,"The lamp goes out. When it comes on again the cab has been put in order, and it is another evening.");
             if(inVoid(p,b)){var w=at(b,LookoutTower.CAB_WAKE);p.teleportTo(l,w.x,w.y,w.z,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;p.connection.resetPosition();}
         }
-        var here=new HashSet<UUID>();for(var p:readers)here.add(p.getUUID());
+        // 0.4.854: the crank is back on its hook and the tarps are put away, so nobody has one in their pack either.
+        var here=new HashSet<UUID>();for(var p:readers){here.add(p.getUUID());strip(p);}
         reset(l,b,here);for(var key:List.copyOf(t.getAllKeys()))t.remove(key);begin(l,b,t,readers);
     }
     /**
@@ -210,15 +211,21 @@ public final class LookoutNight {
      * 0.4.830: the crank and the tarps stay in the tower, and whoever leaves has them taken from their pack ({@link #strip}). One that is nowhere in the place any more, gone
      * with a friend or over the rail and under the snow, is found where it was found first: there are two tarps, and there are not three.
      */
-    private static void strays(ServerLevel l,BlockPos b,CompoundTag t){
+    private static void strays(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> readers){
         var place=IndianLakeRooms.bounds(b,PLACE);
+        // 0.4.854: whoever left the game with the crank or a tarp in their pack brings it back with them, and by then it has been found again. What they have of it is one too many.
+        var back=readers.stream().filter(ComingBack::justNow).toList();
+        if(!back.isEmpty())spare(back,LookoutRegistry.CRANK_ITEM.get(),StoryThings.count(l,place,s->s.is(LookoutRegistry.CRANK_ITEM.get()))-(t.getBoolean("Crank")?1:0));
         if(t.getBoolean("Crank")&&StoryThings.count(l,place,s->s.is(LookoutRegistry.CRANK_ITEM.get()))==0){t.putBoolean("Crank",false);LookoutTower.stage(l,b,LookoutTower.CRANK_HOOK,0);}
-        if(t.getInt("Night")!=3)return;
+        if(t.getInt("Night")!=3){if(!back.isEmpty())spare(back,LookoutRegistry.TARP_ITEM.get(),Integer.MAX_VALUE);return;}
         int tarps=StoryThings.count(l,place,s->s.is(LookoutRegistry.TARP_ITEM.get()));
         for(int w=0;w<4;w++)if(LookoutTower.wall(l,b,w,LookoutTower.CZ)==LookoutBlock.Kind.TARP)tarps++;
         for(var at:LookoutTower.TARPS)if(LookoutBlock.is(l.getBlockState(b.offset(at)),LookoutBlock.Kind.TARP_PILE))tarps++;
-        for(var at:LookoutTower.TARPS)if(tarps<LookoutTower.TARPS.size()&&l.getBlockState(b.offset(at)).isAir()){LookoutTower.kind(l,b,at,LookoutBlock.Kind.TARP_PILE,Direction.NORTH,0);tarps++;}
+        // 0.4.854: a string or a chalk mark left by the stove is no more in the way of a tarp than the air is.
+        for(var at:LookoutTower.TARPS)if(tarps<LookoutTower.TARPS.size()&&NavigationAids.isClear(l.getBlockState(b.offset(at)))){LookoutTower.kind(l,b,at,LookoutBlock.Kind.TARP_PILE,Direction.NORTH,0);tarps++;}
+        spare(back,LookoutRegistry.TARP_ITEM.get(),tarps-LookoutTower.TARPS.size());
     }
+    private static void spare(List<ServerPlayer> back,net.minecraft.world.item.Item thing,int over){for(var p:back)if(over>0)over-=p.getInventory().clearOrCountMatchingItems(s->s.is(thing),over,p.inventoryMenu.getCraftSlots());}
     /** 0.4.830: whether the watch is over: a night kept to its end, or lost with the glass. It is set again when everyone has left the tower; whoever comes before that is given another. */
     static boolean closed(MinecraftServer s,@Nullable BlockPos b){
         if(b==null||!PRESENT.containsKey(b.asLong()))return false;var t=tower(s,b);if(t.getBoolean("Over"))return true;int step=t.getInt("Step");

@@ -90,7 +90,7 @@ and the onward door at the top of the exit stairs.
 
 ## Tests
 
-`OtherPlatformTests`: the wiring and depth, the station built whole and empty, the train coming after twenty seconds and waiting for the
+`OtherPlatformTests`: the wiring and depth, the station built whole and empty, the train coming after eight seconds and waiting for the
 line, the lights failing a carriage at a time and coming round, a fall costing two hearts and never the last, the figure holding the door
 and the reader letting it, the long way, and two readers split across the platforms with one holding the door for the other. Each was
 seen to fail with its behavior switched off. The group, cast and together sweeps have an Other Platform case. The cast sweep first

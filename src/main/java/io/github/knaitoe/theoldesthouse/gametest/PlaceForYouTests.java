@@ -1162,4 +1162,61 @@ public final class PlaceForYouTests {
         .thenIdle(200).thenExecute(()->h.assertTrue(Talk.waiting(p[0],"care"),"and asks that again too: "+Talk.lines(p[0]))).thenSucceed();
     }
     @AfterBatch(batch="place_asked_again") public static void whatWasBeingAskedIsAskedAgainDone(ServerLevel l){close();}
+    /** 0.4.854: the guide was showing them the pictures on the landing when they left the game. Back there, they are asked what they say to it, and then what kind of something; and their picture can come down. */
+    @GameTest(template="empty",batch="place_landing_again",timeoutTicks=7000)
+    public static void theLandingIsAskedAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("place_landing",P)};var b=f.base(P);var l=f.level(P);
+        welcome(h,f,p[0]).thenExecute(()->{say(h,p[0],"It's good to be back.");sinkReady(f,p[0],b,l);record(f,p[0],o->o.putBoolean("RoomDeclined",true));at(f,p[0],-4.5,0,-18.5,180,0);})
+        .thenWaitUntil(()->h.assertTrue(PlaceForYou.actor(l,b,"alex")!=null,"Alex in the house"))
+        .thenExecute(()->{talk(f,p[0],"alex");say(h,p[0],"Show me.");at(f,p[0],-1.5,PlaceForYouSite.UP,-21.5,0,0);})
+        .thenWaitUntil(()->h.assertTrue(Talk.waiting(p[0],"older"),"the pictures shown on the landing: "+Talk.key(p[0])))
+        .thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(40).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+        .thenIdle(100).thenExecute(()->{h.assertTrue(Talk.waiting(p[0],"older")&&Talk.replies(p[0]).size()==6,"Alex shows them again, and asks: "+Talk.key(p[0])+", "+Talk.replies(p[0])+", stage "+f.own(p[0],P).getInt("OlderStage"));
+            say(h,p[0],"Then let's have something of our own.");h.assertTrue(Talk.replies(p[0]).contains("As friends."),"what kind: "+Talk.replies(p[0]));CameBackTests.quits(f,p[0]);})
+        .thenIdle(40).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+        .thenIdle(100).thenExecute(()->{h.assertTrue(Talk.waiting(p[0],"older")&&Talk.replies(p[0]).contains("As friends."),"and that is asked again too: "+Talk.key(p[0])+", "+Talk.replies(p[0]));
+            say(h,p[0],"As friends.");var own=f.own(p[0],P);h.assertTrue(own.getString("Bond").equals("friend")&&own.getString("OlderSaid").equals("close")&&own.getInt("OlderStage")==3,"settled: "+own);})
+        .thenIdle(40).thenExecute(()->h.assertTrue(!Talk.waiting(p[0])&&click(f,p[0],PlaceForYouSite.PORTRAIT)&&PlaceForYou.holding(p[0])==PlaceForYouRegistry.PORTRAIT,"nothing more is asked, and the picture comes down: "+Talk.key(p[0])+", "+f.own(p[0],P).getString("Portrait"))).thenSucceed();
+    }
+    @AfterBatch(batch="place_landing_again") public static void landingAgainDone(ServerLevel l){close();}
+    private static void record(LiteraryTests.Fixture f,ServerPlayer p,java.util.function.Consumer<net.minecraft.nbt.CompoundTag> change){var own=f.own(p,P);change.accept(own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);}
+    /** A question of the evening: who asks it when they are spoken to (or nobody, if it comes of itself), where the reader stands, how far the evening is, an answer. */
+    private record Asked(String key,String who,double x,double z,java.util.function.Consumer<net.minecraft.nbt.CompoundTag> evening,String answer){}
+    /** 0.4.854: what the household asks only once: whoever left the game with such a question open had not been heard, and is asked again. */
+    @GameTest(template="empty",batch="place_asked_once",timeoutTicks=9000)
+    public static void whatIsAskedOnceIsAskedUntilItIsAnswered(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("place_once",P)};var b=f.base(P);var l=f.level(P);net.minecraft.nbt.CompoundTag[] evening={null};var unheard=new java.util.ArrayList<String>();
+        java.util.function.Consumer<net.minecraft.nbt.CompoundTag> sink=o->{o.putInt("Chapter",PlaceForYou.SINK);o.putString("First","Mara");o.putString("Helper","Mara");o.putString("Activity","radio");o.putBoolean("ActivityDone",true);o.putBoolean("Acknowledged",true);o.putInt("BagStage",3);o.putBoolean("BagSeen",true);o.putBoolean("RoomDeclined",true);};
+        var back=sink.andThen(o->{o.putInt("BackStage",1);o.putString("Quiet","refused");});
+        var open=sink.andThen(o->{o.putInt("Chapter",PlaceForYou.OPEN);o.putString("Confront","everyone");for(var done:java.util.List.of("SpoonTaken","Propped","PictureDown","Knocked","TheoSilent","KitGoing","KitLeft"))o.putBoolean(done,true);});
+        var all=java.util.List.of(
+            new Asked("age","mara",6.5,-13.5,o->{var snap=o.getCompound("Snap");snap.putBoolean("Read",true);snap.putString("Age","ANALOG");o.put("Snap",snap);o.putBoolean("Talked_Mara",true);o.putString("Activity","radio");},"Thank you."),
+            new Asked("back_mara","mara",6.5,-18.5,back,"Never mind."),new Asked("back_alex","alex",6.5,-18.5,back,"Not now."),
+            new Asked("bond_again","alex",6.5,-13.5,sink.andThen(o->{o.putInt("Chapter",PlaceForYou.DINNER);o.putInt("OlderStage",3);o.putString("OlderGuide","Alex");o.putString("OlderSaid","close");o.putString("Portrait","hung");o.putString("Bond","asked");}),"Not now."),
+            new Asked("road",null,12.5,-2.5,sink,"Go back."),
+            new Asked("alex_end",null,1.5,-9.5,open.andThen(o->{o.putString("MaraEnd","stays");o.putString("RenEnd","stays");o.putBoolean("RoadAsked",false);}),"As far as the road."),
+            new Asked("mara_end",null,5.5,-16.5,open.andThen(o->{o.putString("Promise","company");o.putString("AlexEnd","alone");o.putBoolean("AlexGone",true);}),"I can't. I'm sorry."));
+        var seq=welcome(h,f,p[0]).thenExecute(()->{say(h,p[0],"It's good to be back.");evening[0]=f.own(p[0],P).copy();});
+        for(var one:all)seq=seq.thenExecute(()->{Talk.clearAll();var own=evening[0].copy();one.evening().accept(own);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);at(f,p[0],one.x(),0,one.z(),180,0);})
+            .thenWaitUntil(()->{if(one.who()!=null&&!Talk.waiting(p[0]))talk(f,p[0],one.who());h.assertTrue(Talk.waiting(p[0],one.key()),one.key()+" is asked: "+Talk.key(p[0]));})
+            .thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(20).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(60)
+            .thenExecute(()->{if(one.who()!=null)talk(f,p[0],one.who());if(!Talk.waiting(p[0],one.key())){unheard.add(one.key());return;}
+                say(h,p[0],one.answer());if(one.who()==null)return;talk(f,p[0],one.who());h.assertTrue(!Talk.waiting(p[0],one.key()),"answered, "+one.key()+" is not asked anymore");});
+        seq.thenExecute(()->h.assertTrue(unheard.isEmpty(),"never asked again: "+unheard)).thenSucceed();
+    }
+    @AfterBatch(batch="place_asked_once") public static void askedOnceDone(ServerLevel l){close();}
+    /** 0.4.854: the letter is in Kit's hand, and they leave the game while Kit looks at it. It has been given back: Kit has put it away, supper comes, and the account says so. */
+    @GameTest(template="empty",batch="place_letter_back",timeoutTicks=7000)
+    public static void theLetterInKitsHandIsGivenBack(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("place_letter_gone",P)};var b=f.base(P);var l=f.level(P);
+        welcome(h,f,p[0]).thenExecute(()->{say(h,p[0],"It's good to be back.");sinkReady(f,p[0],b,l);record(f,p[0],o->{o.putBoolean("RoomDeclined",true);o.putBoolean("BrokeQuiet",true);o.putInt("BackStage",3);o.putInt("LetterStage",2);o.putString("LetterAt","drawer");});at(f,p[0],-5.5,PlaceForYouSite.UP,-18.5,180,30);})
+        .thenWaitUntil(()->h.assertTrue(PlaceForYou.actor(l,b,"kit")!=null,"Kit by the back door"))
+        .thenExecute(()->{h.assertTrue(click(f,p[0],PlaceForYouSite.DRESSER)&&PlaceForYou.holding(p[0])==PlaceForYouRegistry.LETTER,"Kit's letter, out of her drawer");at(f,p[0],-.5,0,-24.5,180,10);
+            talk(f,p[0],"kit");h.assertTrue(Talk.waiting(p[0],"letter_back")&&PlaceForYou.holding(p[0])==0,"in Kit's hand: "+Talk.key(p[0]));CameBackTests.quits(f,p[0]);})
+        .thenIdle(40).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(60)
+        .thenExecute(()->{var own=f.own(p[0],P);var kit=PlaceForYou.actor(l,b,"kit");
+            h.assertTrue(!PlaceForYouLetter.holding(own)&&own.getString("KitTrust").equals("returned"),"given back, and supper need not wait for it: stage "+own.getInt("LetterStage")+", "+own.getString("KitTrust"));
+            h.assertTrue(kit!=null&&kit.getMainHandItem().isEmpty(),"and put away");}).thenSucceed();
+    }
+    @AfterBatch(batch="place_letter_back") public static void letterBackDone(ServerLevel l){close();}
 }

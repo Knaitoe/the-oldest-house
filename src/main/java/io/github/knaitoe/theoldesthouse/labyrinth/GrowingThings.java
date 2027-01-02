@@ -96,8 +96,6 @@ public final class GrowingThings {
         Day(BlockPos b){base=b;}
     }
     private static final Map<Long,Day> DAYS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return DAYS.containsKey(b.asLong());}
     public static void clearAll(){DAYS.clear();SEEDS.clear();LOOKS.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
 
@@ -166,7 +164,7 @@ public final class GrowingThings {
         if(b==null)return;var d=DAYS.computeIfAbsent(b.asLong(),k->new Day(b));
         if((d.floor>=1||d.phase>=SUPPER)&&!own.getBoolean("Completed"))own.putBoolean("Partway",true);
         var home=HouseRead.value(LabyrinthData.get(p.server),p.getUUID(),HouseRead.Trait.HOME,true);if(!home.isEmpty())own.putString("GrowingHome",home);
-        cue(p,"An alley behind a row of houses. Across it, a board fence, and a gate with its latch tied shut with twine.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,"An alley behind a row of houses. Across it, a board fence, and a gate with its latch tied shut with twine.");
     }
 
     // ------------------------------------------------------------------------------------------------ the day's clock

@@ -333,10 +333,11 @@ public final class OtherPlatform {
     private static void fromUnder(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
         if(!ComingBack.justNow(q)||!in(t)&&!t.contains("Building"))return;var r=rel(q,b);
         if(r.y>-.6||r.z>=PlatformSite.NEAR_Z0||r.z<PlatformSite.TRAIN_FAR||l.noCollision(q,q.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(q.position()).deflate(1E-4)))return;
-        boolean near=r.z>PlatformSite.AISLE;int reach=near?PlatformSite.NEAR_X-1:PlatformSite.FAR_X-1;
+        // 0.4.854: on the side that is theirs, the one they came down to or the one they have come out on. Whoever had gone over to the other side of the empty line was set up on that platform, and had crossed without a train.
+        var own=own(q);boolean near=own.getBoolean("Far")==own.getBoolean("Ready");int reach=near?PlatformSite.NEAR_X-1:PlatformSite.FAR_X-1;
         ComingBack.set(q,l,at(b,Math.max(-reach,Math.min(reach,r.x)),0,near?PlatformSite.NEAR_Z0+1.7:PlatformSite.FAR_Z1-.7),near?180:0,0);
     }
-    /** The train not in yet: twenty seconds after someone first stands on a platform it comes, a carriage at a time, unless anybody is on the line. */
+    /** The train not in yet: eight seconds after someone first stands on a platform it comes, a carriage at a time, unless anybody is on the line. */
     static void coming(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int building=t.contains("Building")?t.getInt("Building"):-1;
         if(building>=0){int k=t.getInt("Pull")+1;t.putInt("Pull",k);if(k<PULL)return;t.putInt("Pull",0);

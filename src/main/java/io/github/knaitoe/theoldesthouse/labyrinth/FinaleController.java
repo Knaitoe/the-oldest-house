@@ -288,9 +288,16 @@ public final class FinaleController {
         for(var stack:player.getInventory().items)if(stack.is(Items.PAPER))return stack;
         return ItemStack.EMPTY;
     }
+    /** Where a sheet burns: at the reader's head. 0.4.854: and right beside it where somebody has left a mark on the wall there. Nothing had burned then, and nothing was said. */
+    private static @Nullable BlockPos flame(ServerPlayer player){
+        var level=player.serverLevel();var head=player.blockPosition().above();var is=level.getBlockState(head);
+        if(is.isAir()||!NavigationAids.isLeft(is))return is.isAir()?head:null;
+        for(var side:List.of(Direction.UP,Direction.NORTH,Direction.SOUTH,Direction.WEST,Direction.EAST,Direction.DOWN))if(level.getBlockState(head.relative(side)).isAir())return head.relative(side);
+        return null;
+    }
     private static void burn(ServerPlayer player){
         CompoundTag record=FinaleProgress.player(player.server,player.getUUID());long now=player.serverLevel().getGameTime();if(now<record.getLong("LightUntil"))return;
-        BlockPos pos=player.blockPosition().above();if(!player.serverLevel().getBlockState(pos).isAir())return;
+        var pos=flame(player);if(pos==null)return;
         var fuel=fuel(player);if(fuel.isEmpty())return;fuel.shrink(1);player.getMainHandItem().hurtAndBreak(1,player,EquipmentSlot.MAINHAND);
         player.serverLevel().setBlock(pos,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),FLAGS);
         record.putLong("Light",pos.asLong());record.putLong("LightUntil",now+120);FinaleProgress.save(player.server,player.getUUID(),record);

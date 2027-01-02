@@ -14,8 +14,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -131,6 +133,49 @@ public final class LeftRightTests {
             .thenSucceed();
     }
     @AfterBatch(batch="left_right_bluejay") public static void bluejayDone(ServerLevel l){close();}
+    /** 0.4.854: the chained gate is gone through with the key, and not around. The wood between the branches comes to a point right where the gate meets it, and there two steps beside the gate had been open. */
+    @GameTest(template="empty",batch="left_right_around",timeoutTicks=2400)
+    public static void nobodyGoesAroundTheChainedGate(GameTestHelper h){
+        var f=fixture(h);var p=f.player("left_right_around",P);var b=f.base(P);
+        java.util.function.BooleanSupplier behind=()->OnFoot.from(f.out,new BoundingBox(b.getX()-16,b.getY()-2,b.getZ()-57,b.getX()+16,b.getY()+9,b.getZ()-14),b.offset(-7,0,-30)).reached().stream().anyMatch(s->s.x()-b.getX()<=-3&&s.z()-b.getZ()<=LeftRightRoad.GATE_Z-2);
+        h.startSequence().thenExecute(()->{hold(f);night(f,p,1);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2&&road(f).getInt("Expect")==1,"the second night starts on the right")).thenExecute(()->take(f,p,1))
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2&&LeftRightBlock.is(f.out.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)),LeftRightBlock.Kind.GATE),"at its second fork the left is chained"))
+            .thenExecute(()->f.at(p,P,-1.5,0,-34.5)).thenExecuteFor(40,()->Leap.keys(p,180,true,true))
+            .thenExecute(()->{
+                h.assertTrue(road(f).getInt("J")==2&&p.getZ()-b.getZ()>LeftRightRoad.GATE_Z,"between the barrier and the gate nobody gets by, walking and jumping: at "+p.position().subtract(Vec3.atLowerCornerOf(b))+", fork "+road(f).getInt("J"));
+                h.assertTrue(!behind.getAsBoolean(),"nor from anywhere else before it");
+                p.getInventory().add(new ItemStack(LeftRightRegistry.KEY.get()));hold(p,LeftRightRegistry.KEY.get());f.click(p,P,new BlockPos(-7,0,LeftRightRoad.GATE_Z));
+                h.assertTrue(f.own(p,P).getBoolean("Gate205")&&behind.getAsBoolean(),"and with the key one goes through");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_around") public static void aroundDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: while somebody is out on the salt the road does not look at its branches, and a friend who has come in by the door meanwhile may be well down the wrong one by the time it is only the road again. The road took them for
+     * having chosen, for everybody: whoever had just backed out as they should was out there once more two ticks later.
+     */
+    @GameTest(template="empty",batch="left_right_friend_branch",timeoutTicks=4000)
+    public static void whoeverBacksOutOfTheSaltStaysOutWhereverAFriendHasWalked(GameTestHelper h){
+        var f=fixture(h);var a=f.player("left_right_backs",P);var b=f.base(P);var c=new ServerPlayer[1];var fog=new java.util.ArrayList<Integer>();var said=new java.util.ArrayList<String>();var wrong=new java.util.ArrayList<String>();
+        Runnable watch=()->{var t=road(f);a.lookAt(EntityAnchorArgument.Anchor.EYES,LeftRightRoad.at(b,t.getInt("MarjX")+.5,1.6,t.getInt("MarjZ")+.5));};
+        Runnable hear=()->{for(var k:NativeTestPlayers.packets(c[0])){
+            if(k instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket q&&q.payload() instanceof io.github.knaitoe.theoldesthouse.network.LeftRightFogPayload g)fog.add(g.mode());
+            if(k instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket q)said.add(q.content().getString());}};
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"))
+            .thenExecute(()->{f.at(a,P,7.5,0,-40.5);a.setYRot(180);}).thenWaitUntil(()->h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC,"the one is out on the salt"))
+            .thenExecute(()->{watch.run();c[0]=f.player("left_right_branch",P);f.at(c[0],P,7.5,0,-45.5);}).thenIdle(20)
+            .thenWaitUntil(()->h.assertTrue(f.in.getServer().getTickCount()%40==3,"a moment after the fog was last sent"))
+            .thenExecute(()->{h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC&&f.own(a,P).getInt("Sacs205")==1&&f.own(c[0],P).getInt("Sacs205")==0,"the friend is down the wrong branch, and nothing has come of it");hear.run();fog.clear();said.clear();
+                f.at(a,P,LeftRightRoad.SAC_ENTRY.x,0,LeftRightRoad.SAC_LINE+.8);watch.run();})
+            .thenWaitUntil(()->h.assertTrue(f.own(a,P).getInt("Backed205")==1,"the one backs out with her in sight")).thenIdle(4)
+            .thenExecute(()->{hear.run();if(!fog.contains(1))wrong.add("the salt's white does not go for the friend in the same moment: "+fog);})
+            .thenIdle(20).thenExecute(()->{hear.run();
+                if(road(f).getInt("Mode")!=LeftRightGame.ROAD||f.own(a,P).getInt("Sacs205")!=1)wrong.add("whoever had backed out is out there again: mode "+road(f).getInt("Mode")+", sent there "+f.own(a,P).getInt("Sacs205")+" times");
+                if(c[0].getZ()-b.getZ()<=LeftRightRoad.FORK_Z||f.own(c[0],P).getInt("Sacs205")!=0||said.stream().noneMatch(m->m.contains("the fork ahead")))wrong.add("the friend is not before the fork again and told so: at "+c[0].position().subtract(Vec3.atLowerCornerOf(b))+", "+said);
+                h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_friend_branch") public static void friendBranchDone(ServerLevel l){close();}
 
     @GameTest(template="empty",batch="left_right_jubilation",timeoutTicks=2400)
     public static void inJubilationALitWindowSlowsTheReaderUntilTheyLookDownAtTheLine(GameTestHelper h){
@@ -170,4 +215,108 @@ public final class LeftRightTests {
             .thenSucceed();
     }
     @AfterBatch(batch="left_right_wagon") public static void wagonDone(ServerLevel l){close();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.854: whoever quits in there and comes back
+    private static final String AGAIN="It is the road again, and the fork ahead",HERS="She was there before you had turned your head";
+    private static final Vec3 FORK=new Vec3(.5,0,-16.5);
+    private static Vec3 rel(LiteraryTests.Fixture f,ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(f.base(P)));}
+    /** The way out of the road, for whoever is sent back through their own door. */
+    private static void way(LiteraryTests.Fixture f,ServerPlayer p){f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(f.in.dimension(),Vec3.atBottomCenterOf(f.origin.offset(0,0,-3)),180,false));}
+
+    /** With the night over, they were taken for people who have just come back, and for the tenth of a second it takes to go dark stood at the fork and were told so. */
+    @GameTest(template="empty",batch="left_right_out0854",timeoutTicks=2400)
+    public static void whoeverSheSendsOutIsNotStoodAtTheForkOnTheWay(GameTestHelper h){
+        var f=fixture(h);var p=f.player("left_right_out",P);var wrong=new java.util.ArrayList<String>();var q=new ServerPlayer[1];var said=new java.util.HashMap<ServerPlayer,java.util.List<String>>();int[] n={0};
+        h.startSequence().thenExecute(()->{hold(f);night(f,p,1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2,"the second night"))
+            .thenExecute(()->{q[0]=f.player("left_right_out_too",P);way(f,p);way(f,q[0]);f.at(p,P,-7.5,0,-40.5);p.setYRot(180);q[0].setYRot(180);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC,"the wrong way, and the salt"))
+            .thenExecute(()->{for(var r:java.util.List.of(p,q[0])){NativeTestPlayers.messages(r);said.put(r,new java.util.ArrayList<>());r.setYRot(0);r.setXRot(0);}})
+            .thenExecuteFor(60,()->{n[0]++;for(var r:java.util.List.of(p,q[0])){said.get(r).addAll(NativeTestPlayers.messages(r));if(LiteraryVignettes.inside(r,P)&&rel(f,r).x<LeftRightRoad.SAC_X0-1)wrong.add(r.getGameProfile().getName()+" stands on the road after "+n[0]+" ticks: "+rel(f,r));}})
+            .thenExecute(()->{for(var r:java.util.List.of(p,q[0])){var name=r.getGameProfile().getName();var lines=said.get(r);
+                    if(LiteraryVignettes.inside(r,P))wrong.add(name+" is still in there: "+rel(f,r));if(f.own(r,P).getInt("Lunged205")!=1)wrong.add(name+" lunged at "+f.own(r,P).getInt("Lunged205")+" times");
+                    if(lines.stream().noneMatch(m->m.contains(HERS))||lines.stream().anyMatch(m->m.contains(AGAIN)))wrong.add(name+" is told "+lines);}
+                h.assertTrue(wrong.isEmpty(),"whoever turned their head goes out, and hears nothing of a fork: "+wrong);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_out0854") public static void outDone(ServerLevel l){close();}
+
+    /** The road took them for somebody who has just walked in there: the wrong way, out on the salt, and whoever was with them too. */
+    @GameTest(template="empty",batch="left_right_branch0854",timeoutTicks=6000)
+    public static void whoeverComesBackToABranchHasNotChosenItAnew(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("left_right_branch",P)};var friend=new ServerPlayer[1];var at=new Vec3[1];
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"))
+            .thenExecute(()->{friend[0]=f.player("left_right_goes_on",P);f.at(p[0],P,-7.5,0,-45.5);}).thenIdle(6)
+            .thenExecute(()->{h.assertTrue(road(f).getInt("J")==1&&road(f).getInt("Mode")==LeftRightGame.ROAD,"left at the first fork, the right way");CameBackTests.quits(f,p[0]);}).thenIdle(4)
+            .thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(20)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(rel(f,p[0]).distanceTo(new Vec3(-7.5,0,-45.5))<.1&&said.stream().noneMatch(m->m.contains(AGAIN)),"back while that is still the way, they are where they were: "+rel(f,p[0])+", told "+said);
+                CameBackTests.quits(f,p[0]);take(f,friend[0],0);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"the friend goes on to the next fork"))
+            .thenExecute(()->{at[0]=friend[0].position();NativeTestPlayers.messages(friend[0]);p[0]=CameBackTests.back(f,p[0]);}).thenIdle(20)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(road(f).getInt("Mode")==LeftRightGame.ROAD&&f.own(friend[0],P).getInt("Sacs205")==0&&f.own(p[0],P).getInt("Sacs205")==0&&friend[0].position().distanceToSqr(at[0])<.01,
+                    "nobody has taken a wrong way: mode "+road(f).getInt("Mode")+", the friend "+rel(f,friend[0])+" out on the salt "+f.own(friend[0],P).getInt("Sacs205")+" times, they "+rel(f,p[0])+" "+f.own(p[0],P).getInt("Sacs205")+" times");
+                h.assertTrue(rel(f,p[0]).distanceTo(FORK)<.1&&said.stream().filter(m->m.contains(AGAIN)).count()==1,"they stand before the fork: "+rel(f,p[0])+", told "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_branch0854") public static void branchDone(ServerLevel l){close();}
+
+    /** With nobody left on the road the night begins anew, and starts on its own side again. */
+    @GameTest(template="empty",batch="left_right_anew0854",timeoutTicks=4000)
+    public static void whoeverComesBackToANewNightHasNotTakenAWrongWayInIt(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("left_right_anew",P)};
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident")).thenExecute(()->take(f,p[0],0))
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"on to the second fork")).thenExecute(()->f.at(p[0],P,7.5,0,-45.5)).thenIdle(6)
+            .thenExecute(()->{h.assertTrue(road(f).getInt("J")==2&&road(f).getInt("Mode")==LeftRightGame.ROAD,"right at the second fork, the right way");CameBackTests.quits(f,p[0]);})
+            .thenWaitUntil(()->h.assertTrue(!road(f).getBoolean("Run"),"the road is laid again")).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(20)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(road(f).getInt("J")==1&&road(f).getInt("Mode")==LeftRightGame.ROAD&&f.own(p[0],P).getInt("Sacs205")==0&&rel(f,p[0]).distanceTo(FORK)<.1&&said.stream().anyMatch(m->m.contains(AGAIN)),
+                "they stand before the first fork, and have taken no wrong way: mode "+road(f).getInt("Mode")+", "+rel(f,p[0])+", out on the salt "+f.own(p[0],P).getInt("Sacs205")+" times, told "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_anew0854") public static void anewDone(ServerLevel l){close();}
+
+    /** Jubilation's houses stand where the trees of the other nights have a strip of grass before them. */
+    @GameTest(template="empty",batch="left_right_behind0854",timeoutTicks=4000)
+    public static void whoeverQuitBeforeTheTreesIsNotShutInBehindTheHouses(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("left_right_behind",P)};var friend=new ServerPlayer[1];var b=f.base(P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the road is resident"))
+            .thenExecute(()->f.at(p[0],P,-11.5,0,-43.5)).thenIdle(4).thenExecute(()->{h.assertTrue(road(f).getInt("Mode")==LeftRightGame.ROAD&&CameBackTests.home(p[0],P,b),"beside the left branch, by the trees: "+CameBackTests.where(p[0],b));CameBackTests.quits(f,p[0]);})
+            .thenWaitUntil(()->h.assertTrue(!road(f).getBoolean("Run"),"the road is laid again")).thenExecute(()->{friend[0]=NativeTestPlayers.survival(h,"left_right_third");f.players.add(friend[0]);night(f,friend[0],2);})
+            .thenIdle(5).thenExecute(()->{h.assertTrue(road(f).getInt("RunVisit")==3,"a friend's third night");f.at(friend[0],P,.5,0,-6.5);p[0]=CameBackTests.back(f,p[0]);}).thenIdle(40)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(CameBackTests.home(p[0],P,b)&&road(f).getInt("Mode")==LeftRightGame.ROAD,"they are not behind the houses: "+CameBackTests.where(p[0],b)+", told "+said);
+                h.assertTrue(friend[0].position().distanceToSqr(LeftRightRoad.at(b,.5,0,-6.5))<.01,"and the friend is where they were");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_behind0854") public static void behindDone(ServerLevel l){close();}
+
+    /** She goes by who looks at her; and so she did by who stood on the road, where nobody can see her. */
+    @GameTest(template="empty",batch="left_right_look0854",timeoutTicks=4000)
+    public static void whoeverStandsOnTheRoadDoesNotBringHerOnAFriendOnTheSalt(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("left_right_road",P)};var friend=new ServerPlayer[1];var b=f.base(P);
+        h.startSequence().thenExecute(()->{hold(f);night(f,p[0],1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2,"the second night"))
+            .thenExecute(()->{friend[0]=f.player("left_right_on_the_salt",P);f.at(p[0],P,.5,0,-20.5);p[0].setYRot(90);p[0].setXRot(0);}).thenIdle(4)
+            .thenExecute(()->{CameBackTests.quits(f,p[0]);f.at(friend[0],P,-7.5,0,-40.5);friend[0].setYRot(180);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC,"the friend has taken the wrong way"))
+            // Half turned from her: she comes a step at a time.
+            .thenExecute(()->{friend[0].setYRot(180+50);friend[0].setXRot(0);p[0]=CameBackTests.back(f,p[0]);p[0].setYRot(90);p[0].setXRot(0);})
+            .thenIdle(16).thenExecute(()->{h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC&&f.own(friend[0],P).getInt("Lunged205")==0&&f.own(p[0],P).getInt("Lunged205")==0&&rel(f,friend[0]).x>LeftRightRoad.SAC_X0,
+                    "she comes on the friend no faster for somebody on the road: mode "+road(f).getInt("Mode")+", lunged at "+f.own(friend[0],P).getInt("Lunged205")+" and "+f.own(p[0],P).getInt("Lunged205")+" times, the friend "+rel(f,friend[0]));
+                h.assertTrue(rel(f,p[0]).distanceTo(new Vec3(.5,0,-20.5))<.1,"and they stand on the road: "+rel(f,p[0]));CameBackTests.quits(f,friend[0]);})
+            .thenIdle(20).thenExecute(()->h.assertTrue(f.own(p[0],P).getInt("Lunged205")==0&&LiteraryVignettes.inside(p[0],P)&&rel(f,p[0]).distanceTo(new Vec3(.5,0,-20.5))<.1&&road(f).getInt("Mode")==LeftRightGame.ROAD,
+                "and with nobody out on the salt anymore it is only the road: mode "+road(f).getInt("Mode")+", "+rel(f,p[0])+", lunged at "+f.own(p[0],P).getInt("Lunged205")+" times"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_look0854") public static void lookDone(ServerLevel l){close();}
+
+    /** Every spot of the road, on every night: at its first two forks, of which one goes left and one right, with the road closed, and at its end. Only whoever has come back to a branch they would be taken for having chosen is moved although they could walk. */
+    @GameTest(template="empty",batch="left_right_everywhere0854",timeoutTicks=9000)
+    public static void whereverSomebodyQuitsOnTheRoadThereIsAWayHomeOnEveryNight(GameTestHelper h){
+        var f=fixture(h);var p=f.player("left_right_everywhere",P);var b=f.base(P);var box=OutdoorBounds.within(P,b);var states=new java.util.ArrayList<WhereTheyQuit.State>();var now=new net.minecraft.nbt.CompoundTag[1];
+        for(int v=1;v<=4;v++)for(int j:new int[]{1,2,LeftRightGame.JUNCTIONS[v-1]+1}){int visit=v,fork=j,mode=j<=LeftRightGame.JUNCTIONS[v-1]?LeftRightGame.ROAD:v==4?LeftRightGame.END:LeftRightGame.CLOSED;
+            states.add(new WhereTheyQuit.State("night "+v+(mode==LeftRightGame.ROAD?" at fork "+j:mode==LeftRightGame.END?" at the road's end":" with the road closed"),()->{
+                f.at(p,P,.5,0,-2.5);LeftRightRoad.dress(f.out,b,visit,fork,mode==LeftRightGame.CLOSED?LeftRightRoad.CLOSED:mode==LeftRightGame.END?LeftRightRoad.WAGON_END:LeftRightRoad.JUNCTION);
+                var t=new net.minecraft.nbt.CompoundTag();t.putBoolean("Run",true);t.putLong("Base",b.asLong());t.putInt("RunVisit",visit);t.putInt("J",fork);t.putInt("Expect",(LeftRightTexts.firstTurn(visit)+fork-1)%2);t.putInt("Mode",mode);now[0]=t;LiteraryVignettes.shared(f.data(),P,t.copy());},f.chunks::ready));}
+        new WhereTheyQuit(h,p,b,1.8).everywhere(h.startSequence().thenExecute(()->hold(f)),states,()->WhereTheyQuit.floors(OnFoot.from(f.out,box,b.offset(0,0,-2))),()->WhereTheyQuit.ways(OnFoot.from(f.out,box,b.offset(0,0,-2))),
+            LeftRightRoad.at(b,FORK.x,FORK.y,FORK.z),at->now[0].getInt("Mode")==LeftRightGame.ROAD&&(at.z<=LeftRightRoad.WRAP_Z||at.z<=LeftRightRoad.COMMIT_Z&&(at.x<.5?0:1)!=now[0].getInt("Expect")),
+            ()->{LiteraryVignettes.shared(f.data(),P,now[0].copy());LeftRightGame.clearAll();LeftRightGame.tick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(()->true,p.server));}).thenSucceed();
+    }
+    @AfterBatch(batch="left_right_everywhere0854") public static void everywhereDone(ServerLevel l){close();}
 }

@@ -176,17 +176,32 @@ public final class LeftRightGame {
         var l=group.get(0).serverLevel();
         if(!t.getBoolean("Run")||t.getLong("Base")!=b.asLong()){t=start(l,b,own(group.get(0)).getInt("Visit"));}
         t.putInt("Empty",0);
-        if(tick%40==0)for(var p:group){int f=fogFor(t);HousePackets.send(p,new LeftRightFogPayload(f));FOG.put(p.getUUID(),f);}
         // 0.4.852: whoever quit on the salt, or at the bottom of the hole the road fell into, and came back once the road had been laid again: nothing leads off the salt but her, and the hole was filled over them.
-        for(var p:group){var r=rel(p,b);if(!(r.x>=LeftRightRoad.SAC_X0-1&&t.getInt("Mode")!=SAC||r.y<-.5&&t.getInt("Mode")!=END))continue;
-            HousePackets.send(p,new HouseFadePayload(0,10,24));ComingBack.set(p,l,LeftRightRoad.at(b,.5,0,-16.5),180,0);cue(p,"It is the road again, and the fork ahead.");}
+        for(var p:group){
+            // 0.4.854: whoever she sends out stands on the salt for a few ticks more, and the road has been laid again by then: they are on their way out, and have not come back.
+            if(LabyrinthDoors.isBusy(p))continue;
+            int f=fogFor(t);boolean back=!FOG.containsKey(p.getUUID());if(back||tick%40==0){HousePackets.send(p,new LeftRightFogPayload(f));FOG.put(p.getUUID(),f);}
+            if(astray(l,b,t,p,back))toTheFork(l,b,p);}
         switch(t.getInt("Mode")){
             case ROAD->t=roadTick(s,l,b,t,group,tick);
-            case SAC->t=saltTick(s,l,b,t,group);
+            case SAC->{t=saltTick(s,l,b,t,group);if(t!=null&&t.getInt("Mode")==ROAD)roadAgain(l,b,t,group);}
             case END->endTick(l,b,t,tick);
             default->{}
         }
         if(t!=null)road(s,t);
+    }
+    /**
+     * Whether somebody stands where the road as it is now has them shut in. 0.4.854: and whether whoever has only just come back stands behind the fronts of Jubilation's houses or in them, or so far up a branch that the road
+     * would take them for having chosen it: they have turned nowhere yet in a night that began, or went on, without them.
+     */
+    static boolean astray(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p,boolean back){
+        var r=rel(p,b);int mode=t.getInt("Mode");
+        if(r.x>=LeftRightRoad.SAC_X0-1)return mode!=SAC;
+        if(r.y<-.5)return mode!=END;
+        if(!back)return false;
+        // Behind the fronts one is shut in between the two lamps there; past either of them there is a way around the houses' end.
+        if(t.getInt("RunVisit")==3&&(ComingBack.walled(l,p.position())||Math.abs(r.x-.5)>10.5&&r.z<-39.5&&r.z>-47.5))return true;
+        return mode<=SAC&&(r.z<=LeftRightRoad.WRAP_Z||r.z<=LeftRightRoad.COMMIT_Z&&(r.x<.5?0:1)!=t.getInt("Expect")&&!flare(l,b));
     }
     /** Nobody on the road: after five seconds it is set back for the next night. */
     static void emptyTick(MinecraftServer s){
@@ -197,12 +212,27 @@ public final class LeftRightGame {
         if(l==null||!Chunks.here(l,b))return;
         reset(l,b,t);
     }
+    /** Whether the road takes somebody for having chosen the wrong branch: past the line on it, or with a flare burning on the divider as far as where the road carries one on. */
+    private static boolean wrongWay(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p){
+        var r=rel(p,b);int side=r.x<-2.5?0:r.x>2.5?1:-1;if(r.z>LeftRightRoad.COMMIT_Z||side<0||r.x>12.5||side==t.getInt("Expect"))return false;
+        return !flare(l,b)||r.z<=LeftRightRoad.WRAP_Z;
+    }
+    /**
+     * 0.4.854: it is only the road again, for whoever was on it all the while too. Nobody had looked at its branches as long as somebody was out on the salt: whoever had walked down the wrong one meanwhile would be taken for having
+     * chosen it now, and everybody sent out there once more, whoever had just backed out among them. They are before the fork again.
+     */
+    private static void roadAgain(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        for(var p:group){
+            if(LabyrinthDoors.isBusy(p))continue;int f=fogFor(t);if(!Integer.valueOf(f).equals(FOG.put(p.getUUID(),f)))HousePackets.send(p,new LeftRightFogPayload(f));
+            if(wrongWay(l,b,t,p))toTheFork(l,b,p);
+        }
+    }
+    private static void toTheFork(ServerLevel l,BlockPos b,ServerPlayer p){HousePackets.send(p,new HouseFadePayload(0,10,24));ComingBack.set(p,l,LeftRightRoad.at(b,.5,0,-16.5),180,0);cue(p,"It is the road again, and the fork ahead.");}
     static CompoundTag roadTick(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
         int visit=t.getInt("RunVisit");
         for(var p:group){var r=rel(p,b);if(r.z>LeftRightRoad.COMMIT_Z)continue;int side=r.x<-2.5?0:r.x>2.5?1:-1;if(side<0||r.x>12.5)continue;
-            boolean wrong=side!=t.getInt("Expect");
-            if(wrong&&(!flare(l,b)||r.z<=LeftRightRoad.WRAP_Z)){toSalt(s,l,b,t,group);return t;}
-            if(!wrong&&r.z<=LeftRightRoad.WRAP_Z){advance(s,l,b,t,group,side);return t;}
+            if(wrongWay(l,b,t,p)){toSalt(s,l,b,t,group);return t;}
+            if(side==t.getInt("Expect")&&r.z<=LeftRightRoad.WRAP_Z){advance(s,l,b,t,group,side);return t;}
         }
         if(visit==2&&t.getInt("J")==2){
             if(!t.getBoolean("Answered")&&tick%40==0)sound(l,Vec3.atCenterOf(b.offset(LeftRightRoad.PAYPHONE)),LeftRightRegistry.RING.get(),1F,1F);
@@ -237,13 +267,16 @@ public final class LeftRightGame {
     static double look(ServerPlayer p,Vec3 point){var d=point.subtract(p.getEyePosition());double len=d.length();return len<.1?1:p.getLookAngle().dot(d.scale(1/len));}
     /** On the salt: still while anyone holds her in sight; nearer, a step at a time, while nobody quite does; there, the moment someone turns away. */
     static CompoundTag saltTick(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        // 0.4.854: only those who are out there have her before them. Somebody on the road, come in or come back meanwhile, only had to look around, and she was there for everybody; and with the last one gone from the salt it is only the road.
+        var out=group.stream().filter(p->rel(p,b).x>=LeftRightRoad.SAC_X0-1).toList();
+        if(out.isEmpty()){clearMarjorie(l,b,t);t.putInt("Mode",ROAD);return t;}
         var head=head(b,t);boolean held=false;ServerPlayer away=null;
-        for(var p:group){double dot=look(p,head);if(dot>=HELD)held=true;else if(dot<AWAY)away=p;}
-        for(var p:group){var r=rel(p,b);if(r.x>=LeftRightRoad.SAC_X0-1&&r.z>LeftRightRoad.SAC_LINE){if(held){backOut(s,l,b,t,group);return t;}return lunge(s,l,b,t,group,p);}}
+        for(var p:out){double dot=look(p,head);if(dot>=HELD)held=true;else if(dot<AWAY)away=p;}
+        for(var p:out)if(rel(p,b).z>LeftRightRoad.SAC_LINE){if(held){backOut(s,l,b,t,out);return t;}return lunge(s,l,b,t,group,p);}
         if(held){t.putInt("Step",0);return t;}
         if(away!=null)return lunge(s,l,b,t,group,away);
         int step=t.getInt("Step")+2;t.putInt("Step",step);if(step<10)return t;t.putInt("Step",0);
-        ServerPlayer near=null;double best=1e9;for(var p:group){double dd=p.position().distanceToSqr(head.x,p.getY(),head.z);if(dd<best){best=dd;near=p;}}
+        ServerPlayer near=null;double best=1e9;for(var p:out){double dd=p.position().distanceToSqr(head.x,p.getY(),head.z);if(dd<best){best=dd;near=p;}}
         if(near==null)return t;
         int mx=t.getInt("MarjX"),mz=t.getInt("MarjZ");var r=rel(near,b);double dx=r.x-(mx+.5),dz=r.z-(mz+.5);
         if(Math.abs(dz)>=Math.abs(dx))mz+=dz>0?1:-1;else mx+=dx>0?1:-1;

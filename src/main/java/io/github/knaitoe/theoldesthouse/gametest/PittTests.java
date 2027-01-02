@@ -258,6 +258,21 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_ledge") public static void ledgeDone(ServerLevel l){close();}
 
+    /** 0.4.854: the last descent is over for whoever has climbed out by the hatch in it. Whoever had only been along on a friend's had the ladder written down all the same, and their own was over as soon as they were up Brad's rope. */
+    @GameTest(template="empty",batch="pitt_along",timeoutTicks=2400)
+    public static void whoeverWasAlongOnAFriendsLastDescentHasTheirOwnStillBeforeThem(GameTestHelper h){
+        var f=fixture(h);var a=f.player("pitt_along_friend",P);var g=new ServerPlayer[1];var b=f.base(P);Runnable ladder=()->f.at(g[0],P,PittCave.LADDER.getX()+.5,PittCave.MOOR_Y-1,PittCave.LADDER.getZ()+.5),moor=()->f.at(g[0],P,4.5,PittCave.MOOR_Y+1,-10.5);
+        h.startSequence().thenExecute(()->{hold(f);caver(f,a);visit(f,a,3);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==4,"a friend's fourth descent"))
+            .thenExecute(()->{g[0]=f.player("pitt_along",P);caver(f,g[0]);visit(f,g[0],2);h.assertTrue(f.own(g[0],P).getInt("Visit")==3&&set(f).getInt("RunVisit")==4,"the third for whoever is along on it");ladder.run();}).thenIdle(10)
+            .thenExecute(()->{moor.run();}).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(!f.own(g[0],P).getBoolean("Ready"),"it ends nothing for them");f.leave(a);visit(f,g[0],3);h.assertTrue(f.own(g[0],P).getInt("Visit")==4&&set(f).getInt("RunVisit")==4,"then their own fourth");f.at(g[0],P,.5,0,-6.5);}).thenIdle(10)
+            .thenExecute(moor).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(!f.own(g[0],P).getBoolean("Ready"),"up Brad's rope and onto the grass is not out of the cave");ladder.run();}).thenIdle(10)
+            .thenExecute(moor).thenIdle(10)
+            .thenExecute(()->h.assertTrue(f.own(g[0],P).getBoolean("Ready"),"up the ladder in the dark is")).thenSucceed();
+    }
+    @AfterBatch(batch="pitt_along") public static void alongDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="pitt_belay",timeoutTicks=2400)
     public static void aSecondReaderTakesTheBelayAndHaulsAPinnedPartnerOut(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_belay_in",P);var b=f.base(P);int z=-26;int[] t={0};ServerPlayer[] second=new ServerPlayer[1];
@@ -272,4 +287,86 @@ public final class PittTests {
             .thenSucceed();
     }
     @AfterBatch(batch="pitt_belay") public static void belayDone(ServerLevel l){close();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.854: whoever quits in there and comes back
+    private static final String MOVED="opens again over the staging ledge";
+    /** Where somebody quits on a visit of their own that the rock stands otherwise for on a friend's. */
+    private record Spot(String where,int mine,int theirs,double x,double y,double z){}
+    private static final java.util.List<Spot> SPOTS=java.util.List.of(
+        new Spot("at the first chimney's foot, by its south wall",2,3,4.5,-9,-48.3),new Spot("in that corner of it",2,4,3.6,-9,-48.33),
+        new Spot("high on the rusted ladder",4,2,10.5,3.12,-61.51),new Spot("in the hatch itself",4,2,10.5,8.5,-61.5),
+        new Spot("where the round stone is pushed out to",2,3,-2.5,-2,-45.5),new Spot("where the round stone stood",3,2,-4.5,-2,-45.5),
+        new Spot("in the near half of a cut seam",2,1,.5,0,-19.3),new Spot("in the near half of the hole",2,1,.5,0,-34.3));
+    /** Some stayed at the foot of a chimney choked with rubble, or on a ladder between a rusted hatch and a shut cave; some were set up on the moor, over everything, and told nothing. */
+    @GameTest(template="empty",batch="pitt_came_back0854",timeoutTicks=12000)
+    public static void whoeverQuitWhereAFriendsVisitHasTheRockShutIsOnTheStagingLedgeAgain(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("pitt_came_back",P)};var friend=new ServerPlayer[1];var b=f.base(P);var wrong=new java.util.ArrayList<String>();
+        var seq=h.startSequence().thenExecute(()->{hold(f);friend[0]=f.player("pitt_next_descent",P);caver(f,p[0]);caver(f,friend[0]);f.leave(friend[0]);f.leave(p[0]);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the passages are resident"));
+        for(var at:SPOTS)seq=seq.thenWaitUntil(()->h.assertTrue(!set(f).getBoolean("Run"),"nobody is in the passages"))
+            .thenExecute(()->{visit(f,p[0],at.mine-1);h.assertTrue(set(f).getInt("RunVisit")==at.mine,"their own visit: "+set(f).getInt("RunVisit"));}).thenIdle(2)
+            .thenExecute(()->f.at(p[0],P,at.x,at.y,at.z)).thenWaitUntil(()->h.assertTrue(!p[0].isInWall(),"in the Tomb they are laid down"))
+            .thenExecute(()->{h.assertTrue(!p[0].isInWall()&&p[0].position().distanceToSqr(PittCave.at(b,at.x,at.y,at.z))<.01,"they are free "+at.where+": "+CameBackTests.where(p[0],b));CameBackTests.quits(f,p[0]);}).thenIdle(3)
+            .thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);p[0].setNoGravity(true);}).thenIdle(30)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);if(p[0].position().distanceToSqr(PittCave.at(b,at.x,at.y,at.z))>.01||said.stream().anyMatch(m->m.contains(MOVED)))
+                wrong.add("quit "+at.where+" on visit "+at.mine+", and back on it, nothing having been shut, at "+CameBackTests.where(p[0],b)+", told "+said);f.at(p[0],P,at.x,at.y,at.z);CameBackTests.quits(f,p[0]);})
+            .thenWaitUntil(()->h.assertTrue(!set(f).getBoolean("Run"),"with nobody there the passages are put back"))
+            .thenExecute(()->{visit(f,friend[0],at.theirs-1);f.at(friend[0],P,-1.5,0,-4.5);h.assertTrue(set(f).getInt("RunVisit")==at.theirs,"a friend's visit: "+set(f).getInt("RunVisit"));})
+            .thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);boolean home=PittCave.onStaging(p[0].position().subtract(Vec3.atLowerCornerOf(b)))&&CameBackTests.home(p[0],P,b);
+                if(!home||said.stream().filter(m->m.contains(MOVED)).count()!=1)wrong.add("quit "+at.where+" on visit "+at.mine+", back on a friend's visit "+at.theirs+" at "+CameBackTests.where(p[0],b)+", home "+home+", told "+said);
+                h.assertTrue(friend[0].position().distanceToSqr(PittCave.at(b,-1.5,0,-4.5))<.01,"the friend is where they were");f.leave(friend[0]);f.leave(p[0]);});
+        seq.thenExecute(()->h.assertTrue(wrong.isEmpty(),"whoever quit beyond shut rock is on the staging ledge again: "+wrong)).thenSucceed();
+    }
+    @AfterBatch(batch="pitt_came_back0854") public static void cameBackDone(ServerLevel l){close();}
+
+    /** The ladder stands beyond the whole cave, and passes the height of the first chimney, which is choked by then. */
+    @GameTest(template="empty",batch="pitt_ladder0854",timeoutTicks=4000)
+    public static void whoeverQuitOnTheLadderIsOnItStillOnTheirOwnVisit(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("pitt_ladder",P)};var b=f.base(P);
+        h.startSequence().thenExecute(()->{hold(f);caver(f,p[0]);visit(f,p[0],3);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==4,"the fourth visit"))
+            .thenExecute(()->{f.at(p[0],P,10.5,-6,-61.5);CameBackTests.quits(f,p[0]);}).thenWaitUntil(()->h.assertTrue(!set(f).getBoolean("Run"),"the passages are put back"))
+            .thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);p[0].setNoGravity(true);}).thenIdle(40)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(set(f).getInt("RunVisit")==4&&p[0].position().distanceToSqr(PittCave.at(b,10.5,-6,-61.5))<.01&&said.stream().noneMatch(m->m.contains(MOVED)),
+                "with nothing shut behind them they are on the ladder still: "+CameBackTests.where(p[0],b)+", told "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="pitt_ladder0854") public static void ladderDone(ServerLevel l){close();}
+
+    /** Who was caught had been forgotten only at the end of a collapse, and a cave put back in the middle of one has no such end. */
+    @GameTest(template="empty",batch="pitt_caught0854",timeoutTicks=6000)
+    public static void whoeverWasCaughtAndQuitCanStillGetOutAheadOfTheNextCollapse(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("pitt_caught",P)};var b=f.base(P);var track=new BlockPos(-3,-3,-45);
+        h.startSequence().thenExecute(()->{hold(f);caver(f,p[0]);visit(f,p[0],1);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==2,"the second visit"))
+            .thenExecute(()->{for(var a:PittCave.ANCHORS)f.click(p[0],P,a);f.click(p[0],P,track);h.assertTrue(set(f).getInt("Collapse")>0,"the room comes down");f.at(p[0],P,.5,-2,-44.5);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Blackouts207")==1,"it catches them")).thenExecute(()->CameBackTests.quits(f,p[0]))
+            .thenWaitUntil(()->h.assertTrue(!set(f).getBoolean("Run"),"the passages are put back")).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(5)
+            .thenExecute(()->{f.click(p[0],P,track);h.assertTrue(set(f).getInt("RunVisit")==2&&set(f).getInt("Collapse")>0,"and comes down again when they are back");f.at(p[0],P,.5,0,-36.5);})
+            .thenWaitUntil(()->h.assertTrue(set(f).getInt("Collapse")>PittGame.COLLAPSE_DELAY,"the collapse comes")).thenExecute(()->f.at(p[0],P,.5,0,-10.5))
+            .thenWaitUntil(()->h.assertTrue(set(f).getInt("Collapse")==0,"it has run out"))
+            .thenExecute(()->h.assertTrue(f.own(p[0],P).getInt("Blackouts207")==1&&f.own(p[0],P).getBoolean("Escaped207")&&f.own(p[0],P).getInt("Beat")==2,"this time they were out on the ledge ahead of it: "+f.own(p[0],P)))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="pitt_caught0854") public static void caughtDone(ServerLevel l){close();}
+
+    /** Where somebody flat on their stomach gets to, half a cell at a time, up and down whatever they can climb or fall down: the cells of it, all of them cells one gets back from by the way they came, or by Brad's rope. */
+    private static java.util.Set<BlockPos> crawled(ServerLevel l,net.minecraft.world.level.levelgen.structure.BoundingBox box,BlockPos from){
+        record Half(BlockPos at,int up){AABB body(){double y=at.getY()+up*.45+.02;return new AABB(at.getX()+.25,y,at.getZ()+.25,at.getX()+.75,y+.5,at.getZ()+.75);}}
+        var seen=new java.util.HashSet<Half>();var next=new java.util.ArrayDeque<Half>();next.add(new Half(from,0));seen.add(next.peek());var out=new java.util.LinkedHashSet<BlockPos>();
+        while(!next.isEmpty()){var n=next.poll();out.add(n.at);var to=new java.util.ArrayList<>(java.util.List.of(new Half(n.at,1-n.up),new Half(n.up==1?n.at.above():n.at.below(),1-n.up)));for(var d:Direction.Plane.HORIZONTAL)to.add(new Half(n.at.relative(d),n.up));
+            for(var m:to)if(box.isInside(m.at)&&!seen.contains(m)&&l.noCollision(null,n.body().minmax(m.body()))){seen.add(m);next.add(m);}}
+        return out;
+    }
+    /** Every spot of the cave, on every visit: the Tomb with its seams shut, half cut and cut, the round room, both chimneys, the ledges, the ladder and the moor. */
+    @GameTest(template="empty",batch="pitt_everywhere0854",timeoutTicks=9000)
+    public static void whereverSomebodyQuitsInTheCaveThereIsAWayHomeOnEveryVisit(GameTestHelper h){
+        var f=fixture(h);var p=f.player("pitt_everywhere",P);var b=f.base(P);var l=f.out;var states=new java.util.ArrayList<WhereTheyQuit.State>();
+        var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(b.getX()-20,b.getY()-27,b.getZ()-63,b.getX()+20,b.getY()+11,b.getZ()-1);
+        for(int v=1;v<=4;v++)for(int c=0;c<=(v==1?4:0);c+=2){int visit=v,cut=c;
+            states.add(new WhereTheyQuit.State("visit "+v+(cut>0?" with "+cut+" seams cut":""),()->{visit(f,p,visit-1);f.at(p,P,.5,0,-6.5);for(int i=0;i<cut;i++)l.setBlock(b.offset(0,0,PittCave.SEAMS[i]),PittBlock.of(PittBlock.Kind.SEAM,Direction.NORTH,4),net.minecraft.world.level.block.Block.UPDATE_CLIENTS);},
+                ()->f.chunks.ready()&&set(f).getInt("RunVisit")==visit));}
+        new WhereTheyQuit(h,p,b,.6).everywhere(h.startSequence().thenExecute(()->hold(f)),states,()->{var out=new java.util.ArrayList<Vec3>();
+                for(var c:crawled(l,box,b.offset(0,0,-6)))for(double y=0;y<1;y+=.5){var at=Vec3.atBottomCenterOf(c).add(0,y,0);if(l.getBlockState(c).is(net.minecraft.tags.BlockTags.CLIMBABLE)||!l.noCollision(null,new AABB(at.x-.2,at.y-.1,at.z-.2,at.x+.2,at.y,at.z+.2))){out.add(at);break;}}return out;},
+            ()->crawled(l,box,b.offset(0,0,-6)),PittCave.at(b,.5,0,-6.5),at->false,()->{PittGame.clearAll();PittGame.tick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(()->true,p.server));}).thenSucceed();
+    }
+    @AfterBatch(batch="pitt_everywhere0854") public static void everywhereDone(ServerLevel l){close();}
 }

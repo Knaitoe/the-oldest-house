@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -12,11 +13,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -447,4 +450,30 @@ public final class ColdRoomTests {
         .thenIdle(20).thenExecute(()->{h.assertTrue(in(p[0],b,ColdSite.KITCHEN),"and so they are after the server has stopped: "+CameBackTests.where(p[0],b));done();h.succeed();});
     }
     @AfterBatch(batch="cold_room_foot") public static void footDone(ServerLevel l){done();}
+    /** One of the readers reads to the end, says the line and is taken: they are at the foot of the steps. */
+    private static GameTestSequence taken(GameTestHelper h,GameTestSequence seq,LiteraryTests.Fixture f,ServerPlayer[] p){
+        var l=f.level(P);var b=f.base(P);
+        return seq.thenWaitUntil(()->h.assertTrue(ColdRoom.find(l,b,ColdRoom.PRIEST)!=null,"the priest is in the house")).thenExecute(()->{kneel(p[0],l,b,-16.5);f.click(p[0],P,ColdSite.BOOK);}).thenIdle(2).thenExecute(()->toPage(l,b,ColdRite.PAGES,p[0]))
+            .thenExecute(()->p[0].teleportTo(l,b.getX()+1.5,b.getY()+5,b.getZ()-16.5,90,30)).thenIdle(2)
+            .thenExecute(()->{ColdNight.riteNow(l,b);if(Talk.waiting(p[0],ColdEnd.OFFER))Talk.choose(p[0],ColdTexts.KEEP_READING);h.assertTrue(Talk.waiting(p[0],ColdEnd.LAST),"they are asked");Talk.choose(p[0],ColdTexts.TAKE_ME);})
+            .thenIdle(ColdEnd.AT_FOOT+4).thenExecute(()->atTheFoot(h,p[0],b,"taken"));
+    }
+    private static void atTheFoot(GameTestHelper h,ServerPlayer p,BlockPos b,String when){h.assertTrue(p.position().distanceTo(Vec3.atBottomCenterOf(b.offset(ColdSite.FOOT)))<1,when+", they are at the foot of the steps: "+CameBackTests.where(p,b));}
+    /**
+     * 0.4.854: the one taken quits at the foot of the steps, and so does their friend, in the house; the night is let go. The friend is back first, and a new night has begun when the other is back down there: they are brought into the kitchen all the same.
+     * The next time they have gone up the steps before they quit, to right under the window, where nothing leads in either; they are brought in from there too. While the night that took them runs they are left out there as long as it has them there, even when they drop out for a moment.
+     */
+    @GameTest(template="empty",batch="cold_room_steps",timeoutTicks=8000)
+    public static void whoeverQuitOnTheStepsIsBroughtIntoAFriendsNight(GameTestHelper h){
+        var f=place(h);ServerPlayer[] p={f.player("cold_on_the_steps",P),f.player("cold_friend",P)};var l=f.level(P);var b=f.base(P);var wrong=new ArrayList<String>();
+        Runnable both=()->{for(var q:p)CameBackTests.quits(f,q);};Runnable gone=()->h.assertTrue(ColdNight.night(b)==null,"the house stands empty and the night is let go");
+        java.util.function.Consumer<String> in=who->{if(!in(p[0],b,ColdSite.KITCHEN)||!CameBackTests.home(p[0],P,b))wrong.add(who+": "+CameBackTests.where(p[0],b));
+            else h.assertTrue(told(p[0]).stream().filter(ColdTexts.IN_KITCHEN::equals).count()==1,who+", they are told once where they are");};
+        var seq=taken(h,h.startSequence().thenIdle(5),f,p).thenExecute(both).thenWaitUntil(gone).thenExecute(()->p[1]=CameBackTests.back(f,p[1])).thenWaitUntil(()->h.assertTrue(ColdNight.night(b)!=null,"the friend's night")).thenIdle(40)
+            .thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40).thenExecute(()->in.accept("back at the foot of the steps in a friend's night"));
+        seq=taken(h,seq,f,p).thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(20).thenExecute(()->{atTheFoot(h,p[0],b,"back in the night that took them");p[0].setNoGravity(false);});
+        Leap.walk(h,seq,"up the steps",()->new Leap(p[0],b).walk(.5,0,-23.5)).thenExecute(both).thenWaitUntil(gone).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40)
+            .thenExecute(()->{in.accept("back under the window, nobody else there");h.assertTrue(wrong.isEmpty(),"still outside, from where nothing leads into the house: "+wrong);done();h.succeed();});
+    }
+    @AfterBatch(batch="cold_room_steps") public static void stepsDone(ServerLevel l){done();}
 }

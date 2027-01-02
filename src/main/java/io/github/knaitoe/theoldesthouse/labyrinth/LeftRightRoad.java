@@ -34,8 +34,11 @@ public final class LeftRightRoad {
     /** The phone box on the Bluejay cut's right branch, its phone and its key; the chained gate across the left. */
     public static final BlockPos PAYPHONE=new BlockPos(10,0,-43),KEY_HOOK=new BlockPos(9,1,-44);
     public static final int GATE_Z=-37;
-    /** The gate from the woods to the divider. 0.4.826: from -12; there was a gap a reader could walk through at its hinge. */
-    public static final int GATE_W=-12,GATE_E=-3;
+    /**
+     * The gate from the woods to the wood between the branches. 0.4.826: from -12; there was a gap a reader could walk through at its hinge. 0.4.854: to -1, where the trees begin in that row; since they come to a point there
+     * (0.4.839) two steps had been open beside it.
+     */
+    public static final int GATE_W=-12,GATE_E=-1;
     /** Alice's wagon on the approach, its tailgate toward the reader. */
     public static final int WAGON_Z0=-24,WAGON_Z1=-21;
     public static final BlockPos TAILGATE=new BlockPos(0,0,-20);

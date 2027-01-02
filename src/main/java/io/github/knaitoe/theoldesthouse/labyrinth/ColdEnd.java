@@ -155,6 +155,16 @@ public final class ColdEnd {
         else if(k==FADE_BACK)HousePackets.send(p,new HouseFadePayload(10,20,30));
         else if(k>=IN_KITCHEN){put(p,b,KITCHEN,net.minecraft.core.Direction.WEST.toYRot());ColdRoom.cue(p,ColdTexts.IN_KITCHEN);r.home=true;}
     }
+    /**
+     * 0.4.852: nothing leads from the steps into the house. Whoever quit out there and is back in the game on another night is in the kitchen.
+     * 0.4.854: asked of everybody out there each tick, no matter whose night it is or how far up the steps they had come. Only the one taken this night is left there until they are brought in.
+     */
+    static void outside(ServerLevel l,BlockPos b,ColdNight.Night n){
+        for(var p:l.players()){
+            if(!p.isAlive()||p.isSpectator()||!ColdSite.onTheSteps(ColdNight.rel(p,b))||p.getUUID().equals(n.rite.taken)&&!n.rite.home)continue;
+            put(p,b,KITCHEN,net.minecraft.core.Direction.WEST.toYRot());if(!ColdNight.dawn(b))ColdRoom.cue(p,ColdTexts.IN_KITCHEN);
+        }
+    }
 
     static void put(ServerPlayer p,BlockPos b,BlockPos rel,float yaw){
         var at=b.offset(rel);p.teleportTo(p.serverLevel(),at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);p.fallDistance=0;

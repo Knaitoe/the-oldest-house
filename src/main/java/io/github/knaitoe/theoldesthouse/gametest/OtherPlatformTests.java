@@ -22,7 +22,7 @@ import net.neoforged.neoforge.gametest.*;
 
 /**
  * 0.4.808, The Other Platform (docs/OTHER_PLATFORM_0_4_808.md, from docs/design/specs/2026-12-07-three-vignettes-design.md): the
- * station built whole and empty; the train coming in after twenty seconds on a platform, and waiting for anybody on the line; the
+ * station built whole and empty; the train coming in after eight seconds on a platform, and waiting for anybody on the line; the
  * timetable's turns, the lights going out a carriage at a time and coming round again; a fall to the track costing two hearts and never the
  * last; the figure holding the door the reader needs and going through past it; going the long way; two readers split between the
  * platforms, no figure while one stands on the far side, and one holding a door for the other.
@@ -45,7 +45,7 @@ public final class OtherPlatformTests {
         then.apply(h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the station is resident"))
             .thenExecute(()->f.build(P))).thenSucceed();
     }
-    /** The train brought in without the twenty seconds' wait. */
+    /** The train brought in without the eight seconds' wait. */
     private static GameTestSequence trainIn(GameTestHelper h,LiteraryTests.Fixture f,GameTestSequence s){
         return s.thenExecute(()->OtherPlatform.edit(f.in.getServer(),t->t.putInt("Wait",OtherPlatform.WAIT-1)))
             .thenWaitUntil(()->h.assertTrue(OtherPlatform.in(OtherPlatform.world(f.in.getServer())),"the train is in"));
@@ -673,5 +673,30 @@ public final class OtherPlatformTests {
                 .thenIdle(5).thenExecute(()->{for(var r:p)CameBackTests.quits(f,r);}))
             .thenIdle(20).thenExecute(()->{for(int i=0;i<p.length;i++)p[i]=CameBackTests.back(f,p[i]);})
             .thenIdle(200).thenExecute(()->{for(int i=0;i<p.length;i++)h.assertTrue(p[i].isAlive()&&!p[i].isInWall()&&rel(p[i]).y>-.1&&PlatformSite.side(rel(p[i]))!=PlatformSite.ON_TRAIN&&f.level(P).noCollision(p[i]),"back in the game at "+spots[i][0]+" "+spots[i][1]+", they are up on the platform: "+rel(p[i])+", health "+p[i].getHealth()+", in a wall "+p[i].isInWall());}));
+    }
+    /** In by a door that stands open on the platform they are on, and out of it again: no way across, whichever platform it is. */
+    private static GameTestSequence inAndOut(GameTestHelper h,LiteraryTests.Fixture f,GameTestSequence s,ServerPlayer[] p,int who){
+        BlockPos[] door={null};
+        return s.thenWaitUntil(()->{door[0]=null;boolean near=PlatformSite.side(rel(p[who]))==PlatformSite.NEAR;
+                for(var d:PlatformSite.doors())if(d.getZ()==(near?PlatformSite.TRAIN_NEAR:PlatformSite.TRAIN_FAR)&&(near||PlatformSite.ontoPlatform(d))&&open(f,d)&&world(f).getInt("Clock")%OtherPlatform.STEP<60)door[0]=d;
+                h.assertTrue(door[0]!=null,"a door stands open onto their platform");stand(p[who],door[0].getX()+.5,0,near?-4.3:-11.3);})
+            .thenIdle(3).thenExecuteFor(20,()->{boolean near=door[0].getZ()==PlatformSite.TRAIN_NEAR;double z=rel(p[who]).z;Leap.keys(p[who],near?180:0,near?z>-7:z<-9,false);})
+            .thenExecute(()->h.assertTrue(PlatformSite.side(rel(p[who]))==PlatformSite.ON_TRAIN,"in by the door at "+door[0]+": "+rel(p[who])))
+            .thenExecuteFor(20,()->{boolean near=door[0].getZ()==PlatformSite.TRAIN_NEAR;double z=rel(p[who]).z;Leap.keys(p[who],near?0:180,near?z<-4:z>-11.5,false);}).thenIdle(3);
+    }
+    /** 0.4.854: up out of the line they are on the platform they belong to, and not on the nearer one: for whoever had quit past the middle of it that was the other, and a step into a carriage and out again counted for the way across. */
+    @AfterBatch(batch="platform_own_side") public static void ownSideDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="platform_own_side",timeoutTicks=6000)
+    public static void whoeverComesBackUnderTheTrainIsOnThePlatformTheyBelongTo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null,null};String[] who={"whoever came down onto the near platform","whoever came down onto the far one and has fallen out of a train before","whoever is across already"};int[] on={PlatformSite.NEAR,PlatformSite.FAR,PlatformSite.FAR};
+        built(h,f,s->{s=trainIn(h,f,s.thenExecute(()->{for(int i=0;i<3;i++){p[i]=f.player("platform_own_side_"+i,P);h.assertTrue(f.own(p[i],P).getBoolean("Far")==(i==1),"the platform they came down onto");}
+                    stand(f.player("platform_own_side_friend",P),.5,0,-3);
+                    stand(p[0],-1.5,PlatformSite.TRACK,-8.5);stand(p[1],.5,PlatformSite.TRACK,-5.5);stand(p[2],-.9,PlatformSite.TRACK,-5.8);
+                    for(int i=1;i<3;i++){var own=f.own(p[i],P);own.putBoolean("Boarded",true);if(i==2)LiteraryVignettes.ready(p[i],P,own,OtherPlatform.LONG);LiteraryVignettes.save(f.data(),p[i].getUUID(),P,own);}})
+                .thenIdle(5).thenExecute(()->{for(var r:p)CameBackTests.quits(f,r);}))
+            .thenIdle(20).thenExecute(()->{for(int i=0;i<3;i++)p[i]=CameBackTests.back(f,p[i]);}).thenIdle(60);
+            for(int i=0;i<2;i++)s=inAndOut(h,f,s,p,i);
+            return s.thenExecute(()->{for(int i=0;i<3;i++){var own=f.own(p[i],P);
+                h.assertTrue(PlatformSite.side(rel(p[i]))==on[i]&&own.getBoolean("Ready")==(i==2)&&own.getBoolean("Far")==(i==1),who[i]+" is on that side still, and has crossed no train by coming back: "+rel(p[i])+", across "+own.getBoolean("Ready")+" "+own.getString("Outcome")+", began on the far one "+own.getBoolean("Far"));}});});
     }
 }

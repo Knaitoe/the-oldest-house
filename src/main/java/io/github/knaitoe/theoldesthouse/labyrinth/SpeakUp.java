@@ -27,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -139,6 +140,8 @@ public final class SpeakUp {
     }
     /** What a closed and reopened world forgets (the saved cast stays in the room). Fixtures only. */
     public static void forget(){CAST.clear();}
+    /** Nobody who has sat at this table is known to the next world that is opened. */
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){CAST.clear();SAID.clear();}
     @Nullable static LiteraryActor actor(ServerLevel l,UUID reader,int phase){var ids=CAST.get(reader);if(ids==null||!ids.containsKey(phase))return null;var e=l.getEntity(ids.get(phase));return e instanceof LiteraryActor a&&a.isAlive()?a:null;}
     static BlockPos seat(int phase,CompoundTag t){return switch(phase){case JOAN->JOAN_CHAIR;case PAT->PAT_CHAIR;case RUTH->RUTH_CHAIR;case DELL->t.getBoolean("Moved")?null:DELL_CHAIR;default->EMPTY;};}
     static float yaw(BlockPos chair){return chair.getX()<0?-90:chair.getX()>=2?90:0;}
@@ -155,6 +158,8 @@ public final class SpeakUp {
             var kept=actor(l,p.getUUID(),a.phase());
             if(kept==null)ids.put(a.phase(),a.getUUID());else if(kept!=a)a.discard();
         }
+        // 0.4.854: the chairs are everybody's. Where one reader's Dell has dragged his aside, every other Dell stands beside it too, and does not sit in the air where it was.
+        if(!t.getBoolean("Moved")&&l.getBlockState(b.offset(DELL_CHAIR)).isAir())beside(l,b,p,t);
         for(int phase=JOAN;phase<=VOICE;phase++){
             if(actor(l,p.getUUID(),phase)!=null)continue;
             var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
@@ -218,7 +223,8 @@ public final class SpeakUp {
             }
             return;
         }
-        if(stage==ASKED){look(actor(l,p.getUUID(),RUTH),guest);return;}
+        // 0.4.854: her question stands until it is answered. A server that stopped had taken the panel with it, and nobody at the table said another word.
+        if(stage==ASKED){var ruth=actor(l,p.getUUID(),RUTH);look(ruth,guest);if(ruth!=null&&!Talk.waiting(p))talk(p,ruth);return;}
         if(stage==ANSWERED){
             int tick=t.getInt("T2")+1;t.putInt("T2",tick);String answer=t.getString("Answer");
             switch(tick){
@@ -269,6 +275,10 @@ public final class SpeakUp {
     static void moveChair(ServerLevel l,BlockPos b,ServerPlayer p,CompoundTag t){
         set(l,b,DELL_CHAIR,Blocks.AIR.defaultBlockState());set(l,b,DELL_MOVED,chair(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH));
         l.playSound(null,b.offset(DELL_CHAIR),SoundEvents.WOOD_PLACE,net.minecraft.sounds.SoundSource.BLOCKS,.8F,.6F);
+        beside(l,b,p,t);
+    }
+    /** Their Dell on his feet beside the chair that has been dragged aside. */
+    private static void beside(ServerLevel l,BlockPos b,ServerPlayer p,CompoundTag t){
         var dell=actor(l,p.getUUID(),DELL);if(dell!=null){var at=Vec3.atBottomCenterOf(b.offset(DELL_STANDS));dell.moveTo(at.x,at.y,at.z,90,0);dell.setYBodyRot(90);dell.setYHeadRot(90);}
         t.putBoolean("Moved",true);
     }

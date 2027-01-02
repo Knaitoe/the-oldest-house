@@ -161,9 +161,9 @@ public final class DeadAirGame {
         }
     }
     static boolean dxCentre(BlockPos rel){return rel.equals(DeadAirSet.MONITOR);}
-    /** Whether the dial can leave a channel: not while anyone is out in what it made. */
+    /** Whether the dial can leave a channel: not while anyone is out in what it made. 0.4.854: nor while they stand in the way out to it, the drain's mouth or the end room's doorway, which closed on them. */
     static boolean clear(MinecraftServer s,BlockPos b,int channel){
-        for(var q:group(s,b)){var r=rel(q,b);if(channel==MARSH&&(inMarsh(r)||inHall(r)&&r.z<-22))return false;if(channel==STAGE&&inStageRoom(r))return false;}
+        for(var q:group(s,b)){var r=rel(q,b);if(r.y<5&&(channel==MARSH?r.z<-22:channel==STAGE&&r.x>DeadAirSet.HALL_X+.7&&r.z<-20))return false;}
         return true;
     }
     static void retune(ServerLevel l,BlockPos b,CompoundTag t,int channel){
@@ -266,7 +266,9 @@ public final class DeadAirGame {
         var l=group.get(0).serverLevel();
         if(!t.getBoolean("Run")||t.getLong("Base")!=b.asLong())t=start(l,b,t,own(group.get(0)).getInt("Visit"));
         t.putInt("Empty",0);int visit=t.getInt("RunVisit");
-        for(var p:group){boolean first=SENT.add(p.getUUID());if(first)shutOff(l,b,t,p);if(first||tick%40==0)send(p,t);}
+        // 0.4.854: with everybody behind something shut (whoever had turned the dial to static has gone home since) there is nobody left to open it, and they are brought back too.
+        boolean all=tick%20==0;if(all)for(var p:group)all&=!p.isCreative()&&shut(t,rel(p,b));
+        for(var p:group){boolean first=SENT.add(p.getUUID());if(first||all)shutOff(l,b,t,p);if(first||tick%40==0)send(p,t);}
         int dead=t.getInt("Dead");
         if(dead>0){dead-=2;t.putInt("Dead",dead);if(dead==CREEP)for(var p:group)send(p,t);if(dead<=0)feedback(l,b,t);
             for(var p:group)if(tick%4==0)l.sendParticles(p,CYAN,true,p.getX(),p.getY()+1,p.getZ(),2,2,1,2,0);}
@@ -281,11 +283,22 @@ public final class DeadAirGame {
      * the bulkhead, the studio behind the walls, the booth behind its curtain, is in the basement again. Nothing on the far side opened anything, and they stayed there for good.
      */
     static void shutOff(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p){
-        var r=rel(p,b);int channel=t.getInt("Channel"),visit=t.getInt("RunVisit");
-        boolean shut=r.z<=DeadAirSet.CURTAIN_Z&&r.y>=5?visit<4:inMarsh(r)?channel!=MARSH:inStageRoom(r)?channel!=STAGE:inHall(r)?channel==STATIC:Math.abs(r.x)>=7&&r.z<=0&&r.z>DeadAirSet.CURTAIN_Z&&visit<3;
-        if(!shut)return;
+        if(!shut(t,rel(p,b)))return;
         HousePackets.send(p,new HouseFadePayload(0,10,24));ComingBack.set(p,l,DeadAirSet.at(b,.5,0,-2.5),180,0);
         cue(p,"The picture has changed since. You are in the basement again.");
+    }
+    /**
+     * 0.4.854: whether somebody is behind something that is shut, by the cell they stand in, so that every spot of the set is on one side or the other. The zones above are where the tall one walks: they end short of the
+     * walls, of the doorways and of the drain's mouth, and know nothing of the shack's iron door, which every show begins with shut.
+     */
+    static boolean shut(CompoundTag t,Vec3 r){
+        int channel=t.getInt("Channel"),visit=t.getInt("RunVisit");
+        // Up at the curtain and in the booth; in the basement and the studio around it; in the end room and its doorway; in the hallway; in the drain's mouth and on the marsh.
+        if(r.y>=5&&r.z>=DeadAirSet.HALL_Z1)return visit<(r.z<DeadAirSet.CURTAIN_Z+.9?4:3);
+        if(r.z>=DeadAirSet.CURTAIN_Z+1)return visit<3&&(r.x<-6||r.x>=7);
+        if(r.x>=DeadAirSet.HALL_X+1&&r.z>=DeadAirSet.MARSH_Z0)return channel!=STAGE;
+        if(r.z>=DeadAirSet.HALL_Z1)return channel==STATIC;
+        return channel!=MARSH||r.y<4&&r.x>=-3&&r.x<2&&r.z>=-67&&r.z<DeadAirSet.SHACK_DOOR.getZ()+1&&!t.getBoolean("Shack");
     }
     static void percy(ServerLevel l,BlockPos b,List<ServerPlayer> group){
         var head=b.offset(DeadAirSet.PERCY.above());var s=l.getBlockState(head);if(!DeadAirBlock.is(s,DeadAirBlock.Kind.PERCY))return;

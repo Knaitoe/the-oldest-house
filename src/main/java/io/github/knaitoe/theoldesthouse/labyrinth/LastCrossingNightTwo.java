@@ -399,19 +399,31 @@ public final class LastCrossingNightTwo {
     }
     /**
      * 0.4.852: the passage under the cable house and the two branches are full to the roof, and only the turned go into them; when the night lets go of them, or they come back into the game down there on another day, they are up beside the hatch or the grate they went in by. And
-     * the old gallery is shut, and the chamber behind it full, until the crew opens them on the third day: whoever quit in there and comes back to a station set back since is up the stair.
+     * whoever quit beyond a way this crew has not opened yet, and comes back to a station set back since, is on the near side of it. 0.4.854: the ramp's branch too when it has run dry, which it does with the station set back: its grates let nobody else out.
      */
     static void outOfTheWater(ServerLevel l,Run r,List<ServerPlayer> here){
         for(var p:here){
             if(p.isSpectator()||!p.isAlive()||turned(r,p))continue;var q=LastCrossing.rel(p.position(),r.base);if(q.y>-1.2)continue;
             Vec3 to=q.y>-8.5&&q.x>=LastCrossingSite.SPUR_W&&q.x<LastCrossingSite.SPUR_E+1&&q.z>=LastCrossingSite.SLUICE_Z&&q.z<LastCrossingSite.SPUR_Z+1?LastCrossingSite.ABOVE_FLOOR
                 :q.y>-8.5&&q.x>=44&&q.x<52&&q.z>=-65&&q.z<LastCrossingSite.SLUICE_Z?LastCrossingSite.ABOVE_HATCH
-                :q.y>-7.5&&q.y<-5&&q.x>=LastCrossingSite.RAMP_BRANCH_W&&q.x<LastCrossingSite.RAMP_BRANCH_E+2&&q.z>=LastCrossingSite.RAMP_BRANCH_Z&&q.z<LastCrossingSite.RAMP_BRANCH_Z+1&&l.getFluidState(p.blockPosition()).is(net.minecraft.tags.FluidTags.WATER)?LastCrossingSite.PIT_SIDE
-                :r.dayNo<3&&(LastCrossingSite.inGallery(q)||LastCrossingNightThree.inChamber(q))?LastCrossingSite.FLOOD_OUT:null;
+                :q.y>-7.5&&q.y<-5&&q.x>=LastCrossingSite.RAMP_BRANCH_W&&q.x<LastCrossingSite.RAMP_BRANCH_E+2&&q.z>=LastCrossingSite.RAMP_BRANCH_Z&&q.z<LastCrossingSite.RAMP_BRANCH_Z+1?LastCrossingSite.PIT_SIDE
+                :shutOff(l,r,q);
             if(to==null)continue;
             ComingBack.set(p,l,LastCrossing.world(r.base,to),p.getYRot(),p.getXRot());p.setAirSupply(p.getMaxAirSupply());
             if(to==LastCrossingSite.FLOOD_OUT)LastCrossing.cue(p,LastCrossingTexts.GALLERY_OUT);
+            else if(to==LastCrossingSite.GATE_SIDE||to==LastCrossingSite.HEAP_SIDE)LastCrossing.cue(p,LastCrossingTexts.SHUT_BEHIND);
         }
+    }
+    /**
+     * 0.4.854: the near side of the rusted door, the feed gate or the heaps for somebody who is beyond one of them while it still stands; null for everybody else. This crew's own work says so, and not the number of the day: on its third day the gallery is shut until they have
+     * shoved the door open, and the chamber is full until they have drained it that night. The head of the stair, right behind the door, is as shut as the gallery.
+     */
+    private static @Nullable Vec3 shutOff(ServerLevel l,Run r,Vec3 q){
+        boolean chamber=LastCrossingNightThree.inChamber(q);
+        if(!r.dayThree.doorOpen)return chamber||LastCrossingSite.inGallery(q)||q.y>-12&&q.y<-4&&q.x>=24&&q.x<30&&q.z<=-54&&q.z>-55?LastCrossingSite.FLOOD_OUT:null;
+        if(chamber)return r.night3.drained?null:LastCrossingSite.GATE_SIDE;
+        if(q.y>-12&&q.y<-8&&q.x>=32&&q.x<35&&q.z<=-42)for(var d:LastCrossingSite.DEBRIS)if(q.z>d.getZ()&&CrossingBlock.is(l.getBlockState(r.base.offset(d)),Kind.DEBRIS))return LastCrossingSite.HEAP_SIDE;
+        return null;
     }
     /** The hatch at night: a turned reader goes down through it and comes back up it; to anyone else it lifts an inch on black water. */
     static boolean hatch(ServerPlayer p){

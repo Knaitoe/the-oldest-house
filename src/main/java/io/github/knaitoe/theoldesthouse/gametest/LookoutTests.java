@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -265,14 +266,15 @@ public final class LookoutTests {
     @GameTest(template="empty",batch="lookout_own",timeoutTicks=2400)
     public static void whoeverIsLeftInTheTowerComesToANightOfTheirOwn(GameTestHelper h){
         var f=fixture(h);var done=reader(f,"lookout_done",4);var own=f.own(done,P);own.putInt("Beat",4);own.putBoolean("Ready",true);own.putBoolean("Completed",true);LiteraryVignettes.save(f.data(),done.getUUID(),P,own);
-        var third=new ServerPlayer[1];
+        var third=new ServerPlayer[1];var early=new ServerPlayer[1];var crank=LookoutRegistry.CRANK_ITEM.get();
         h.startSequence()
             .thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")<0,"somebody who has kept all four has no night to come"))
             .thenExecute(()->third[0]=reader(f,"lookout_third",3)).thenIdle(45)
             .thenExecute(()->h.assertTrue(tower(f).getInt("Night")==3&&wall(f,0)==LookoutBlock.Kind.TORN,"the next to come up has, and it begins at once: it is their third")).thenIdle(1)
-            .thenExecute(()->{reader(f,"lookout_early",1);f.leave(third[0]);}).thenIdle(60)
+            .thenExecute(()->{early[0]=reader(f,"lookout_early",1);f.leave(third[0]);}).thenIdle(310).thenExecute(()->{use(early[0],LookoutTower.CRANK_HOOK);h.assertTrue(carried(early[0],crank)==1,"the one who is left takes the crank down");}).thenIdle(50)
             .thenExecute(()->{var t=tower(f);h.assertTrue(t.getInt("Night")==3,"somebody who has only stepped out finds their night as it was");t.putInt("Unkept",LookoutNight.UNKEPT);tower(f,t);}).thenIdle(1)
             .thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")==1&&wall(f,0)==LookoutBlock.Kind.PANE&&piles(f)==0,"when they stay away it is the first night of the one who is left, in a tower put in order"))
+            .thenExecute(()->h.assertTrue(carried(early[0],crank)==0&&stage(f,LookoutTower.CRANK_HOOK)==0,"its crank on its hook, and nowhere else: "+carried(early[0],crank)))
             .thenSucceed();
     }
     @AfterBatch(batch="lookout_own") public static void ownDone(ServerLevel l){close();}
@@ -330,4 +332,48 @@ public final class LookoutTests {
         }
         seq.thenSucceed();
     }
+    /** 0.4.854: what lies by the stove again after a friend has gone off with it lies there over whatever somebody has strung or drawn on those boards since. */
+    @GameTest(template="empty",batch="lookout_tarps_string",timeoutTicks=3000)
+    public static void theTarpsLieByTheStoveAgainOverAStringAndAChalkMark(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var gone=reader(f,"lookout_string_gone",3);var stays=reader(f,"lookout_string_stays",3);var tarp=LookoutRegistry.TARP_ITEM.get();
+        var one=LookoutTower.TARPS.get(0);var two=LookoutTower.TARPS.get(1);int[] n={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")==3&&tower(f).getBoolean("Started")&&piles(f)==2,"the third night begins, with two tarps folded by the stove"))
+            .thenExecute(()->{for(var at:LookoutTower.TARPS)use(gone,at);h.assertTrue(carried(gone,tarp)==2&&piles(f)==0,"a friend picks up both");
+                stays.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));f.at(stays,P,one.getX()-.5,one.getY(),one.getZ()+.5);stays.setOnGround(true);NavigationAids.toggle(stays);})
+            .thenExecuteFor(40,()->Leap.keys(stays,-90,n[0]++<30,false))
+            .thenExecute(()->{NavigationAids.toggle(stays);stays.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);f.out.setBlock(b.offset(two),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+                h.assertTrue(f.out.getBlockState(b.offset(one)).is(HouseBlocks.TRAIL_LINE.get())&&NavigationAids.placeChalk(f.out,b.offset(two),Direction.UP,Direction.NORTH),
+                    "whoever stays walks over the one spot with their string tied and draws on the other: "+f.out.getBlockState(b.offset(one))+", "+f.out.getBlockState(b.offset(two)));CameBackTests.quits(f,gone);})
+            .thenIdle(60).thenExecute(()->{h.assertTrue(piles(f)==2,"the friend has quit with both, and both lie by the stove again: "+f.out.getBlockState(b.offset(one))+", "+f.out.getBlockState(b.offset(two)));
+                for(var at:LookoutTower.TARPS)use(stays,at);h.assertTrue(carried(stays,tarp)==2,"and can be taken: "+carried(stays,tarp));}).thenSucceed();
+    }
+    @AfterBatch(batch="lookout_tarps_string") public static void tarpsStringDone(ServerLevel l){close();}
+
+    /** 0.4.854: who quits with the crank or the tarps in their pack comes back with them, and the tower has laid others out since. A night that waits for the crank to be taken from its hook had waited on beside a diesel that ran. */
+    @GameTest(template="empty",batch="lookout_back_crank",timeoutTicks=3000)
+    public static void whoeverComesBackWithTheCrankHasTheNightStillToKeep(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={reader(f,"lookout_back_crank",2)};var b=f.base(P);var crank=LookoutRegistry.CRANK_ITEM.get();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")==2&&tower(f).getInt("Step")==1,"the second night begins"))
+            .thenExecute(()->{use(p[0],LookoutTower.CRANK_HOOK);h.assertTrue(carried(p[0],crank)==1,"they take the crank down from its hook");}).thenIdle(10).thenExecute(()->CameBackTests.quits(f,p[0]))
+            .thenIdle(40).thenExecute(()->{p[0]=CameBackTests.back(f,p[0]);h.assertTrue(carried(p[0],crank)==1,"who quits with it in their pack has it there when they come back");})
+            .thenIdle(60).thenExecute(()->{h.assertTrue(tower(f).getInt("Night")==2&&!tower(f).getBoolean("Power"),"it is their second night, and it is dark");
+                if(carried(p[0],crank)==0)use(p[0],LookoutTower.CRANK_HOOK);h.assertTrue(carried(p[0],crank)==1,"there is a crank to be had");take(p[0],slot(p[0],crank));
+                var g=b.offset(LookoutTower.GENERATOR);p[0].moveTo(g.getX()+2.5,g.getY(),g.getZ()+.5,90,30);p[0].setDeltaMovement(Vec3.ZERO);
+                for(int i=0;i<=LookoutNight.TURNS;i++)use(p[0],LookoutTower.GENERATOR);h.assertTrue(tower(f).getBoolean("Power"),"the diesel catches");
+                var at=b.offset(LookoutTower.FINDER);p[0].moveTo(at.getX()+1.7,at.getY(),at.getZ()+.5,0,60);p[0].setDeltaMovement(Vec3.ZERO);})
+            .thenIdle(60).thenExecute(()->h.assertTrue(f.own(p[0],P).getBoolean("Powered202")&&carried(p[0],crank)==1&&stage(f,LookoutTower.CRANK_HOOK)==1,
+                "back in the warm cab the night is done, with the one crank there is: step "+tower(f).getInt("Step")+", in the pack "+carried(p[0],crank)+", on the hook "+(1-stage(f,LookoutTower.CRANK_HOOK)))).thenSucceed();
+    }
+    @AfterBatch(batch="lookout_back_crank") public static void backCrankDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="lookout_back_tarps",timeoutTicks=3000)
+    public static void whoeverComesBackWithTheTarpsBringsNoThird(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={reader(f,"lookout_back_tarps",3)};var stays=reader(f,"lookout_back_friend",3);var tarp=LookoutRegistry.TARP_ITEM.get();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(tower(f).getInt("Night")==3&&tower(f).getBoolean("Started")&&piles(f)==2,"the third night begins, with two tarps folded by the stove"))
+            .thenExecute(()->{for(var at:LookoutTower.TARPS)use(p[0],at);h.assertTrue(carried(p[0],tarp)==2&&piles(f)==0,"one of them picks up both");CameBackTests.quits(f,p[0]);})
+            .thenWaitUntil(()->h.assertTrue(piles(f)==2,"both lie by the stove again")).thenIdle(300)
+            .thenExecute(()->{use(stays,LookoutTower.TARPS.get(0));take(stays,slot(stays,tarp));use(stays,LookoutTower.cord(0,LookoutTower.CZ));h.assertTrue(wall(f,0)==LookoutBlock.Kind.TARP,"the friend lashes one over the north frame");use(stays,LookoutTower.TARPS.get(1));p[0]=CameBackTests.back(f,p[0]);})
+            .thenIdle(60).thenExecute(()->h.assertTrue(wall(f,0)==LookoutBlock.Kind.TARP&&carried(stays,tarp)==1&&carried(p[0],tarp)==0&&piles(f)==0,
+                "there are two, and there are not three: one on the frame, with the friend "+carried(stays,tarp)+", with whoever is back "+carried(p[0],tarp)+", by the stove "+piles(f))).thenSucceed();
+    }
+    @AfterBatch(batch="lookout_back_tarps") public static void backTarpsDone(ServerLevel l){close();}
 }

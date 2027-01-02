@@ -81,6 +81,9 @@ public final class PlaceForYouOlder {
     static void tick(ServerLevel l,PlaceForYou.House h,ServerPlayer p,CompoundTag own,Vec3 r){
         int stage=own.getInt("OlderStage");String who=own.getString("OlderGuide");
         if(stage==1&&onLanding(r)&&!Talk.waiting(p)){own.putInt("OlderStage",2);PlaceForYou.save(p,own);tour(p,h,who,own);return;}
+        // 0.4.854: what kind of something is still to be said. Whoever had left the game with that question open is asked it again here.
+        if(stage==3&&own.getString("OlderSaid").equals("close")&&own.getString("Bond").isEmpty()&&onLanding(r)&&!Talk.waiting(p)){
+            Talk.begin(p,"older",who);PlaceForYou.line(p,h,who,"All right. Something of our own. Starting tonight.");PlaceForYouBond.ask(p,h,who);return;}
         // The claim, now and then, while the picture hangs and the reader is near it.
         if(stage==3&&own.getString("Portrait").equals("hung")&&h.tick%200==0&&!Talk.waiting(p)&&onLanding(r)){
             var a=PlaceForYou.actor(l,h,who);var claims=claims(own);if(a!=null&&a.distanceToSqr(p)<64)PlaceForYou.above(h,a,claims[(int)(h.tick/200%claims.length)]);
@@ -183,6 +186,8 @@ public final class PlaceForYouOlder {
     }
     /** The back room's door shuts again once the box has the picture and nobody is looking at the door. */
     static void after(ServerLevel l,PlaceForYou.House h,ServerPlayer p,CompoundTag own,Vec3 r){
+        // 0.4.854: their answer on the landing is not to come anymore, the question having gone with the game they left. The pictures are shown again, the next time they are up there.
+        if(own.getInt("OlderStage")==2&&!Talk.waiting(p,"older")){own.putInt("OlderStage",1);PlaceForYou.save(p,own);}
         if(own.getInt("OlderStage")==5&&PlaceForYouSite.storeDoorOpen(l,h.base)&&r.x>-2.9&&!PlaceForYou.looking(p,h.base,STORE_DOOR,24))PlaceForYouSite.storeDoor(l,h.base,false);
     }
 

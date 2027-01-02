@@ -39,6 +39,8 @@ public final class ColdSite {
     public static final List<Area> AREAS=List.of(HALL,PASSAGE,WELL,KITCHEN,LANDING,BEDROOM);
     public static boolean inside(Vec3 r){for(var a:AREAS)if(a.contains(r))return true;return false;}
     public static boolean inBedroom(Vec3 r){return BEDROOM.contains(r);}
+    /** 0.4.854: outside, north of the house: on the steps, at their foot or right under the window. */
+    static boolean onTheSteps(Vec3 r){return r.x>WEST&&r.x<EAST+1&&r.y>BOTTOM&&r.y<TOP+1&&r.z>NORTH&&r.z<HOUSE_NORTH;}
     /** The openings between areas, a block thick: the kitchen door off the passage, the bedroom door off the landing. */
     static final int[][] DOORWAYS={{-3,0,-6,-3,1,-6},{-1,5,-13,-1,6,-13}};
     /** The window over the radiator: two panes wide, two high, in the bedroom's north wall. */

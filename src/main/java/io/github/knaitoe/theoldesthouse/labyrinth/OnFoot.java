@@ -48,6 +48,11 @@ public final class OnFoot {
     static int steps(BlockGetter level,BoundingBox within,Predicate<BlockPos> shut,Predicate<Spot> wanted,int most,BlockPos... cells){
         var ways=new OnFoot(level,within,shut);var at=ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cells);return at!=null&&wanted.test(at)?ways.steps(at):-1;
     }
+    /** 0.4.854: the spots somebody who stands in one of these cells goes by to one that is wanted, that one first and where they stand last; none if they do not get to one. */
+    static List<Spot> way(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,BlockPos... cells){
+        var ways=new OnFoot(level,within,at->false);var out=new ArrayList<Spot>();var at=ways.walk(wanted,cells);
+        while(at!=null){out.add(at);var before=ways.from.get(at);at=before.equals(at)?null:before;}return out;
+    }
     /** Whether whoever stands in this cell is shut in: they get to no more than {@code most} spots, and none of those is wanted. */
     static boolean shutIn(BlockGetter level,BoundingBox within,Predicate<Spot> wanted,int most,BlockPos cell){
         var ways=new OnFoot(level,within,at->false);return ways.walk(spot->wanted.test(spot)||ways.from.size()>most,cell)==null&&!ways.from.isEmpty();

@@ -146,7 +146,7 @@ public final class WaxShift {
             var b=BlockPos.of(s);var n=NIGHTS.get(s);
             var readers=new ArrayList<ServerPlayer>();var shift=new ArrayList<ServerPlayer>();
             for(var p:l.players())if(p.isAlive()&&!p.isSpectator()&&b.equals(WaxNight.site(p))){readers.add(p);if(n.punched.contains(p.getUUID()))shift.add(p);}
-            if(readers.isEmpty()){if(++n.empty>=EMPTY||!Waxworks.SITES.contains(s))reset(l,b);continue;}
+            if(readers.isEmpty()){if(++n.empty>=EMPTY||n.over)reset(l,b);continue;}
             n.empty=0;
             if(n.over||shift.isEmpty())continue;
             n.t++;
@@ -304,14 +304,16 @@ public final class WaxShift {
     static void screens(ServerLevel l,BlockPos b,int stage){
         for(var m:WaxSite.MONITORS){var at=b.offset(m);var st=l.getBlockState(at);if(WaxBlock.is(st,WaxBlock.Kind.MONITOR)&&st.getValue(WaxBlock.STAGE)!=stage)l.setBlock(at,st.setValue(WaxBlock.STAGE,stage),Block.UPDATE_CLIENTS);}
     }
+    /** No night: the screens on, the office clock at eight minutes to. 0.4.854: looked to while somebody is there as well. A server that stops forgets its night, and had left the clock at the hour it had come to and the screens dark. */
+    static void rest(ServerLevel l,BlockPos b){
+        var row=WaxSite.MONITORS;if(!Chunks.here(l,b.offset(row[0]))||!Chunks.here(l,b.offset(row[row.length-1])))return;
+        screens(l,b,1);var at=b.offset(WaxSite.CLOCK);var st=l.getBlockState(at);if(WaxBlock.is(st,WaxBlock.Kind.CLOCK)&&st.getValue(WaxBlock.STAGE)!=0)l.setBlock(at,st.setValue(WaxBlock.STAGE,0),Block.UPDATE_CLIENTS);
+    }
     /** The museum empty: the night is forgotten, the figures go back, the screens come on, the clock goes back to eight minutes to. */
     public static void forget(ServerLevel l,BlockPos b){reset(l,b);}
     static void reset(ServerLevel l,BlockPos b){
         var n=NIGHTS.remove(b.asLong());if(n==null)return;
-        if(Chunks.here(l,b.offset(WaxSite.CLOCK))){
-            screens(l,b,1);
-            var at=b.offset(WaxSite.CLOCK);var st=l.getBlockState(at);if(WaxBlock.is(st,WaxBlock.Kind.CLOCK))l.setBlock(at,st.setValue(WaxBlock.STAGE,0),Block.UPDATE_CLIENTS);
-        }
+        rest(l,b);
         for(var i:n.irregular){WaxNight.unturn(b,i.who);var a=Waxworks.find(l,b,i.who);if(a!=null)Waxworks.stand(a,b,WaxSite.FIGURES.get(i.who),0);}
     }
 }

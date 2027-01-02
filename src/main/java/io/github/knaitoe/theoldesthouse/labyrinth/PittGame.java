@@ -117,6 +117,7 @@ public final class PittGame {
         var t=set(p.server);var others=group(p.server,b);others.remove(p);
         if(!t.getBoolean("Run")||others.isEmpty()||t.getLong("Base")!=b.asLong())t=start(p.serverLevel(),b,t,own.getInt("Visit"));
         set(p.server,t);send(p,t);
+        own.remove("Hatch207"); // 0.4.854: out by the hatch in this descent, not once in another: whoever had been along on a friend's last one was done with their own as soon as they stood on the grass
         int visit=own.getInt("Visit");
         // 0.4.826: the seams are cut and the bolts set as the visit it was made ready for has them, and Brad with them.
         if(t.getInt("RunVisit")!=visit)cue(p,"The others are already on the rope. It is their descent, and you are on the end of it.");
@@ -127,6 +128,7 @@ public final class PittGame {
     }
     static CompoundTag start(ServerLevel l,BlockPos b,CompoundTag old,int visit){
         visit=Math.max(1,Math.min(4,visit));PittCave.visit(l,b,visit);
+        DEEP.clear();CAUGHT.clear(); // 0.4.854: a collapse that nobody stayed for has no end, and whoever it had caught counted as caught in the next one too, wherever they stood
         var t=new CompoundTag();t.putBoolean("Run",true);t.putLong("Base",b.asLong());t.putInt("RunVisit",visit);t.putInt("Draft",0);t.putInt("CrawlerZ",-26);t.putInt("EyeZ",0);
         t.putBoolean("Awake",visit>=2&&visit<=3);return t;
     }
@@ -297,12 +299,14 @@ public final class PittGame {
     }
     /**
      * 0.4.852: the cave stands as somebody else's visit has it, or was laid for another since this reader was last in the game. Whoever comes back beyond something that visit has shut,
-     * a whole seam, the hole, the alcove's rock or the rubble in the first chimney, or inside it, is on the staging ledge again. A visit of their own is laid as they left it, with nothing shut that they could have got beyond.
+     * a whole seam, the hole, the alcove's rock or the rubble in the first chimney, or inside it, is on the staging ledge again. A visit of their own is laid as they left it, with nothing shut that they could have got beyond, but for the first one: its seams are whole again.
+     * 0.4.854: by the cell they stand in, and each part by its own bounds. The foot of the first chimney reaches a block further south than its rope, the shaft of the rusted ladder passes it by beyond the void, all the way
+     * up to the hatch, and the round stone may have been pushed out to where they stood.
      */
     static void shutOff(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p){
-        int run=t.getInt("RunVisit");var r=rel(p,b);if(PittCave.onMoor(r)||PittCave.onStaging(r))return;
-        boolean first=r.y<PittCave.ROOM_Y-.6&&r.y>-10.5&&r.x>-1.5&&r.z<-48.5,shut=run>=3?first:run==2?r.x<-5||r.y<PittCave.ROOM_Y-.6&&!first:r.z<PittCave.HOLE.getZ()+.5;
-        for(int z:PittCave.SEAMS){var s=l.getBlockState(b.offset(0,0,z));if(r.z<z+.5&&PittBlock.is(s,PittBlock.Kind.SEAM)&&s.getValue(PittBlock.STAGE)<4)shut=true;}
+        int run=t.getInt("RunVisit");var r=rel(p,b);if(r.y>=PittCave.MOOR_Y+.99||PittCave.onStaging(r))return;
+        boolean first=r.y<PittCave.ROOM_Y-.6&&r.y>-10.5&&r.z<-48&&r.z>=-51,shut=run>=3?first||ComingBack.walled(l,p.position()):run==2?r.x<PittCave.WHEEL_X+1||r.z<-51||r.y<PittCave.ROOM_Y-.6&&!first:r.z<PittCave.HOLE.getZ()+1;
+        for(int z:PittCave.SEAMS){var s=l.getBlockState(b.offset(0,0,z));if(r.z<z+1&&PittBlock.is(s,PittBlock.Kind.SEAM)&&s.getValue(PittBlock.STAGE)<4)shut=true;}
         if(!shut)return;
         HousePackets.send(p,new HouseFadePayload(0,20,30));ComingBack.set(p,l,PittCave.at(b,.5,0,-6.5),180,0);
         cue(p,"The dark closes, and opens again over the staging ledge. The rock has moved since you were last down there.");

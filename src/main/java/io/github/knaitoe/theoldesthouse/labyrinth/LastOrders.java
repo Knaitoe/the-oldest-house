@@ -117,8 +117,6 @@ public final class LastOrders {
         }
     }
     private static final Map<Long,Scene> SCENES=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return SCENES.containsKey(b.asLong());}
     /** Each reader's ending, as it plays out: the feast, or the evening taken. */
     private static final Map<UUID,Integer> FEASTS=new HashMap<>(),TAKEN=new HashMap<>();
     public static void clearAll(){SCENES.clear();FEASTS.clear();TAKEN.clear();}
@@ -186,7 +184,7 @@ public final class LastOrders {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;SCENES.computeIfAbsent(b.asLong(),k->new Scene(b));
         own.putInt("Visits",own.getInt("Visits")+1);own.putInt("VisitGlasses",0);
-        cue(p,own.getInt("Visits")>1?LastOrdersTexts.AGAIN:LastOrdersTexts.ARRIVE);
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,own.getInt("Visits")>1?LastOrdersTexts.AGAIN:LastOrdersTexts.ARRIVE);
     }
 
     // ------------------------------------------------------------------------------------------------ the bar's clock

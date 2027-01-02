@@ -74,8 +74,6 @@ public final class MarshSupper {
         Supper(BlockPos b){base=b;}
     }
     private static final Map<Long,Supper> SUPPERS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return SUPPERS.containsKey(b.asLong());}
     /** Readers walking away through the maze, and when they turned their backs on the house: the windows go out behind them. */
     private static final Map<UUID,Long> LEAVING=new HashMap<>();
     public static void clearAll(){SUPPERS.clear();LEAVING.clear();WITH.clear();CLAPPER.clear();}
@@ -203,7 +201,7 @@ public final class MarshSupper {
         var age=HouseRead.value(d,p.getUUID(),HouseRead.Trait.AGE,false);own.putString("SupperDrink",age.equals("ANALOG")||age.equals("TRANSITIONAL")?"tea":"milk");
         var home=HouseRead.value(d,p.getUUID(),HouseRead.Trait.HOME,true);if(!home.isEmpty())own.putString("SupperHome",home);
         if(home.equals("HAVEN")&&own.getInt("Visit")>=2)own.putBoolean("PlaceKept",true);
-        cue(p,s.stage>=OVER?"The corn is quiet. The farmhouse is dark but for the windows upstairs.":"Corn, cut into paths. Over it, a long way off, a farmhouse's upstairs windows are lit.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,s.stage>=OVER?"The corn is quiet. The farmhouse is dark but for the windows upstairs.":"Corn, cut into paths. Over it, a long way off, a farmhouse's upstairs windows are lit.");
     }
 
     // ------------------------------------------------------------------------------------------------ the supper's clock

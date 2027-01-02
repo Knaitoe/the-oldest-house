@@ -60,7 +60,7 @@ That does for walls. A sealed room is not a wall, and each of these had to be to
 | [The Last Crossing](LAST_CROSSING_0_4_351.md) | In the full passages under the cable house, and in the old gallery once the station had been set back: up beside the way they went in by. |
 | [The Cold Room](COLD_ROOM_0_4_757.md) | At the foot of the steps outside, from where nothing leads up: brought into the kitchen. |
 | [Fallow](FALLOW_0_4_684.md) | In a crater that has been filled, or in the shaft under a pad's lid: on open ground. The fence round a pad could be jumped, and cannot any more. |
-| [Last Seen](LAST_SEEN_0_4_671.md) | In the playground when the city's fence goes up: outside it, by the old gap in the hedge. |
+| [Last Seen](LAST_SEEN_0_4_671.md) | In the playground when the city's fence goes up: outside it, by the old gap in the playground's own low fence. |
 | [Pinehook](PINEHOOK_0_4_368.md) | In Len's boathouse: in front of its door. |
 | [The Kept](THE_KEPT_0_4_410.md) | In a captive's cell, behind them: in the hall before it. |
 | [The Other Platform](OTHER_PLATFORM_0_4_808.md) | On the line, under a train that has come in since: up on the platform. |

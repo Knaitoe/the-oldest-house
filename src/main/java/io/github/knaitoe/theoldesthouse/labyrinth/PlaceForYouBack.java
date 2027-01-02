@@ -235,10 +235,11 @@ public final class PlaceForYouBack {
         if(who.equals("Mara")){
             if(own.getInt("Chapter")!=PlaceForYou.SINK)return false;
             if(own.getString("Quiet").equals("open")&&!own.getBoolean("ToldOpen")){told(p,h);return true;}
-            if(!own.getBoolean("BackMaraAsked")&&!open(own)){PlaceForYou.edit(p,o->o.putBoolean("BackMaraAsked",true));key(p,h);return true;}
+            // 0.4.854: each of these two once, and that is once they have been answered: whoever left the game with one of them open is asked again.
+            if(!own.getBoolean("BackMaraSaid")&&!open(own)){key(p,h);return true;}
             return false;
         }
-        if(who.equals("Alex")&&!own.getBoolean("WindowAsked")&&!open(own)){PlaceForYou.edit(p,o->o.putBoolean("WindowAsked",true));window(p,h);return true;}
+        if(who.equals("Alex")&&!own.getBoolean("WindowSaid")&&!open(own)){window(p,h);return true;}
         return false;
     }
     /** Mara, at the sink, asked about the back door. */
@@ -248,14 +249,15 @@ public final class PlaceForYouBack {
         Talk.ask(p,Talk.reply("Is there a key for it?",q->{PlaceForYou.line(q,h,"Mara","What for?");
                 Talk.ask(q,Talk.reply("Kit wants to go out that way.",z->{tell(z);PlaceForYou.line(z,h,"Mara","...Did Kit ask you to say that?");keyGiven(z,h);})
                     ,Talk.reply("I'd like to see where it goes.",z->{PlaceForYou.line(z,h,"Mara","The path. It only goes to the path.");keyGiven(z,h);}));})
-            ,Talk.reply("Kit's going out the back.",q->{tell(q);PlaceForYou.line(q,h,"Mara","Is Kit.");PlaceForYou.line(q,h,"Mara","Thank you for telling me.");Talk.end(q);})
-            ,Talk.reply("Never mind.",q->{PlaceForYou.line(q,h,"Mara","Mm.");Talk.end(q);}));
+            ,Talk.reply("Kit's going out the back.",q->{tell(q);said(q,"BackMaraSaid");PlaceForYou.line(q,h,"Mara","Is Kit.");PlaceForYou.line(q,h,"Mara","Thank you for telling me.");Talk.end(q);})
+            ,Talk.reply("Never mind.",q->{said(q,"BackMaraSaid");PlaceForYou.line(q,h,"Mara","Mm.");Talk.end(q);}));
     }
     static void keyGiven(ServerPlayer p,PlaceForYou.House h){
         PlaceForYou.line(p,h,"Mara","It's in the drawer with the tea towels. With his.");
-        PlaceForYou.edit(p,o->o.putBoolean("KeyOffered",true));Talk.end(p);
+        PlaceForYou.edit(p,o->o.putBoolean("KeyOffered",true));said(p,"BackMaraSaid");Talk.end(p);
         cue(p,"The drawer with the tea towels, under the counter by the sink.");
     }
+    private static void said(ServerPlayer p,String what){PlaceForYou.edit(p,o->o.putBoolean(what,true));}
     /** What the reader told Mara, in private: a promise of quiet broken if it was given and the bag was still inside. */
     static void tell(ServerPlayer p){
         PlaceForYou.edit(p,o->{o.putBoolean("ToldMara",true);if(o.getString("Quiet").equals("agreed")&&o.getInt("BackStage")<3)o.putBoolean("BrokeQuiet",true);});
@@ -279,7 +281,7 @@ public final class PlaceForYouBack {
         PlaceForYou.line(p,h,"Alex","The sitting room window opens if you lift it first. I found that out the first night.");
         PlaceForYou.line(p,h,"Alex","If it's for Kit, I'll hold it.");
         Talk.ask(p,Talk.reply("Hold it for Kit.",q->{PlaceForYou.line(q,h,"Alex","All right. Give me a minute to get there.");
-                PlaceForYou.edit(q,o->o.putBoolean("AlexWindow",true));Talk.end(q);})
-            ,Talk.reply("Not now.",q->{PlaceForYou.line(q,h,"Alex","Offer stands.");Talk.end(q);}));
+                PlaceForYou.edit(q,o->o.putBoolean("AlexWindow",true));said(q,"WindowSaid");Talk.end(q);})
+            ,Talk.reply("Not now.",q->{said(q,"WindowSaid");PlaceForYou.line(q,h,"Alex","Offer stands.");Talk.end(q);}));
     }
 }

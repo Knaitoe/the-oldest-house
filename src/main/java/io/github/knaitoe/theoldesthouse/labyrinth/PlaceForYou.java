@@ -314,6 +314,10 @@ public final class PlaceForYou {
         if(ch==WELCOME&&own.getBoolean("WelcomeOpened")){own.remove("WelcomeOpened");was=true;}
         if(ch==BATHROOM&&own.getBoolean("CareOpened")&&own.getString("Care").isEmpty()){own.remove("CareOpened");was=true;}
         if(ch==BAG&&own.getInt("BagStage")==2&&own.getBoolean("BagOpened")){own.remove("BagOpened");was=true;}
+        // 0.4.854: the same for what is taken for granted about them, for the two in the open house who say where they are going, and at the end of the road.
+        if(ch>=SUPPER&&ch<=DINNER&&own.getBoolean("AgeAsked")&&own.getString("AgeAnswer").isEmpty()){own.remove("AgeAsked");was=true;}
+        if(ch==OPEN)for(var who:List.of("Mara","Alex"))if(own.getBoolean(who+"Asked")&&own.getString(who+"End").isEmpty()){own.remove(who+"Asked");was=true;}
+        if(own.getBoolean("RoadAsked")&&ch>=BAG&&ch<=OPEN){own.remove("RoadAsked");was=true;}
         if(was)save(p,own);
     }
     // ------------------------------------------------------------------------------------------------ the tick

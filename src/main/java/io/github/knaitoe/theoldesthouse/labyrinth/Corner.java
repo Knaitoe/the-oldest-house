@@ -79,8 +79,6 @@ public final class Corner {
         Day(BlockPos b){base=b;}
     }
     private static final Map<Long,Day> DAYS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return DAYS.containsKey(b.asLong());}
     /** The hour last sent to each reader. */
     private static final Map<UUID,Long> SENT=new HashMap<>();
     public static void clearAll(){DAYS.clear();SENT.clear();}
@@ -160,7 +158,7 @@ public final class Corner {
             own.putLong("DayId",d.id);
             if(!d.fresh&&d.day==AFTER){own.putInt("After",own.getInt("After")+1);own.putBoolean("Whole",true);}
         }
-        cue(p,!d.fresh&&d.day==AFTER?"The street at night. The shutters are down, and the house on the corner has its windows lit.":"A street of low houses with their shutters down, asleep in the afternoon heat. Petals in the gutters. At the end of it, on a corner, a house behind a tall fence.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,!d.fresh&&d.day==AFTER?"The street at night. The shutters are down, and the house on the corner has its windows lit.":"A street of low houses with their shutters down, asleep in the afternoon heat. Petals in the gutters. At the end of it, on a corner, a house behind a tall fence.");
     }
 
     // ------------------------------------------------------------------------------------------------ the street's clock

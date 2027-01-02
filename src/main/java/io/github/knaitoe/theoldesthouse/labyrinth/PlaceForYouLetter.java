@@ -52,6 +52,9 @@ public final class PlaceForYouLetter {
         if(stage(own)==1&&!Talk.waiting(p)){var kit=PlaceForYou.actor(l,h,"Kit");
             if(kit!=null&&kit.distanceToSqr(p)<16)gone(p,h);
             else if(kit!=null&&h.tick%300==100)PlaceForYou.above(h,kit,"Back here. Please.");}
+        // 0.4.854: back in Kit's hand, and the reader out of the game while Kit looked at it. It is given back, and put away. Supper had waited for a reader who had nothing more to do with it, and the account said they had left it where it was.
+        if(stage(own)==3&&own.getString("LetterAt").equals("kit")&&!Talk.waiting(p,"letter_back")){var kit=PlaceForYou.actor(l,h,"Kit");if(kit!=null)kit.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            PlaceForYou.edit(p,o->{o.putInt("LetterStage",4);o.putString("KitTrust","returned");});}
         // The letter out of the drawer: her door shuts again once the reader is out of the room and not looking at it.
         int room=own.getInt("RoomStage");
         if(stage(own)>=3&&!(room>=1&&room<=3)&&PlaceForYouSite.maraDoorOpen(l,h.base)&&!PlaceForYouRoom.inRoom(r)&&!PlaceForYou.looking(p,h.base,PlaceForYouRoom.DOOR,24))PlaceForYouSite.maraDoor(l,h.base,false);

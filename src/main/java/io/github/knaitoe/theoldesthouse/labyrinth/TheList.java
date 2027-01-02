@@ -122,8 +122,6 @@ public final class TheList {
 
     // ------------------------------------------------------------------------------------------------ the night
     static final Map<Long,Site> ACTIVE=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return ACTIVE.containsKey(b.asLong());}
     static final class Site{final BlockPos base;int tick,empty;final Map<UUID,Vec3> stepped=new HashMap<>();Site(BlockPos b){base=b;}}
     static final int EMPTY_FORGET=100;
     /** Everyone in the town, inside or out. */

@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
@@ -759,4 +760,62 @@ public final class PinehookTests {
             .thenExecute(()->{var r=c[0].position().subtract(Vec3.atLowerCornerOf(b));h.assertTrue(!PinehookSite.inBoathouse(r)&&r.y>-.6&&f.level(P).noCollision(c[0]),"they are not shut in it: "+CameBackTests.where(c[0],b));h.succeed();});
     }
     @AfterBatch(batch="pinehook_came_back") public static void cameBackDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: and once a friend's weekend is under way. A reader pulls the rope off the dock, goes in by the slip and quits in there; the cabin stands empty and is set back; a friend comes alone, and the evening is on when the first is back: they are in front of the door.
+     * Whoever is in there with the weekend that is running stays, when a friend makes the rope fast and when they drop out for a moment, and the rope lets them out.
+     */
+    @GameTest(template="empty",batch="pinehook_friends_evening",timeoutTicks=6000)
+    public static void aFriendsEveningShutsNobodyInTheBoathouse(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[2];var in=new Vec3(15.5,0,-50.5);
+        java.util.function.BiConsumer<ServerPlayer,String> stays=(p,when)->h.assertTrue(!Pinehook.flag(b,"slip")&&p.position().subtract(Vec3.atLowerCornerOf(b)).distanceTo(in)<.1,when+": "+CameBackTests.where(p,b));
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cabin is resident"))
+            .thenExecute(()->{c[0]=f.player("pinehook_in_before",P);f.at(c[0],P,7.5,0,-52.5);}).thenWaitUntil(()->h.assertTrue(cast(f,"casey")!=null,"a weekend"))
+            .thenExecute(()->{h.assertTrue(use(f,c[0],PinehookSite.RELEASE)&&Pinehook.flag(b,"slip"),"the rope off, the slip open");f.at(c[0],P,in.x,in.y,in.z);}).thenIdle(20)
+            .thenExecute(()->{CameBackTests.free(h,c[0],P,b,"whoever went in by the open slip");CameBackTests.quits(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(Pinehook.phase(b)<0&&!l.getBlockState(b.offset(PinehookSite.GATE)).isAir(),"the cabin stands empty and is set back"))
+            .thenExecute(()->{c[1]=f.player("pinehook_friend",P);f.at(c[1],P,.5,0,-16.5);}).thenWaitUntil(()->h.assertTrue(cast(f,"casey")!=null&&Talk.waiting(c[1],Pinehook.TALK),"Casey greets a friend, alone"))
+            .thenExecute(()->h.assertTrue(Talk.choose(c[1],"The Wildcard"),"the friend's part")).thenWaitUntil(()->h.assertTrue(Pinehook.phase(b)==Pinehook.EVENING,"the friend's evening"))
+            .thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(60)
+            .thenExecute(()->{CameBackTests.free(h,c[0],P,b,"whoever quit in there on the weekend before");h.assertTrue(c[0].position().distanceTo(Vec3.atBottomCenterOf(b.offset(15,0,-43)))<1,"in front of its door: "+CameBackTests.where(c[0],b));
+                f.at(c[1],P,7.5,0,-52.5);h.assertTrue(use(f,c[1],PinehookSite.RELEASE)&&Pinehook.flag(b,"slip"),"the friend pulls the rope");f.at(c[1],P,in.x,in.y,in.z);f.at(c[0],P,7.5,0,-52.5);}).thenIdle(20)
+            .thenExecute(()->h.assertTrue(use(f,c[0],PinehookSite.RELEASE),"and the other makes it fast again, the friend in there")).thenIdle(40)
+            .thenExecute(()->{stays.accept(c[1],"whoever is in there with the evening that is on stays");CameBackTests.quits(f,c[1]);}).thenIdle(20).thenExecute(()->c[1]=CameBackTests.back(f,c[1])).thenIdle(60)
+            .thenExecute(()->{stays.accept(c[1],"and when they drop out for a moment");h.assertTrue(use(f,c[0],PinehookSite.RELEASE)&&Pinehook.flag(b,"slip"),"the rope again");CameBackTests.free(h,c[1],P,b,"and they");h.succeed();});
+    }
+    @AfterBatch(batch="pinehook_friends_evening") public static void friendsEveningDone(ServerLevel l){close();}
+    /** A friend comes to the cabin that was set back, alone, and it is their evening. */
+    private static GameTestSequence friendsEvening(GameTestSequence s,LiteraryTests.Fixture f,GameTestHelper h,ServerPlayer[] c,String name){
+        var b=f.base(P);
+        return s.thenWaitUntil(()->h.assertTrue(Pinehook.phase(b)<0,"the cabin stands empty and is set back"))
+            .thenExecute(()->{c[1]=f.player(name,P);f.at(c[1],P,.5,0,-16.5);}).thenWaitUntil(()->h.assertTrue(cast(f,"casey")!=null&&Talk.waiting(c[1],Pinehook.TALK),"Casey greets a friend, alone"))
+            .thenExecute(()->h.assertTrue(Talk.choose(c[1],"The Wildcard"),"the friend's part")).thenWaitUntil(()->h.assertTrue(Pinehook.phase(b)==Pinehook.EVENING,"the friend's evening"));
+    }
+    /** 0.4.854: the iron door's own cell lies inside the door once it is shut. Len runs and leaves it open, a reader quits standing in the doorway, and a friend's evening is on when they come back. */
+    @GameTest(template="empty",batch="pinehook_doorway",timeoutTicks=6000)
+    public static void whoeverQuitInTheBoathousesDoorwayIsInFrontOfItToo(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[2];var door=b.offset(PinehookSite.BOATHOUSE_DOOR);
+        var s=h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cabin is resident"))
+            .thenExecute(()->{c[0]=f.player("pinehook_doorway",P);f.at(c[0],P,15.5,0,-42.5);}).thenWaitUntil(()->h.assertTrue(cast(f,"casey")!=null,"a weekend"))
+            .thenExecute(()->{var st=l.getBlockState(door);((DoorBlock)st.getBlock()).setOpen(null,l,st,door,true);f.at(c[0],P,15.5,0,-44.6);}).thenIdle(20)
+            .thenExecute(()->{CameBackTests.free(h,c[0],P,b,"whoever stands in the open doorway");CameBackTests.quits(f,c[0]);});
+        friendsEvening(s,f,h,c,"pinehook_door_friend").thenExecute(()->{h.assertTrue(!l.getBlockState(door).getValue(DoorBlock.OPEN),"the iron door is shut");c[0]=CameBackTests.back(f,c[0]);}).thenIdle(360)
+            .thenExecute(()->{h.assertTrue(!Pinehook.flag(b,"slip")&&!l.getBlockState(door).getValue(DoorBlock.OPEN),"nobody has opened anything");CameBackTests.free(h,c[0],P,b,"whoever quit in the doorway");h.succeed();});
+    }
+    @AfterBatch(batch="pinehook_doorway") public static void doorwayDone(ServerLevel l){close();}
+    /** 0.4.854: back in the game in a friend's weekend, a reader is one of that weekend from then on: on its roll, asked for a part of their own, and left where they are when they drop out for a moment. They had kept the weekend they quit in. */
+    @GameTest(template="empty",batch="pinehook_one_of_them",timeoutTicks=6000)
+    public static void whoeverIsBackInAFriendsWeekendIsOneOfIt(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[2];var in=new Vec3(15.5,0,-50.5);
+        var s=h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cabin is resident"))
+            .thenExecute(()->{c[0]=f.player("pinehook_dock",P);f.at(c[0],P,.5,0,-16.5);}).thenWaitUntil(()->h.assertTrue(cast(f,"casey")!=null&&Talk.waiting(c[0],Pinehook.TALK),"Casey greets them"))
+            .thenExecute(()->{h.assertTrue(Talk.choose(c[0],"The Skeptic"),"a part, on the first weekend");f.at(c[0],P,7.5,0,-52.5);}).thenIdle(5).thenExecute(()->CameBackTests.quits(f,c[0]));
+        friendsEvening(s,f,h,c,"pinehook_dock_friend").thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(60)
+            .thenExecute(()->{
+                var own=f.own(c[0],P);h.assertTrue(own.getLong("PinehookRun")==f.own(c[1],P).getLong("PinehookRun")&&own.getString("Part").isEmpty(),"they are one of this weekend, the part they had on the last one put down: "+own.getLong("PinehookRun")+" and "+f.own(c[1],P).getLong("PinehookRun")+", part '"+own.getString("Part")+"'");
+                f.at(c[1],P,7.5,0,-52.5);h.assertTrue(use(f,c[1],PinehookSite.RELEASE)&&Pinehook.flag(b,"slip"),"the friend pulls the rope");f.at(c[0],P,in.x,in.y,in.z);}).thenIdle(340)
+            .thenExecute(()->h.assertTrue(use(f,c[1],PinehookSite.RELEASE)&&!Pinehook.flag(b,"slip"),"and makes it fast again")).thenIdle(20)
+            .thenExecute(()->CameBackTests.quits(f,c[0])).thenIdle(20).thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(60)
+            .thenExecute(()->{h.assertTrue(c[0].position().subtract(Vec3.atLowerCornerOf(b)).distanceTo(in)<.1,"gone for a second, they are still in there: "+CameBackTests.where(c[0],b));h.succeed();});
+    }
+    @AfterBatch(batch="pinehook_one_of_them") public static void oneOfThemDone(ServerLevel l){close();}
 }

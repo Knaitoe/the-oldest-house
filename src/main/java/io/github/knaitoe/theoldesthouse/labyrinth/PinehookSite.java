@@ -109,6 +109,8 @@ public final class PinehookSite {
         set(l,b,FLOOD_BEACH,fit(Kind.FLOOD,Direction.NORTH,dock?1:0));set(l,b,FLOOD_T,fit(Kind.FLOOD,Direction.NORTH,dock?1:0));set(l,b,FLOOD_REAR,fit(Kind.FLOOD_WALL,Direction.NORTH,rear?1:0));
     }
     public static boolean inBoathouse(Vec3 r){return r.x>BOAT_W&&r.x<BOAT_E&&r.z<BOAT_S&&r.z>BOAT_N&&r.y>-.5&&r.y<4;}
+    /** 0.4.854: in the iron door's own cell. Its leaf hangs on the side of the shore, so with the door shut whoever stands there is shut in with the boat. */
+    public static boolean inBoathouseDoorway(Vec3 r){return r.x>=BOATHOUSE_DOOR.getX()&&r.x<BOATHOUSE_DOOR.getX()+1&&r.z>=BOAT_S&&r.z<BOAT_S+1&&r.y>-.5&&r.y<2;}
 
     public static boolean inCabin(Vec3 r){return r.x>CAB_W&&r.x<CAB_E+1&&r.z<CAB_S&&r.z>CAB_N&&r.y>-.5&&r.y<4;}
     public static boolean inShed(Vec3 r){return r.x>SHED_W&&r.x<SHED_E&&r.z<SHED_S&&r.z>SHED_N&&r.y>-.5&&r.y<3;}

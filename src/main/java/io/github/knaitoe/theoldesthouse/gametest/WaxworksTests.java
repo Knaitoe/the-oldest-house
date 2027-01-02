@@ -579,4 +579,33 @@ public final class WaxworksTests {
             .thenIdle(100).thenExecute(hands).thenIdle(60).thenExecute(()->{h.assertTrue(WaxNight.has(p[0])&&WaxShift.night(b)!=null,"back in the game, a light and a card again, the evening goes on: light "+WaxNight.has(p[0])+", night "+(WaxShift.night(b)!=null));done();h.succeed();});
     }
     @net.minecraft.gametest.framework.AfterBatch(batch="waxworks_came_back") public static void cameBackDone(ServerLevel l){done();}
+    private static String night(ServerPlayer p,ServerLevel l,BlockPos b){var n=WaxShift.night(b);return "night "+(n==null?"none":WaxShift.time(n.t)+", "+Integer.bitCount(n.rounds)+" rounds")+", on it "+WaxShift.on(p,b)+", light "+WaxNight.has(p)+", the clock at "+stage(l,b,WaxSite.CLOCK)+", the screens "+stage(l,b,WaxSite.MONITORS[0]);}
+    /** 0.4.854: a shift is not over because whoever works it has lost the connection for a moment: the museum had forgotten it as soon as nobody was seen there. When it has been empty for ten seconds it does, and the next to come finds it eight minutes to twelve. */
+    @GameTest(template="empty",batch="waxworks_moment",timeoutTicks=4000)
+    public static void theShiftGoesOnForWhoeverIsBackInAMoment(GameTestHelper h){
+        var f=place(h);ServerPlayer[] p={f.player("wax_moment",P)};var l=f.level(P);var b=f.base(P);WaxShift.forget(l,b);WaxShift.Night[] n={null};
+        Runnable hands=()->{p[0].setNoGravity(true);f.click(p[0],P,WaxSite.LOCKERS[0]);f.click(p[0],P,WaxSite.TIMECLOCK);};
+        h.startSequence().thenIdle(5).thenWaitUntil(()->{Waxworks.ensure(l,b);for(int who=0;who<Waxworks.FIGURES;who++)h.assertTrue(Waxworks.find(l,b,who)!=null,"figure "+who);})
+            .thenExecute(()->{hands.run();n[0]=WaxShift.night(b);n[0].t=WaxShift.BEFORE+3*WaxShift.HOUR+80;n[0].rounds=7;n[0].made=99;}).thenIdle(25)
+            .thenExecute(()->{h.assertTrue(WaxShift.on(p[0],b)&&WaxNight.has(p[0])&&stage(l,b,WaxSite.CLOCK)==4,"past three o'clock on their shift: "+night(p[0],l,b));CameBackTests.quits(f,p[0]);})
+            .thenIdle(40).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40)
+            .thenExecute(()->{h.assertTrue(WaxShift.on(p[0],b)&&WaxShift.night(b)==n[0]&&n[0].rounds==7&&WaxNight.has(p[0])&&stage(l,b,WaxSite.CLOCK)==4,"back after two seconds, they are on it still, with their light and the rounds they had made: "+night(p[0],l,b));CameBackTests.quits(f,p[0]);})
+            .thenIdle(260).thenExecute(()->{h.assertTrue(WaxShift.night(b)==null,"empty for ten seconds, the museum has forgotten the night");p[0]=CameBackTests.back(f,p[0]);}).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(stage(l,b,WaxSite.CLOCK)==0&&stage(l,b,WaxSite.MONITORS[0])==1,"and it is eight minutes to twelve: "+night(p[0],l,b));hands.run();}).thenIdle(25)
+            .thenExecute(()->{h.assertTrue(WaxShift.on(p[0],b)&&WaxShift.night(b)!=n[0]&&WaxNight.has(p[0]),"another shift can begin: "+night(p[0],l,b));done();h.succeed();});
+    }
+    @net.minecraft.gametest.framework.AfterBatch(batch="waxworks_moment") public static void momentDone(ServerLevel l){done();}
+    /** 0.4.854: a server that stops forgets its night, and the clock stood at the hour of it, and the screens dark, for whoever came next. */
+    @GameTest(template="empty",batch="waxworks_clock",timeoutTicks=3000)
+    public static void theOfficeIsPutBackAfterANightTheServerStoppedIn(GameTestHelper h){
+        var f=place(h);ServerPlayer[] p={f.player("wax_clock",P)};var l=f.level(P);var b=f.base(P);WaxShift.forget(l,b);
+        h.startSequence().thenIdle(5).thenWaitUntil(()->{Waxworks.ensure(l,b);for(int who=0;who<Waxworks.FIGURES;who++)h.assertTrue(Waxworks.find(l,b,who)!=null,"figure "+who);})
+            .thenExecute(()->{p[0].setNoGravity(true);f.click(p[0],P,WaxSite.TIMECLOCK);var n=WaxShift.night(b);n.t=WaxShift.BEFORE+3*WaxShift.HOUR+80;n.made=99;}).thenIdle(25)
+            .thenExecute(()->{for(var m:WaxSite.MONITORS)l.setBlock(b.offset(m),l.getBlockState(b.offset(m)).setValue(WaxBlock.STAGE,0),3);h.assertTrue(stage(l,b,WaxSite.CLOCK)==4,"past three o'clock, and the screens have gone dark: "+night(p[0],l,b));
+                CameBackTests.quits(f,p[0]);Uptime.stopped(l.getServer(),Waxworks.class,WaxNight.class,WaxShift.class,WaxMonitors.class);LiteraryVignettes.clearAll();f.reload();})
+            .thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(WaxShift.night(b)==null&&stage(l,b,WaxSite.CLOCK)==0,"no night is on, and it is eight minutes to twelve: "+night(p[0],l,b));
+                for(var m:WaxSite.MONITORS)h.assertTrue(stage(l,b,m)==1,"the screen at "+m.toShortString()+" is on");done();h.succeed();});
+    }
+    @net.minecraft.gametest.framework.AfterBatch(batch="waxworks_clock") public static void clockDone(ServerLevel l){done();}
 }

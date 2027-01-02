@@ -196,7 +196,9 @@ public final class ClosingHall {
             own.putString("WentBack209",who);
             boolean bothOut=true;for(var c:CHILDREN)if(stillIn(t,c))bothOut=false;
             if(bothOut){LiteraryVignettes.ready(p,PLACE,own,"went_back");}
-            t.putInt("Stage",9);t.putInt("Next",interval(t,10));ClosingHallSite.close(l,b,9,at->childAt(l,t,at));crush(l,b,t,group(p.server,b));
+            t.putInt("Stage",9);t.putInt("Next",interval(t,10));ClosingHallSite.close(l,b,9,at->childAt(l,t,at));
+            // 0.4.854: on whoever goes back for a child it shuts even if they have only just come back into the game.
+            if(!p.getAbilities().invulnerable)p.hurt(crushing(l),1000F);crush(l,b,t,group(p.server,b));
             set(p.server,t);return;
         }
         if(h!=null&&!h.equals(id)){cue(p,who+" won't let go of the other hand to take yours.");return;}
@@ -239,10 +241,7 @@ public final class ClosingHall {
             else if(!(reader.containerMenu instanceof LiteraryVignettes.Pages))start(l,b,t,group);
         }
         if(!t.getBoolean("Run")){idle(l,b,t,group,tick);set(s,t);return;}
-        // 0.4.852: the hall has closed while they were out of the game, and their friend is still somewhere beyond it. They are on the step inside the way in, where it never closes, and not in the ash.
-        if(stage(t)>=9)for(var q:group){if(!ComingBack.justNow(q))continue;var feet=q.blockPosition();
-            if(!ClosingHallSite.inHall(rel(q,b))&&!l.getBlockState(feet).is(DarkHallRegistry.material("ash"))&&!l.getBlockState(feet.above()).is(DarkHallRegistry.material("ash")))continue;
-            ComingBack.set(q,l,Vec3.atLowerCornerOf(b).add(.5,0,.5),180,0);cue(q,"The hall has closed. You are on the step inside the way in.");}
+        for(var q:group)if(ComingBack.justNow(q))back(l,b,t,q);
         if(!t.getBoolean("Over")){
             int st=stage(t);
             if(st<9){if(!TEST_HOLD){int next=t.getInt("Next")-1;t.putInt("Next",next);if(next<=0)advance(l,b,t,group,st+1);}}
@@ -256,6 +255,21 @@ public final class ClosingHall {
             String left=t.getString("LeftNames");String one=left.contains("Daisy")?"Daisy":"Chad";heard(p,Vec3.atCenterOf(b.offset(ClosingHallSite.TUNNEL_IN,0,ClosingHallSite.SQUEEZE_Z)),HorrorRegistry.CLOSING_WALL.get(),.9F,1F);cue(p,ClosingHallTexts.calling(one,p.getGameProfile().getName()));}}
         set(s,t);
     }
+    /**
+     * Whoever comes back into the game among the ash. 0.4.852: the hall has closed while they were away, and their friend is still somewhere beyond it: they are on the step. 0.4.854: a wall has stepped
+     * in over the spot where they stood, and the hall is open still: they are beside that wall, and it has not hurt them.
+     */
+    private static void back(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
+        int st=stage(t);boolean in=ClosingHallSite.inHall(rel(q,b));if(!(in&&st>=9)&&!inAsh(l,b,st,q))return;
+        var to=in&&st<9?room(l,b,st,q):null;if(to!=null)ComingBack.set(q,l,to,q.getYRot(),q.getXRot());else step(l,b,q);
+    }
+    /** Whether a cell somebody stands in has closed. The squeeze is open until the hall is shut, with the ash right over it. */
+    private static boolean inAsh(ServerLevel l,BlockPos b,int st,ServerPlayer q){
+        var r=rel(q,b);var feet=q.blockPosition();var ash=DarkHallRegistry.material("ash");
+        return l.getBlockState(feet).is(ash)||st<8&&ClosingHallSite.inHall(r)&&!ClosingHallSite.inSqueeze(r,st)&&l.getBlockState(feet.above()).is(ash);
+    }
+    /** On the step inside the way in, where it never closes. */
+    private static void step(ServerLevel l,BlockPos b,ServerPlayer q){ComingBack.set(q,l,Vec3.atLowerCornerOf(b).add(.5,0,.5),180,0);cue(q,"The hall has closed. You are on the step inside the way in.");}
     /** Before it starts: the children crying at the far end, a word to a reader who comes near. */
     static void idle(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
         for(var who:CHILDREN){var a=find(l,t,who);if(a==null)continue;var start=who.equals("Chad")?ClosingHallSite.CHAD:ClosingHallSite.DAISY;
@@ -267,11 +281,11 @@ public final class ClosingHall {
     static void crush(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int st=stage(t);long now=l.getGameTime();
         for(var q:group){var r=rel(q,b);if(!ClosingHallSite.inHall(r)||q.getAbilities().invulnerable)continue;
-            var feet=q.blockPosition();boolean in=!l.getBlockState(feet).isAir()&&l.getBlockState(feet).is(DarkHallRegistry.material("ash"))||st<8&&l.getBlockState(feet.above()).is(DarkHallRegistry.material("ash"));
-            if(!in&&st<9)continue;
-            if(st>=9){q.hurt(crushing(l),1000F);continue;}
-            var to=room(l,b,st,q);
-            if(to==null){q.hurt(crushing(l),1000F);continue;}
+            // 0.4.854: not whoever crawls along the squeeze. At every stage but the last it had shoved them back into the hall twice a second, and hurt them.
+            if(st<9&&!inAsh(l,b,st,q))continue;
+            var to=st>=9?null:room(l,b,st,q);
+            // 0.4.854: but not whoever has come back into the game in here moments ago, with no time left to be out of it.
+            if(to==null){if(ComingBack.justNow(q))step(l,b,q);else q.hurt(crushing(l),1000F);continue;}
             q.teleportTo(to.x,to.y,to.z);
             if(now-CRUSHED.getOrDefault(q.getUUID(),0L)>=CRUSH_TICKS){CRUSHED.put(q.getUUID(),now);q.hurt(crushing(l),CRUSH);cue(q,"The wall shoves you aside.");}
         }
@@ -317,9 +331,9 @@ public final class ClosingHall {
             if(through>0){through++;t.putInt(who+"Through",through);if(!crawl(l,b,t,who,a,through)){a.discard();t.remove(who);t.putBoolean(who+"Gone",true);t.putInt(who+"Through",0);away(l,b,group,who,tick);}continue;}
             if(!stillIn(t,who))continue;
             UUID h=holder(t,who);var q=h==null?null:players.getPlayer(h);
-            if(h!=null&&(q==null||!group.contains(q)||!q.isAlive())){release(t,who);continue;}
+            if(h!=null&&(q==null||!group.contains(q)||!q.isAlive())){down(b,t,who,a);continue;}
             if(q==null)continue;
-            if(ClosingHallSite.inSqueeze(rel(q,b),stage(t))){release(t,who);say(q,ClosingHallTexts.refuse(who));continue;}
+            if(ClosingHallSite.inSqueeze(rel(q,b),stage(t))){down(b,t,who,a);say(q,ClosingHallTexts.refuse(who));continue;}
             boolean back=t.hasUUID(who+"Back");
             // 0.4.565 (the two-reader scene checks found it): a child keeps to the reader's body, not to where the reader looks. A child
             // by the hand stood behind wherever the reader was looking, so a reader looking about swung them round in bursts.
@@ -334,6 +348,8 @@ public final class ClosingHall {
             float yaw=q.yBodyRot;a.moveTo(to.x,to.y,to.z,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);
         }
     }
+    /** 0.4.854: a child let go of stands on the floor. One who was on somebody's back had hung in the air where that back had been. */
+    private static void down(BlockPos b,CompoundTag t,String who,LiteraryActor a){release(t,who);a.moveTo(a.getX(),b.getY(),a.getZ(),a.getYRot(),0);}
     /** A child sent through: along the squeeze on their stomach, into the room past it, up the passage north, and gone. */
     static boolean crawl(ServerLevel l,BlockPos b,CompoundTag t,String who,LiteraryActor a,int ticks){
         var r=rel(a.position(),b);Vec3 goal;double speed;

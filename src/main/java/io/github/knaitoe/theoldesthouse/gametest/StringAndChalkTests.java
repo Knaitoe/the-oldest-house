@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
@@ -28,6 +29,7 @@ public final class StringAndChalkTests {
     private static void close(){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="left_mark") public static void markDone(ServerLevel l){close();}
     @AfterBatch(batch="left_string") public static void stringDone(ServerLevel l){close();}
+    @AfterBatch(batch="left_flame") public static void flameDone(ServerLevel l){close();}
     private static LiteraryTests.Fixture fixture(GameTestHelper h,LabyrinthPlace place){
         var f=new LiteraryTests.Fixture(h);active=f;var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));return f;
     }
@@ -74,6 +76,32 @@ public final class StringAndChalkTests {
             TellTaleFloorboards.build(l,b,true);f.data().setCompleted(TellTaleFloorboards.ID,false);h.assertTrue(NavigationAids.placeLine(l,over),"the board and the string are there once more");
             pries.gameMode.handleBlockBreakAction(over,ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,Direction.UP,l.getMaxBuildHeight(),1);
             h.assertTrue(l.getBlockState(board).isAir()&&f.data().isCompleted(TellTaleFloorboards.ID),"and under a blow with one, not "+l.getBlockState(board));
+        }).thenSucceed();
+    }
+
+    /** 0.4.854: on the way out a reader burns loose paper for light. Right at a wall with a mark at the height of their head nothing burned and nothing was said. The light has room beside the mark, and the mark stays. */
+    @GameTest(template="empty",batch="left_flame",timeoutTicks=2400)
+    public static void paperBurnsBesideAMarkOnTheWall(GameTestHelper h){
+        var place=LabyrinthPlace.FLOORBOARDS;var f=fixture(h,place);var b=f.base(place);var l=f.in;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            TellTaleFloorboards.build(l,b,true);
+            // A spot right at a bare wall, with two steps of free floor before it to draw from.
+            BlockPos at=null;var way=Direction.WEST;
+            for(var q:BlockPos.betweenClosed(b.offset(-6,0,-12),b.offset(6,0,-1)))for(var d:Direction.Plane.HORIZONTAL){
+                if(at!=null||!l.getBlockState(q.above().relative(d)).isCollisionShapeFullBlock(l,q.above().relative(d)))continue;
+                boolean free=true;for(int i=0;i<=2;i++)for(int y=0;y<=1;y++)free&=l.getBlockState(q.relative(d.getOpposite(),i).above(y)).isAir()&&l.getBlockState(q.relative(d.getOpposite(),i).below()).isCollisionShapeFullBlock(l,q.relative(d.getOpposite(),i).below());
+                if(free){at=q.immutable();way=d;}
+            }
+            h.assertTrue(at!=null,"a bare wall to draw on");var head=at.above();var wall=head.relative(way);var from=at.relative(way.getOpposite(),2).subtract(b);
+            var draws=reader(h,f,"flame_draws",new ItemStack(LabyrinthRegistry.CHALK.get()));at(f,draws,b,from.getX()+.5,0,from.getZ()+.5);Hand.on(h,draws,wall,"the wall");
+            h.assertTrue(l.getBlockState(head).is(HouseBlocks.CHALK_MARK.get()),"a mark on the wall at the height of a head, not "+l.getBlockState(head));
+            var burns=reader(h,f,"flame_burns",new ItemStack(Items.FLINT_AND_STEEL));burns.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.PAPER,4));var id=burns.getUUID();
+            var record=FinaleProgress.player(l.getServer(),id);record.putString("Phase",FinaleProgress.Phase.ESCAPE.name());FinaleProgress.save(l.getServer(),id,record);
+            at(f,burns,b,at.getX()-b.getX()+.5,0,at.getZ()-b.getZ()+.5);burns.gameMode.useItem(burns,l,burns.getMainHandItem(),InteractionHand.MAIN_HAND);
+            record=FinaleProgress.player(l.getServer(),id);var light=record.contains("Light")?BlockPos.of(record.getLong("Light")):null;int left=burns.getOffhandItem().getCount();
+            record.putString("Phase",FinaleProgress.Phase.UNSEEN.name());FinaleProgress.save(l.getServer(),id,record);
+            h.assertTrue(left==3&&light!=null&&l.getBlockState(light).is(Blocks.LIGHT)&&light.distManhattan(head)<=1,"a sheet burns, and its light is beside the mark: "+left+" sheets left, the light "+(light==null?"nowhere":"at "+light.subtract(head)));
+            h.assertTrue(l.getBlockState(head).is(HouseBlocks.CHALK_MARK.get()),"and the mark stays");l.setBlock(light,Blocks.AIR.defaultBlockState(),2);
         }).thenSucceed();
     }
 }

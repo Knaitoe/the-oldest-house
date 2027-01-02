@@ -71,8 +71,6 @@ public final class Kept {
         Scene(BlockPos b){base=b;}
     }
     private static final Map<Long,Scene> SCENES=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return SCENES.containsKey(b.asLong());}
     /** How long each reader has had their eyes shut by a cell, and how far each noticed reader has got. */
     private static final Map<UUID,Integer> CLOSED=new HashMap<>(),NOTICED=new HashMap<>();
     public static void clearAll(){SCENES.clear();CLOSED.clear();NOTICED.clear();}
@@ -190,7 +188,7 @@ public final class Kept {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var d=SCENES.computeIfAbsent(b.asLong(),k->new Scene(b));
         own.putInt("Visits",own.getInt("Visits")+1);own.putInt("Said",0);own.putInt("ReleasedBefore",own.getInt("Released"));
-        cue(p,"Cabinets on both sides, humming, as far as the light goes. The air smells of hot dust.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,"Cabinets on both sides, humming, as far as the light goes. The air smells of hot dust.");
     }
 
     // ------------------------------------------------------------------------------------------------ the machine's clock

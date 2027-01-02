@@ -165,8 +165,6 @@ public final class Pinehook {
     /** A player set down and recording: whose, and since when. */
     record Rec(UUID owner,long start){}
     private static final Map<Long,Run> RUNS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return RUNS.containsKey(b.asLong());}
     public static void clearAll(){RUNS.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
 
@@ -298,11 +296,13 @@ public final class Pinehook {
         "AllNinaDead","AllNinaRowed","AllExposedAtDawn","AllJudeRefused","Family","OwedFamily");
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();var r=RUNS.computeIfAbsent(b.asLong(),k->new Run(b,l.getGameTime()));
+        // Before they are one of this weekend: who quit in the boathouse on another is known by that.
+        outOfTheBoathouse(l,r,List.of(p));
         if(own.getLong("PinehookRun")!=r.id){for(var key:RUN_KEYS)own.remove(key);own.putLong("PinehookRun",r.id);}
         if(r.phase<DAWN&&!own.getBoolean("Completed"))r.roll.add(p.getUUID());
         else if(own.contains("Part"))own.putBoolean("Rejoined",true);
         if(r.phase>=EVENING&&!own.getBoolean("Greeted"))own.putBoolean("Partway",true);
-        cue(p,"A woodshed at the end of a gravel drive. Past it, through the pines, a cabin with its porch lit, and a lake going dark behind it.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,"A woodshed at the end of a gravel drive. Past it, through the pines, a cabin with its porch lit, and a lake going dark behind it.");
     }
     /** 0.4.367: dealt once the weekend can be finished, to a reader who hasn't finished it. 0.4.598: to a reader on their own as to
      * readers standing together (it was dealt only to two or more); one reader can do all of it. The proposal's party is two to six. */
@@ -338,6 +338,7 @@ public final class Pinehook {
             if(r.ninaInAt>=0&&r.tick>=r.ninaInAt){r.ninaInAt=-1;log(r,PinehookSite.BACK_DOOR,"nina_in");}
             for(var id:Arrays.asList(r.casey,r.jude,r.nina,r.len))walk(l,r,id);
             hours(r,here);
+            outOfTheBoathouse(l,r,here);
             switch(r.phase){
                 case ARRIVAL->arrival(l,r,here);
                 case EVENING->evening(l,r,here);
@@ -484,9 +485,20 @@ public final class Pinehook {
         started(p);
     }
     static void started(ServerPlayer p){var r=runOf(p);if(r!=null&&r.firstPart<0)r.firstPart=r.tick;}
+    /**
+     * 0.4.852: the slip gate opens from outside and the iron door to nobody's hand. Whoever quit in the boathouse and is back in the game on another weekend is out in front of it.
+     * 0.4.854: and that however far a friend's weekend has come by then. Whoever is in there with the weekend that is running stays, even when they drop out for a moment.
+     */
+    static void outOfTheBoathouse(ServerLevel l,Run r,List<ServerPlayer> here){
+        if(r.slipOpen)return;
+        for(var p:here){
+            var q=p.position().subtract(Vec3.atLowerCornerOf(r.base));
+            if(p.isSpectator()||q.y>=3||!PinehookSite.inBoathouse(q)&&!PinehookSite.inBoathouseDoorway(q)||r.phase!=ARRIVAL&&(!ComingBack.justNow(p)||own(p).getLong("PinehookRun")==r.id))continue;
+            var door=at(l,r,PinehookSite.BOATHOUSE_DOOR);if(door.getBlock() instanceof DoorBlock&&door.getValue(DoorBlock.OPEN))continue;
+            ComingBack.set(p,l,Vec3.atLowerCornerOf(r.base).add(PinehookSite.BOAT_FRONT),p.getYRot(),p.getXRot());
+        }
+    }
     static void arrival(ServerLevel l,Run r,List<ServerPlayer> here){
-        // 0.4.852: the slip gate opens from outside and the iron door to nobody's hand. Whoever quit in the boathouse and is back in the game on another weekend is out in front of it.
-        if(!r.slipOpen)for(var p:here){var q=p.position().subtract(Vec3.atLowerCornerOf(r.base));if(!p.isSpectator()&&q.y<3&&PinehookSite.inBoathouse(q))ComingBack.set(p,l,Vec3.atLowerCornerOf(r.base).add(PinehookSite.BOAT_FRONT),p.getYRot(),p.getXRot());}
         if(r.firstPart<0)return;
         boolean all=true;for(var p:here)if(!p.isSpectator()&&!own(p).contains("Part"))all=false;
         if(all||r.tick-r.firstPart>=GATHER_WAIT){r.phase=EVENING;r.evening=0;}

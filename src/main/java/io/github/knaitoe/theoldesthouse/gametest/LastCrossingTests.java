@@ -340,8 +340,9 @@ public final class LastCrossingTests {
                 for(int i=0;i<9;i++){var w=c[5].getInventory().getItem(i).get(DataComponents.CUSTOM_DATA);if(w!=null&&w.copyTag().getString("Crossing").equals("line")){c[5].getInventory().selected=i;break;}}
                 f.at(c[5],P,33.5,0,-58.5);h.assertTrue(LastCrossing.stageLine(c[5],new BlockPos(33,-1,-58))&&LastCrossing.flag(b,"staged")&&is(l,b,LastCrossingSite.STAGED_COIL,Kind.COIL,2)&&f.own(c[5],P).getBoolean("StagedLine"),"the line staged at the head of the ramp");
                 // One leaves the station and comes back to their own place on the roll.
-                f.at(c[3],P,0.5,0,-3.5);LiteraryVignettes.onArrive(c[3],P);
+                f.at(c[3],P,0.5,0,-3.5);NativeTestPlayers.flush(c[3]);NativeTestPlayers.messages(c[3]);LiteraryVignettes.onArrive(c[3],P);
                 h.assertTrue(f.own(c[3],P).getBoolean("Rejoined")&&f.own(c[3],P).getBoolean("Signed")&&LastCrossing.crew(b).contains("lc_six3"),"back, and still on the roll");
+                NativeTestPlayers.flush(c[3]);var greeted=NativeTestPlayers.messages(c[3]);h.assertTrue(!greeted.isEmpty()&&greeted.getLast().contains(LastCrossingTexts.BACK),"and Vera's word is the last they are told, and stays to be read: "+greeted); // 0.4.854
                 // Nobody swims the flood.
                 f.at(c[4],P,20.5,-4,-80.5);Carried.told(c[4]);})
             .thenIdle(11).thenExecute(()->Carried.byTheirOwnSteps(h,c[4],"the river")).thenIdle(1)
@@ -1330,4 +1331,44 @@ public final class LastCrossingTests {
         seq.thenExecute(()->{LastCrossing.resetNow(l,b);h.succeed();});
     }
     @AfterBatch(batch="last_crossing_below") public static void belowDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: the old gallery, the passage beyond its heaps and the chamber behind the feed gate are open only once a crew has opened them itself, on its own third day and night. Whoever quit down there on a crossing of their own and comes back on another crew's Day Three is up
+     * the stair while the rusted door is shut, and once it is open they are in the gallery, before the gate and before the heaps. One who had turned and quit in the ramp's branch is beside its grate, though the branch is dry by then. Nobody is moved who is down there in the day or the
+     * night that goes on.
+     */
+    @GameTest(template="empty",batch="last_crossing_after",timeoutTicks=36000)
+    public static void whoeverQuitBelowComesBackOnAnotherCrewsThirdDay(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);var c=new ServerPlayer[6];var d=new ServerPlayer[1];
+        String[] where={"the ramp's branch","the gallery","the head of the stair behind the rusted door","the chamber","the chamber, the gallery open","the cutoff beyond the heaps, the gallery open"};
+        Vec3[] at={LastCrossingSite.RAMP_BRANCH_WEST,new Vec3(36.5,-11,-53.5),new Vec3(24.7,-6,-54.5),new Vec3(42.5,-11,-51.5),new Vec3(45.5,-11,-54.5),new Vec3(33.5,-11,-44.5)};
+        toNightThree(galleryByDay(dayThree(f,h,c,"lc_first",()->LastCrossing.carryForTest(c[0]),s->s),f,h,c)
+            .thenExecute(()->{f.at(c[0],P,22.5,-6,-61.5);h.assertTrue(use(f,c[0],LastCrossingSite.RAMP_BYPASS)&&LastCrossing.flag(b,"rampOpen"),"the ramp's branch runs full");f.at(c[5],P,33.5,-11,-49.5);})
+            .thenWaitUntil(()->{for(var heap:LastCrossingSite.DEBRIS)if(CrossingBlock.is(l.getBlockState(b.offset(heap)),Kind.DEBRIS)){use(f,c[5],heap);break;}h.assertTrue(LastCrossing.flag(b,"pathCleared"),"the way to the cutoff cleared by hand");}),f,h)
+            .thenWaitUntil(()->h.assertTrue(LastCrossingNightTwo.turned(b).contains(c[0].getUUID()),"the carrier turns on the third night"))
+            .thenExecute(()->{f.at(c[0],P,26.5,-7,-59.5);h.assertTrue(use(f,c[0],LastCrossingSite.PIT_GRATES.get(0)),"the turned folds through the wet grate");
+                f.at(c[1],P,40.5,-11,-53.5);f.at(c[2],P,40.5,-11,-52.5);h.assertTrue(use(f,c[1],LastCrossingSite.FEED_GATE)&&use(f,c[2],LastCrossingSite.FEED_GATE)&&LastCrossing.flag(b,"gateBarred"),"the gate held and barred");
+                f.at(c[5],P,33.5,-11,-44.5);h.assertTrue(use(f,c[5],LastCrossingSite.CUTOFF)&&LastCrossing.flag(b,"cutoff"),"the cutoff wound shut");LastCrossingNightThree.hurry(b,LastCrossingNightThree.DRAIN);})
+            .thenWaitUntil(()->{clearUndertows(l,f);heal(c);h.assertTrue(LastCrossing.flag(b,"drained"),"the chamber down");})
+            .thenExecute(()->{for(int i=1;i<6;i++)f.at(c[i],P,at[i].x,at[i].y,at[i].z);})
+            .thenExecuteFor(20,()->{clearUndertows(l,f);heal(c);})
+            .thenExecute(()->{for(int i=0;i<6;i++){h.assertTrue(rel(f,c[i]).distanceTo(at[i])<.01,"on their own third night they stay in "+where[i]+": "+CameBackTests.where(c[i],b));CameBackTests.quits(f,c[i]);}})
+            .thenWaitUntil(()->h.assertTrue(LastCrossing.phase(b)==-1,"nobody there: the station set back"))
+            .thenExecute(()->galleryByDay(dayThree(f,h,d,"lc_next",()->{},s->s)
+                .thenExecute(()->{for(int i=0;i<4;i++)c[i]=CameBackTests.back(f,c[i]);}).thenIdle(60)
+                .thenExecute(()->{var shut=new ArrayList<String>();
+                    for(int i=0;i<4;i++){var r=rel(f,c[i]);if(!c[i].isAlive()||!(i==0?LastCrossingSite.inPit(r):LastCrossingSite.inGaugeRoom(r))||!CameBackTests.home(c[i],P,b))shut.add(where[i]+" ("+CameBackTests.where(c[i],b)+")");}
+                    h.assertTrue(shut.isEmpty(),"back on another crew's Day Three, nothing opened yet, and still shut in below: "+shut);
+                    for(int i=1;i<4;i++)h.assertTrue(wordOfIt(c[i]).equals(List.of(LastCrossingTexts.GALLERY_OUT)),"and they are told once how they come to be there: "+where[i]);}),f,h,d)
+                // The gallery is open now: who came back first walks down with them, and the two who quit beyond the gate and the heaps come back only then.
+                .thenExecute(()->{f.at(c[1],P,36.5,-11,-53.5);f.at(c[2],P,24.7,-6,-54.5);for(int i=4;i<6;i++)c[i]=CameBackTests.back(f,c[i]);}).thenIdle(60)
+                .thenExecute(()->{var shut=new ArrayList<String>();
+                    for(int i=4;i<6;i++){var r=rel(f,c[i]);if(!c[i].isAlive()||!LastCrossingSite.inGallery(r)||r.z>-48||!CameBackTests.home(c[i],P,b))shut.add(where[i]+" ("+CameBackTests.where(c[i],b)+")");}
+                    h.assertTrue(shut.isEmpty(),"back on another crew's Day Three, and still shut in: "+shut);
+                    for(int i=4;i<6;i++)h.assertTrue(wordOfIt(c[i]).equals(List.of(LastCrossingTexts.SHUT_BEHIND)),"and they are told once how they come to be there: "+where[i]);
+                    h.assertTrue(rel(f,c[1]).distanceTo(at[1])<.01&&rel(f,c[2]).distanceTo(at[2])<.01&&LastCrossingSite.inGallery(rel(f,d[0])),"whoever walked down by the open door stays there: "+CameBackTests.where(c[1],b)+"; "+CameBackTests.where(c[2],b)+"; "+CameBackTests.where(d[0],b));
+                    LastCrossing.resetNow(l,b);h.succeed();}));
+    }
+    @AfterBatch(batch="last_crossing_after") public static void afterDone(ServerLevel l){close();}
+    /** What somebody set on the near side of something shut is told of it. */
+    private static List<String> wordOfIt(ServerPlayer p){NativeTestPlayers.flush(p);return NativeTestPlayers.messages(p).stream().filter(x->x.equals(LastCrossingTexts.GALLERY_OUT)||x.equals(LastCrossingTexts.SHUT_BEHIND)).toList();}
 }

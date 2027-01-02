@@ -43,24 +43,26 @@ public final class Waxworks {
 
     /** A reader in: the figures are put on their marks if they are not there, and the building's night sound goes round them once. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
-        var l=p.serverLevel();ensure(l,b);SITES.add(b.asLong());
+        var l=p.serverLevel();ensure(l,b);SITES.putIfAbsent(b.asLong(),new Object());
         own.putInt("Visits",own.getInt("Visits")+1);
         l.playSound(null,b.offset(0,1,-6),WaxRegistry.ROOM.get(),SoundSource.AMBIENT,.6F,1F);
     }
 
     /**
      * Run 1776: the galleries run seventy blocks from the door, and on arrival their entity sections can still be unloaded, so
-     * while a living reader is anywhere in the museum the figures are looked for again every second.
+     * while a living reader is anywhere in the museum the figures are looked for again every second. 0.4.854: with each museum the one
+     * opening it has somebody in it for, which whoever drops out of the game for a moment is still in (LiteraryVignettes.returned).
      */
-    static final java.util.Set<Long> SITES=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    static final java.util.Map<Long,Object> SITES=new java.util.concurrent.ConcurrentHashMap<>();
     @SubscribeEvent public static void keepFigures(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e){
         var server=e.getServer();
         if(SITES.isEmpty()||server.getTickCount()%20!=11)return;
         var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
-        for(long site:List.copyOf(SITES)){
+        for(long site:List.copyOf(SITES.keySet())){
             var b=BlockPos.of(site);
             if(l.players().stream().anyMatch(p->!p.isSpectator()&&p.isAlive()&&p.distanceToSqr(Vec3.atCenterOf(b))<112*112))ensure(l,b);
-            else SITES.remove(site);
+            // 0.4.854: a night waits ten seconds for whoever is on it (WaxShift), and is over at the latest then. It was lost at the next look around, a second after they had dropped out of the game.
+            else if(WaxShift.night(b)==null)SITES.remove(site);
         }
     }
     @SubscribeEvent public static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent e){SITES.clear();FOUND.clear();}
@@ -82,6 +84,7 @@ public final class Waxworks {
      * for good, beside another of themselves on their mark.
      */
     public static void ensure(ServerLevel l,BlockPos b){
+        if(WaxShift.night(b)==null)WaxShift.rest(l,b);
         put(l,b);
         var ours=new UUID[FIGURES];
         for(int who=0;who<FIGURES;who++){var a=find(l,b,who);if(a!=null)ours[who]=a.getUUID();}

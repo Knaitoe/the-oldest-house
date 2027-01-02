@@ -38,6 +38,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -678,14 +680,14 @@ public final class LabyrinthDoors {
     }
 
     /** 0.4.852: whether somebody stands behind an entry door, in the hall that was laid there for whoever came last, and has not walked in. */
-    static boolean behind(ServerPlayer player, LabyrinthData.Door entry) {
+    static boolean behind(Entity player, LabyrinthData.Door entry) {
         double into = intoRoom(player, entry), aside = entry.facing.getAxis() == Direction.Axis.Z ? player.getX() - entry.lower.getX() - .5 : player.getZ() - entry.lower.getZ() - .5;
         return entry.dimension.equals(player.level().dimension()) && into < THRESHOLD && into > -LabyrinthPlaces.VESTIBULE_DEPTH - 1.5
                 && Math.abs(aside) <= LabyrinthPlaces.VESTIBULE_HALF_WIDTH + 1 && Math.abs(player.getY() - entry.lower.getY()) < 3;
     }
 
     /** How far the player is past an entry door into its room (negative: out in the vestibule). */
-    private static double intoRoom(ServerPlayer player, LabyrinthData.Door entry) {
+    private static double intoRoom(Entity player, LabyrinthData.Door entry) {
         Direction toRoom = entry.facing.getOpposite();
         return (player.getX() - (entry.lower.getX() + 0.5D)) * toRoom.getStepX()
                 + (player.getZ() - (entry.lower.getZ() + 0.5D)) * toRoom.getStepZ();
@@ -1111,12 +1113,14 @@ public final class LabyrinthDoors {
     /** The copying itself, no higher than {@code top} over the door's foot, and nothing round it (0.4.837: a way in that is closed already has all it needs). */
     private static void lay(ServerLevel fromLevel, LabyrinthData.Door from, ServerLevel toLevel, LabyrinthData.Door entry, Rotation turn,
             @Nullable ServerPlayer arriving, int halfWidth, int kFrom, int kTo, int top, @Nullable HouseShape house) {
-        List<AABB> occupied = new ArrayList<>();
-        for (ServerPlayer other : toLevel.players()) {
-            if (other != arriving && !other.isSpectator() && other.distanceToSqr(Vec3.atCenterOf(entry.lower)) < 144.0D) {
-                occupied.add(other.getBoundingBox().inflate(0.75D, 0.5D, 0.75D));
-            }
+        // What touches somebody who is there stays as it is, and on their way to the door nothing is set into what is open.
+        List<AABB> occupied = new ArrayList<>(), ways = new ArrayList<>();
+        for (LivingEntity other : company(toLevel, entry, arriving)) {
+            occupied.add(other.getBoundingBox().inflate(0.75D, 0.5D, 0.75D));
+            if (behind(other, entry)) ways.addAll(wayToTheDoor(toLevel, entry, other));
         }
+        // Where the one who comes will stand is what they stood in, whoever is beside it.
+        AABB comes = arriving == null ? null : arriving.getBoundingBox().move(shifted(arriving.position(), from.lower, entry.lower, turn).subtract(arriving.position()));
         Direction f = from.facing;
         Direction fSide = f.getClockWise();
         Direction g = entry.facing;
@@ -1131,10 +1135,6 @@ public final class LabyrinthDoors {
                     if (toLevel.isOutsideBuildHeight(dst) || !Chunks.here(fromLevel, src)) {
                         continue;
                     }
-                    if (!occupied.isEmpty()) {
-                        AABB cell = new AABB(dst);
-                        if (occupied.stream().anyMatch(cell::intersects)) continue;
-                    }
                     if (house != null && house.keeps(dst.getX() - base.getX(), y, dst.getZ() - base.getZ())) continue;
                     BlockState state = house == null ? null : house.at(dst.getX() - base.getX(), y, dst.getZ() - base.getZ());
                     if (state == null) {
@@ -1146,12 +1146,52 @@ public final class LabyrinthDoors {
                         if(!toLevel.getBlockState(dst).isAir())continue;
                         state=Blocks.DARK_OAK_PLANKS.defaultBlockState();
                     }
+                    AABB cell = new AABB(dst);
+                    boolean room = comes != null && comes.intersects(cell) && state.getCollisionShape(toLevel, dst).isEmpty();
+                    if (!room && (occupied.stream().anyMatch(cell::intersects) || stays(toLevel, dst, state, y) && ways.stream().anyMatch(cell::intersects))) continue;
                     if (toLevel.getBlockState(dst) != state) {
                         toLevel.setBlock(dst, state, FLAGS);
                     }
                 }
             }
         }
+    }
+
+    /** Everybody else who is near a door, and the animals that belong to somebody. */
+    private static List<LivingEntity> company(ServerLevel level, LabyrinthData.Door entry, @Nullable ServerPlayer arriving) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (ServerPlayer other : level.players()) {
+            if (other != arriving && !other.isSpectator() && other.distanceToSqr(Vec3.atCenterOf(entry.lower)) < 144.0D) out.add(other);
+        }
+        out.addAll(level.getEntitiesOfClass(TamableAnimal.class, new AABB(entry.lower).inflate(11.0D), TamableAnimal::isTame));
+        return out;
+    }
+
+    /**
+     * 0.4.854: what a body takes up on its way from where somebody stands behind a door to that door. The hall there is laid anew for each who comes, and whoever had gone a few steps to the side was left the cells they touched and no
+     * more: a friend who came by a narrower hall walled them in. If one does not walk from where they are, it is all that lies between.
+     */
+    private static List<AABB> wayToTheDoor(ServerLevel level, LabyrinthData.Door entry, LivingEntity other) {
+        Direction side = entry.facing.getClockWise();
+        BlockPos front = entry.lower.relative(entry.facing);
+        int wide = LabyrinthPlaces.VESTIBULE_HALF_WIDTH;
+        BoundingBox hall = BoundingBox.fromCorners(front.relative(side, -wide).below(),
+                front.relative(entry.facing, LabyrinthPlaces.VESTIBULE_DEPTH).relative(side, wide).above(LabyrinthPlaces.VESTIBULE_TOP));
+        AABB body = other.getBoundingBox();
+        BlockPos[] stands = BlockPos.betweenClosedStream(BlockPos.containing(body.minX + 0.01D, body.minY + 0.01D, body.minZ + 0.01D),
+                BlockPos.containing(body.maxX - 0.01D, body.minY + 0.01D, body.maxZ - 0.01D)).map(BlockPos::immutable).toArray(BlockPos[]::new);
+        List<AABB> out = new ArrayList<>();
+        for (OnFoot.Spot spot : OnFoot.way(level, hall, at -> at.x() == front.getX() && at.z() == front.getZ() && Math.abs(at.y() - front.getY()) < 1.0D, stands)) {
+            out.add(new AABB(spot.x() + 0.2D, spot.y(), spot.z() + 0.2D, spot.x() + 0.8D, spot.y() + 1.8D, spot.z() + 0.8D).inflate(0.75D, 0.5D, 0.75D));
+        }
+        if (out.isEmpty()) out.add(body.minmax(new AABB(front).expandTowards(0.0D, 0.8D, 0.0D)).inflate(0.1D, 0.5D, 0.1D));
+        return out;
+    }
+
+    /** Whether a cell on somebody's way keeps what is in it: no floor is taken there, and nothing higher than a rug is set into what is open. */
+    private static boolean stays(ServerLevel level, BlockPos at, BlockState next, int y) {
+        if (y < 0) return !next.isCollisionShapeFullBlock(level, at);
+        return next.getCollisionShape(level, at).max(Direction.Axis.Y) > 0.13D && !level.getBlockState(at).isCollisionShapeFullBlock(level, at);
     }
 
     /** Whether a player other than {@code self} is in or just either side of this door, and not on their way out through it in the same moment (0.4.851: two who went home side by side each left it open for the other). */

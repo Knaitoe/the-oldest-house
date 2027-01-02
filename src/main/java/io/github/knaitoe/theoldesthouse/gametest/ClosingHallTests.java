@@ -216,4 +216,70 @@ public final class ClosingHallTests {
         .thenExecute(()->h.assertTrue(p[1].isAlive()&&!p[1].isInWall()&&p[1].getHealth()==p[1].getMaxHealth()&&friend.isAlive(),"the one back after it: "+CameBackTests.where(p[1],b))).thenSucceed();
     }
     @AfterBatch(batch="closing_came_back") public static void nobodyComesBackIntoTheClosedHallDone(ServerLevel l){close();}
+    private static Vec3 spot(LiteraryTests.Fixture f,ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(f.base(P)));}
+    /** 0.4.854: three are back in the hall's last seconds. Whoever cannot crawl out of it anymore is on the step inside the way in; whoever can does; and whoever was in the squeeze when it shut goes on along it. On a friend who was in there all along it shuts. */
+    @GameTest(template="empty",batch="closing_last_seconds",timeoutTicks=4000)
+    public static void nobodyComesBackToBeCrushed(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("closing_far",P),f.player("closing_near",P),f.player("closing_crawls",P)};var friend=f.player("closing_ahead",P);var stays=f.player("closing_all_along",P);var b=f.base(P);var way=new Afoot[2];
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+        .thenExecute(()->{kid(friend,"Chad");kid(friend,"Daisy");for(var q:p)f.at(q,P,-12.5,0,-4.5);f.at(stays,P,-12.5,0,-4.5);begin(f,friend);})
+        .thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Run"),"it has started"))
+        .thenExecute(()->{ClosingHall.TEST_HOLD=true;ClosingHall.edit(friend.server,t->{for(var who:ClosingHall.CHILDREN)t.putBoolean(who+"Gone",true);});
+            f.at(p[0],P,.5,0,-20.5);f.at(p[1],P,.5,0,-4.5);f.at(p[2],P,.5,0,-3.5);f.at(stays,P,.5,0,-12.5);}).thenIdle(300)
+        .thenExecute(()->{for(var q:p)CameBackTests.quits(f,q);f.at(friend,P,-12.5,0,-3.5);}).thenIdle(20)
+        .thenExecute(()->{ClosingHall.stage(friend,7);p[2]=CameBackTests.back(f,p[2]);}).thenIdle(10).thenExecute(()->f.at(p[2],P,-6.5,0,-2.5)).thenIdle(10)
+        .thenExecute(()->{ClosingHall.stage(friend,8);for(int i=0;i<2;i++)p[i]=CameBackTests.back(f,p[i]);ClosingHall.TEST_HOLD=false;}).thenIdle(10)
+        .thenExecute(()->{h.assertTrue(spot(f,p[1]).distanceToSqr(.5,0,-4.5)<.3,"whoever can still crawl out is where they were: "+CameBackTests.where(p[1],b));
+            way[0]=new Afoot(p[1],b).atAPlayersPace().to(.5,0,-2.5).to(-12.5,0,-2.5);way[1]=new Afoot(p[2],b).atAPlayersPace().to(-12.5,0,-2.5);})
+        .thenWaitUntil(()->{way[0].go();h.assertTrue(ClosingHall.stage(set(f))==9,"it has shut");}).thenExecuteFor(12,()->way[0].go())
+        .thenExecute(()->{var far=spot(f,p[0]);
+            h.assertTrue(p[0].isAlive()&&p[0].getHealth()==p[0].getMaxHealth()&&!p[0].isInWall()&&far.z>=0&&far.z<1,"whoever could not stands on the step inside the way in: "+CameBackTests.where(p[0],b));
+            h.assertTrue(stays.isDeadOrDying(),"on whoever was in there all along it shuts: "+CameBackTests.where(stays,b));
+            h.assertTrue(spot(f,p[2]).distanceToSqr(-6.5,0,-2.5)<.3,"and whoever was in the squeeze is in it still: "+CameBackTests.where(p[2],b));})
+        .thenWaitUntil(()->{boolean one=way[0].go(),two=way[1].go();h.assertTrue(one&&two,"still on their way");})
+        .thenExecute(()->{for(int i=1;i<3;i++)h.assertTrue(p[i].isAlive()&&ClosingHallSite.past(spot(f,p[i])),"out at its other end, number "+i+": "+CameBackTests.where(p[i],b));}).thenSucceed();
+    }
+    @AfterBatch(batch="closing_last_seconds") public static void lastSecondsDone(ServerLevel l){close();}
+    /** 0.4.854: the walls have stepped in over the spot where they had stood, and there is time enough. They are beside the wall, and it has not hurt them. */
+    @GameTest(template="empty",batch="closing_stepped_in",timeoutTicks=4000)
+    public static void aWallThatSteppedInMeanwhileDoesNotHurtThem(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("closing_beside",P)};var friend=f.player("closing_stays",P);var b=f.base(P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+        .thenExecute(()->{kid(friend,"Chad");kid(friend,"Daisy");f.at(p[0],P,-12.5,0,-4.5);begin(f,friend);})
+        .thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Run"),"it has started"))
+        .thenExecute(()->{ClosingHall.TEST_HOLD=true;ClosingHall.stage(friend,2);f.at(p[0],P,2.5,0,-30.5);}).thenIdle(2)
+        .thenExecute(()->{h.assertTrue(p[0].getHealth()==p[0].getMaxHealth(),"there was room there");CameBackTests.quits(f,p[0]);}).thenIdle(20)
+        .thenExecute(()->{ClosingHall.stage(friend,5);h.assertTrue(ash(f,2,0,-31),"and there is not anymore");p[0]=CameBackTests.back(f,p[0]);}).thenIdle(40)
+        .thenExecute(()->{var at=spot(f,p[0]);h.assertTrue(p[0].getHealth()==p[0].getMaxHealth()&&!p[0].isInWall()&&at.x<2&&Math.abs(at.z+30.5)<2.5,"beside the wall, and unhurt: "+CameBackTests.where(p[0],b));
+            f.at(friend,P,1.5,0,-26.5);ClosingHall.stage(friend,7);
+            for(var q:java.util.List.of(p[0],friend))h.assertTrue(q.getHealth()<q.getMaxHealth()&&spot(f,q).x<1,"at its next step it shoves them as it does anybody: "+CameBackTests.where(q,b));}).thenSucceed();
+    }
+    @AfterBatch(batch="closing_stepped_in") public static void steppedInDone(ServerLevel l){close();}
+    /** 0.4.854: along the squeeze at a reader's own pace while the walls still step in. Nothing shoves them out of it, though there is ash right over them. */
+    @GameTest(template="empty",batch="closing_squeeze",timeoutTicks=4000)
+    public static void theSqueezeIsOpenUntilTheHallIsShut(GameTestHelper h){
+        var f=fixture(h);var p=f.player("closing_squeeze",P);
+        var seq=h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+        .thenExecute(()->{kid(p,"Chad");kid(p,"Daisy");begin(f,p);}).thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Run"),"it has started"))
+        .thenExecute(()->{ClosingHall.TEST_HOLD=true;ClosingHall.edit(p.server,t->{for(var who:ClosingHall.CHILDREN)t.putBoolean(who+"Gone",true);});});
+        for(int st:new int[]{2,5,7}){
+            seq=seq.thenExecute(()->{ClosingHall.stage(p,st);f.at(p,P,.5-ClosingHallSite.halfWidth(st),0,-2.5);});
+            seq=Afoot.walk(h,seq,"along the squeeze at stage "+st,()->new Afoot(p,f.base(P)).atAPlayersPace().to(-12.5,0,-2.5));
+            seq=seq.thenExecute(()->h.assertTrue(p.getHealth()==p.getMaxHealth(),"and unhurt, at stage "+st+": "+CameBackTests.where(p,f.base(P))));
+        }
+        seq.thenSucceed();
+    }
+    @AfterBatch(batch="closing_squeeze") public static void squeezeDone(ServerLevel l){close();}
+    /** 0.4.854: whoever quits with a child on their back leaves the child behind, and it stands in the hall. It had hung in the air where their back had been. */
+    @GameTest(template="empty",batch="closing_set_down",timeoutTicks=4000)
+    public static void aChildOnTheirBackStandsInTheHallWhenTheyQuit(GameTestHelper h){
+        var f=fixture(h);var gone=f.player("closing_carries",P);var friend=f.player("closing_takes",P);var b=f.base(P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+        .thenExecute(()->{kid(friend,"Chad");kid(friend,"Daisy");begin(f,friend);}).thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Run"),"it has started"))
+        .thenExecute(()->{ClosingHall.TEST_HOLD=true;f.at(gone,P,.5,0,-42.5);f.at(friend,P,-.5,0,-38.5);LiteraryVignettes.talk(gone,kid(gone,"Chad"));LiteraryVignettes.talk(gone,kid(gone,"Daisy"));}).thenIdle(10)
+        .thenExecute(()->{h.assertTrue(set(f).hasUUID("DaisyBack")&&kid(friend,"Daisy").getY()>b.getY()+.5,"Daisy is on their back: "+(kid(friend,"Daisy").getY()-b.getY()));CameBackTests.quits(f,gone);}).thenIdle(5)
+        .thenExecute(()->{for(var who:ClosingHall.CHILDREN)h.assertTrue(Math.abs(kid(friend,who).getY()-b.getY())<.01,who+" stands on the floor: "+(kid(friend,who).getY()-b.getY()));
+            LiteraryVignettes.talk(friend,kid(friend,"Daisy"));h.assertTrue(set(f).hasUUID("DaisyHand")&&set(f).getUUID("DaisyHand").equals(friend.getUUID()),"and a friend can take her by the hand");}).thenSucceed();
+    }
+    @AfterBatch(batch="closing_set_down") public static void setDownDone(ServerLevel l){close();}
 }

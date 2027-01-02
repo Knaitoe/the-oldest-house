@@ -6,7 +6,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -46,8 +45,6 @@ public final class ColdRoom {
     /** A reader in: the three are put where they keep if they are not there, and the house's night sound goes round once. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         var l=p.serverLevel();ensure(l,b);ColdNight.open(b);
-        // 0.4.852: nothing leads up into the house from the foot of the steps. Whoever is back in the game down there on another night is in the kitchen.
-        if(p.getY()<b.getY()-2)ColdEnd.put(p,b,ColdEnd.KITCHEN,Direction.WEST.toYRot());
         own.putInt("Visits",own.getInt("Visits")+1);
         l.playSound(null,b.offset(0,1,-4),ColdRegistry.ROOM.get(),SoundSource.AMBIENT,.6F,1F);
     }

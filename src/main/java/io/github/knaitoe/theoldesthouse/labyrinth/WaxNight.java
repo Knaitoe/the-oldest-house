@@ -105,7 +105,7 @@ public final class WaxNight {
     /** The museum a reader is in, or null. */
     public static @Nullable BlockPos site(ServerPlayer p){
         if(!p.level().dimension().equals(NovelRooms.dimension(Waxworks.PLACE)))return null;
-        for(long s:Waxworks.SITES){var b=BlockPos.of(s);if(WaxSite.inside(p.position().subtract(b.getX(),b.getY(),b.getZ())))return b;}
+        for(long s:Waxworks.SITES.keySet()){var b=BlockPos.of(s);if(WaxSite.inside(p.position().subtract(b.getX(),b.getY(),b.getZ())))return b;}
         return null;
     }
     static boolean onShift(ServerPlayer p){return p.isAlive()&&!p.isSpectator();}
@@ -141,7 +141,7 @@ public final class WaxNight {
         // A reader who has left forgets what turned.
         if(server.getTickCount()%20==7)for(var id:List.copyOf(TURNED.keySet())){var p=server.getPlayerList().getPlayer(id);if(p==null||site(p)==null){TURNED.remove(id);TURNED_AT.remove(id);SENT.remove(id);if(p!=null)HousePackets.send(p,new WaxLookPayload(new int[0],new float[0]));}}
         var data=LabyrinthData.get(server);
-        for(long s:List.copyOf(Waxworks.SITES)){
+        for(long s:List.copyOf(Waxworks.SITES.keySet())){
             var b=BlockPos.of(s);
             var readers=new ArrayList<ServerPlayer>();
             for(var p:l.players())if(onShift(p)&&b.equals(site(p)))readers.add(p);

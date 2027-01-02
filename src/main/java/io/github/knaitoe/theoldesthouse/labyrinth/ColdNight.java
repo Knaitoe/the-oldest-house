@@ -84,7 +84,7 @@ public final class ColdNight {
         var l=e.getServer().getLevel(NovelRooms.dimension(ColdRoom.PLACE));if(l==null)return;
         for(long s:List.copyOf(NIGHTS.keySet())){
             var b=BlockPos.of(s);var n=NIGHTS.get(s);if(n==null)continue;
-            ColdEnd.taken(l,b,n);
+            ColdEnd.taken(l,b,n);ColdEnd.outside(l,b,n);
             var w=who(l,b);var readers=w.get(0);var watchers=w.get(1);
             if(readers.isEmpty()){if(++n.empty>=EMPTY){putBack(l,b);NIGHTS.remove(s);ColdRoom.ensure(l,b);}continue;}
             n.empty=0;

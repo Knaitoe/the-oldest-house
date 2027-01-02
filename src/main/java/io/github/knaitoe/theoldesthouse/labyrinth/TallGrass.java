@@ -82,8 +82,6 @@ public final class TallGrass {
         Field(BlockPos b){base=b;}
     }
     private static final Map<Long,Field> FIELDS=new HashMap<>();
-    /** 0.4.767: whether this place has anything going on in memory; a reader who logs back in where it has not arrives again (LiteraryVignettes.returned). */
-    static boolean running(BlockPos b){return FIELDS.containsKey(b.asLong());}
     private static final Map<UUID,String> WITH=new HashMap<>();
     public static void clearAll(){FIELDS.clear();WITH.clear();CAPS.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
@@ -151,7 +149,7 @@ public final class TallGrass {
         var d=LabyrinthData.get(p.server);
         var age=HouseRead.value(d,p.getUUID(),HouseRead.Trait.AGE,false);own.putString("GrassRadio",age.equals("ANALOG")||age.equals("TRANSITIONAL")?"tape":"phone");
         var home=HouseRead.value(d,p.getUUID(),HouseRead.Trait.HOME,true);if(!home.isEmpty())own.putString("GrassHome",home);
-        cue(p,"A county road, late in the afternoon. Across it, the wagon on the shoulder with its hazards ticking, and past the ditch, grass higher than your head.");
+        if(LiteraryVignettes.atTheWayIn(p))cue(p,"A county road, late in the afternoon. Across it, the wagon on the shoulder with its hazards ticking, and past the ditch, grass higher than your head.");
     }
 
     // ------------------------------------------------------------------------------------------------ the road's clock

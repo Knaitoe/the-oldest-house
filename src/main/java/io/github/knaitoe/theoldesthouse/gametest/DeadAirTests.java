@@ -155,4 +155,92 @@ public final class DeadAirTests {
             .thenSucceed();
     }
     @AfterBatch(batch="dead_air_booth") public static void boothDone(ServerLevel l){close();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.854: whoever quits in there and comes back
+    private static String told(java.util.List<String> said){return said.isEmpty()?", told nothing":", told "+said;}
+    private static final String AGAIN="You are in the basement again";
+    private record Spot(String where,int channel,double x,double y,double z){}
+    /** Where a body can stand at the edges of what the dial opens: pressed against a wall of it, close behind the bulkhead's wall, and in its doorways. */
+    private static final java.util.List<Spot> EDGES=java.util.List.of(new Spot("against the hallway's east wall",DeadAirGame.STAGE,2.69,0,-16.5),new Spot("against that wall of the drain",DeadAirGame.MARSH,2.62,0,-20.5),
+        new Spot("right behind the bulkhead's wall",DeadAirGame.STAGE,1.5,0,-14.31),new Spot("in the end room's doorway",DeadAirGame.STAGE,3.4,0,-24),new Spot("in its doorway's corner",DeadAirGame.STAGE,3.2,0,-23.5),
+        new Spot("in the drain's mouth",DeadAirGame.MARSH,.5,0,-26.9),new Spot("under the bank",DeadAirGame.MARSH,.5,0,-27.4));
+    /** Nothing on the far side opens anything: the hallway was shut before and behind them, or they were set from inside a wall of it onto the shut marsh. */
+    @GameTest(template="empty",batch="dead_air_edges0854",timeoutTicks=9000)
+    public static void whoeverQuitAtTheHallwaysEdgesOrInItsDoorwaysIsInTheBasementAgain(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("dead_air_edges",P)};var b=f.base(P);var wrong=new java.util.ArrayList<String>();
+        // The third visit: nothing walks in the hallway then.
+        var seq=h.startSequence().thenExecute(()->{hold(f);visit(f,p[0],2,true);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==3,"the third visit"));
+        for(var at:EDGES)seq=seq.thenExecute(()->{
+                for(int i=0;i<at.channel;i++){f.click(p[0],P,DeadAirSet.RECEIVER);basement(f,p[0]);}f.at(p[0],P,at.x,at.y,at.z);
+                h.assertTrue(set(f).getInt("Channel")==at.channel&&f.out.noCollision(p[0],p[0].getBoundingBox())&&CameBackTests.home(p[0],P,b),"they stand free "+at.where+", and the way home is open: "+CameBackTests.where(p[0],b));
+                CameBackTests.quits(f,p[0]);})
+            .thenWaitUntil(()->h.assertTrue(!set(f).getBoolean("Run"),"with nobody there the set puts itself back")).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(40)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);if(p[0].isInWall()||!CameBackTests.home(p[0],P,b)||said.stream().noneMatch(m->m.contains(AGAIN)))wrong.add("quit "+at.where+", back at "+CameBackTests.where(p[0],b)+", home "+CameBackTests.home(p[0],P,b)+told(said));basement(f,p[0]);});
+        seq.thenExecute(()->h.assertTrue(wrong.isEmpty(),"whoever quit past the bulkhead is in the basement again: "+wrong)).thenSucceed();
+    }
+    @AfterBatch(batch="dead_air_edges0854") public static void edgesDone(ServerLevel l){close();}
+
+    /** The shack's iron door is shut for every show until the masts lock, and there is nothing in there to open it with. */
+    @GameTest(template="empty",batch="dead_air_shack0854",timeoutTicks=9000)
+    public static void whoeverQuitInTheShackIsNotShutInItByAFriendsNextShow(GameTestHelper h){
+        var f=fixture(h);var p=new ServerPlayer[]{f.player("dead_air_shack",P)};var friend=new ServerPlayer[1];var b=f.base(P);var stood=new net.minecraft.world.phys.Vec3[1];
+        h.startSequence().thenExecute(()->{hold(f);visit(f,p[0],1,true);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==2,"the second visit"))
+            .thenExecute(()->{friend[0]=f.player("dead_air_next_show",P);for(int i=0;i<2;i++){f.click(p[0],P,DeadAirSet.RECEIVER);basement(f,p[0]);}f.click(p[0],P,DeadAirSet.BREAKERS[0]);
+                for(int i=0;i<3;i++)for(int n=0;n<DeadAirSet.TARGETS[i];n++)f.click(p[0],P,DeadAirSet.DISHES[i]);basement(f,p[0]);})
+            .thenWaitUntil(()->h.assertTrue(set(f).getBoolean("Shack")&&set(f).getInt("Dead")==0,"the three masts lock, and the shack's door stands open"))
+            .thenExecute(()->{f.click(p[0],P,DeadAirSet.BREAKERS[0]);f.at(p[0],P,-1.5,0,-66);h.assertTrue(CameBackTests.home(p[0],P,b),"in the shack, its door open: "+CameBackTests.where(p[0],b));CameBackTests.quits(f,p[0]);})
+            .thenIdle(5).thenExecute(()->p[0]=CameBackTests.back(f,p[0])).thenIdle(30)
+            .thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(p[0].position().distanceToSqr(DeadAirSet.at(b,-1.5,0,-66))<.01&&said.stream().noneMatch(m->m.contains(AGAIN)),"back while the door still stands open, they are where they were: "+CameBackTests.where(p[0],b)+told(said));
+                CameBackTests.quits(f,p[0]);f.leave(friend[0]);})
+            .thenWaitUntil(()->h.assertTrue(!set(f).getBoolean("Run"),"the friend has gone too, and the set puts itself back"))
+            .thenExecute(()->visit(f,friend[0],2,true)).thenIdle(5)
+            .thenExecute(()->{for(int i=0;i<2;i++){f.click(friend[0],P,DeadAirSet.RECEIVER);basement(f,friend[0]);}stood[0]=friend[0].position();
+                h.assertTrue(set(f).getInt("RunVisit")==3&&set(f).getInt("Channel")==DeadAirGame.MARSH&&!f.out.getBlockState(b.offset(DeadAirSet.SHACK_DOOR)).getValue(DoorBlock.OPEN),"the friend's own show, on the marsh, the shack shut");p[0]=CameBackTests.back(f,p[0]);})
+            .thenIdle(40).thenExecute(()->{var said=NativeTestPlayers.messages(p[0]);h.assertTrue(CameBackTests.home(p[0],P,b)&&said.stream().anyMatch(m->m.contains(AGAIN)),"whoever quit in the shack is in the basement again: "+CameBackTests.where(p[0],b)+told(said));
+                h.assertTrue(friend[0].position().distanceToSqr(stood[0])<.01,"and the friend is where they were");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="dead_air_shack0854") public static void shackDone(ServerLevel l){close();}
+
+    /** The dial goes by who is out past the hallway, and somebody in a doorway of it was not: the doorway became a wall around them. */
+    @GameTest(template="empty",batch="dead_air_dial0854",timeoutTicks=4000)
+    public static void theDialSticksWhileSomebodyStandsInADoorwayPastTheHallway(GameTestHelper h){
+        var f=fixture(h);var dial=f.player("dead_air_dial",P);var b=f.base(P);var wrong=new java.util.ArrayList<String>();
+        h.startSequence().thenExecute(()->{hold(f);visit(f,dial,2,true);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==3,"the third visit"))
+            .thenExecute(()->{var q=f.player("dead_air_doorway",P);
+                for(var at:EDGES)if(at.x>3||at.z<-26){f.at(q,P,.5,0,-3.5);while(set(f).getInt("Channel")!=at.channel){f.click(dial,P,DeadAirSet.RECEIVER);basement(f,dial);}
+                    f.at(q,P,at.x,at.y,at.z);NativeTestPlayers.messages(dial);f.click(dial,P,DeadAirSet.RECEIVER);basement(f,dial);NativeTestPlayers.flush(dial);var said=NativeTestPlayers.messages(dial);
+                    if(set(f).getInt("Channel")!=at.channel||!f.out.noCollision(q,q.getBoundingBox())||said.stream().noneMatch(m->m.contains("The dial sticks")))wrong.add(at.where+": channel "+set(f).getInt("Channel")+", "+CameBackTests.where(q,b)+told(said));}
+                h.assertTrue(wrong.isEmpty(),"nobody has a wall laid around them by the dial: "+wrong);
+                // Whoever is in the hallway itself stays clear, as ever; turning the picture off takes the tall one from behind them.
+                f.at(q,P,2.69,0,-20.5);f.click(dial,P,DeadAirSet.RECEIVER);h.assertTrue(set(f).getInt("Channel")==DeadAirGame.STATIC&&f.out.noCollision(q,q.getBoundingBox()),"with somebody in the hallway the dial turns");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="dead_air_dial0854") public static void dialDone(ServerLevel l){close();}
+
+    /** Only the dial opens the bulkhead, and it stands in the basement. */
+    @GameTest(template="empty",batch="dead_air_left0854",timeoutTicks=4000)
+    public static void whoeverIsLeftAloneBehindTheLockedBulkheadIsInTheBasementAgain(GameTestHelper h){
+        var f=fixture(h);var p=f.player("dead_air_left",P);var b=f.base(P);var friend=new ServerPlayer[1];
+        h.startSequence().thenExecute(()->{hold(f);visit(f,p,2,true);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&set(f).getInt("RunVisit")==3,"the third visit")).thenIdle(5)
+            .thenExecute(()->{friend[0]=f.player("dead_air_at_the_dial",P);f.click(friend[0],P,DeadAirSet.RECEIVER);f.at(p,P,.5,0,-20.5);for(int i=0;i<2;i++)f.click(friend[0],P,DeadAirSet.RECEIVER);basement(f,friend[0]);
+                h.assertTrue(set(f).getInt("Channel")==DeadAirGame.STATIC&&!CameBackTests.home(p,P,b),"a friend turns the dial to static with them in the hallway");NativeTestPlayers.flush(p);NativeTestPlayers.messages(p);})
+            .thenIdle(60).thenExecute(()->{var said=NativeTestPlayers.messages(p);h.assertTrue(p.position().distanceToSqr(DeadAirSet.at(b,.5,0,-20.5))<.01&&said.stream().noneMatch(m->m.contains(AGAIN)),"while the friend is at the dial they wait there for it: "+CameBackTests.where(p,b)+told(said));f.leave(friend[0]);})
+            .thenIdle(60).thenExecute(()->{var said=NativeTestPlayers.messages(p);h.assertTrue(CameBackTests.home(p,P,b)&&said.stream().filter(m->m.contains(AGAIN)).count()==1,"the friend gone home, they are in the basement again: "+CameBackTests.where(p,b)+told(said));})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="dead_air_left0854") public static void leftDone(ServerLevel l){close();}
+
+    /** Every spot of the set, in every show: up at the curtain and in the booth, in the studio, the hallway, the end room, on the marsh and in the shack. */
+    @GameTest(template="empty",batch="dead_air_everywhere0854",timeoutTicks=9000)
+    public static void whereverSomebodyQuitsOnTheSetThereIsAWayHomeInEveryShow(GameTestHelper h){
+        var f=fixture(h);var p=f.player("dead_air_everywhere",P);var b=f.base(P);var box=OutdoorBounds.within(P,b);var states=new java.util.ArrayList<WhereTheyQuit.State>();
+        for(int v=2;v<=4;v++)for(int c=0;c<=(v==2?3:2);c++){int visit=v,channel=Math.min(2,c);boolean shack=c==3;
+            states.add(new WhereTheyQuit.State("visit "+v+" on channel "+channel+(shack?" with the shack open":""),()->{visit(f,p,visit-1,true);for(int i=0;i<channel;i++){f.click(p,P,DeadAirSet.RECEIVER);basement(f,p);}
+                if(shack)for(int i=0;i<3;i++)for(int n=0;n<DeadAirSet.TARGETS[i];n++)f.click(p,P,DeadAirSet.DISHES[i]);basement(f,p);},
+                ()->f.chunks.ready()&&set(f).getInt("RunVisit")==visit&&set(f).getInt("Channel")==channel&&set(f).getBoolean("Shack")==shack));}
+        new WhereTheyQuit(h,p,b,1.8).everywhere(h.startSequence().thenExecute(()->hold(f)),states,()->WhereTheyQuit.floors(OnFoot.from(f.out,box,b.offset(0,0,-2))),()->WhereTheyQuit.ways(OnFoot.from(f.out,box,b.offset(0,0,-2))),
+            DeadAirSet.at(b,.5,0,-2.5),at->false,()->{DeadAirGame.clearAll();DeadAirGame.tick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(()->true,p.server));}).thenSucceed();
+    }
+    @AfterBatch(batch="dead_air_everywhere0854") public static void everywhereDone(ServerLevel l){close();}
 }

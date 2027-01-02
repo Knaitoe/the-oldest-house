@@ -192,4 +192,50 @@ public final class SpeakUpTests {
         .thenIdle(100).thenExecute(()->{var t=SpeakUp.record(f.data(),p[0].getUUID());h.assertTrue(there.getAsInt()==5&&t.getBoolean("Here")&&t.getInt("T")>0,"all of them are there again, and it goes on: "+there.getAsInt()+" "+t);}).thenSucceed();
     }
     @AfterBatch(batch="speak_up_back") public static void theTableIsLaidAgainForWhoeverComesBackToItDone(ServerLevel l){if(active!=null){active.close();active=null;}Talk.clearAll();}
+    /** One reader at the table, and supper on. */
+    private static GameTestSequence supper(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] p,String name){
+        var place=SpeakUp.PLACE;var l=f.in;var b=f.base(place);var a=LabyrinthPlaces.slotBounds(f.origin,place);p[0]=NativeTestPlayers.survival(h,name);f.players.add(p[0]);
+        f.chunks.hold(l,new AABB(a.minX(),a.minY(),a.minZ(),a.maxX()+1,a.maxY()+1,a.maxZ()+1));
+        return h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the dining room is resident")).thenExecute(()->{
+            SpeakUp.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);enterEveryQuietRoom(f.data(),p[0].getUUID());
+            p[0].teleportTo(l,b.getX()-2.5,b.getY(),b.getZ()-8.5,-90,0);p[0].hasChangedDimension();p[0].setDeltaMovement(Vec3.ZERO);SpeakUp.arrived(p[0],place);})
+        .thenWaitUntil(()->h.assertTrue(own(f,p[0]).getInt("T")>30,"supper is on"));
+    }
+    private static CompoundTag own(LiteraryTests.Fixture f,ServerPlayer p){return SpeakUp.record(f.data(),p.getUUID());}
+    private static void at(LiteraryTests.Fixture f,ServerPlayer p,String clock,int tick){var t=own(f,p);t.putInt(clock,tick);f.data().setStateEntry(SpeakUp.STATE,p.getUUID().toString(),t);}
+    private static List<LiteraryActor> theirs(LiteraryTests.Fixture f,ServerPlayer p){return f.in.getEntitiesOfClass(LiteraryActor.class,SpeakUp.room(f.base(SpeakUp.PLACE)).inflate(2),x->x.owner().map(p.getUUID()::equals).orElse(false));}
+    /** 0.4.854: Ruth has asked, and what stood on the screen is gone with the server that has stopped. She asks again: not a word is said at that table until they have answered. */
+    @GameTest(template="empty",batch="speak_up_stop",timeoutTicks=3000)
+    public static void ruthAsksAgainWhenTheServerHasStoppedAtHerQuestion(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;ServerPlayer[] p={null};int[] offer={0};
+        supper(h,f,p,"supper_asked").thenExecute(()->at(f,p[0],"T",430)).thenWaitUntil(()->h.assertTrue(!Talk.replies(p[0]).isEmpty(),"Ruth asks them"))
+        .thenExecute(()->{CameBackTests.quits(f,p[0]);SpeakUp.forget();LiteraryVignettes.clearAll();f.reload();p[0]=CameBackTests.back(f,p[0]);})
+        .thenIdle(100).thenExecute(()->{h.assertTrue(theirs(f,p[0]).size()==5&&Talk.lines(p[0]).contains("Ruth: You can answer.")&&Talk.replies(p[0]).contains(SpeakUp.FINE),
+            "back at the table five seconds, with the same five there, they are asked: "+theirs(f,p[0]).size()+", said "+Talk.lines(p[0])+", to answer "+Talk.replies(p[0])+", "+own(f,p[0]));offer[0]=Talk.token(p[0]);})
+        .thenIdle(20).thenExecute(()->h.assertTrue(Talk.token(p[0])==offer[0]&&Talk.choose(p[0],SpeakUp.FINE),"once, and can answer"))
+        .thenIdle(80).thenExecute(()->h.assertTrue(SpeakUp.voice(f.data(),p[0].getUUID())&&own(f,p[0]).getInt("T2")>60,"and supper goes on: "+own(f,p[0]))).thenSucceed();
+    }
+    @AfterBatch(batch="speak_up_stop") public static void stopDone(ServerLevel l){if(active!=null){active.close();active=null;}Talk.clearAll();}
+    /** A server that stops knows nobody at its tables afterward. Their five sit there still, and how far supper had come is written down: whoever is back goes on from there. */
+    @GameTest(template="empty",batch="speak_up_closed",timeoutTicks=3000)
+    public static void supperGoesOnWhereTheServerHasStopped(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;ServerPlayer[] p={null};
+        supper(h,f,p,"supper_closed").thenExecute(()->at(f,p[0],"T",280)).thenIdle(5)
+        .thenExecute(()->{CameBackTests.quits(f,p[0]);Uptime.stopped(f.in.getServer(),SpeakUp.class);LiteraryVignettes.clearAll();f.reload();}).thenIdle(10).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+        .thenIdle(60).thenExecute(()->h.assertTrue(theirs(f,p[0]).size()==5&&own(f,p[0]).getInt("T")>280,"the five at the table sit there still, and it goes on from where it was: "+theirs(f,p[0]).size()+", "+own(f,p[0]))).thenSucceed();
+    }
+    @AfterBatch(batch="speak_up_closed") public static void closedDone(ServerLevel l){if(active!=null){active.close();active=null;}Talk.clearAll();}
+    /** 0.4.854: Dell has dragged his chair aside for whoever has answered. When they came to the table again he sat in the air where it had been, in front of the way on; and so he did for a friend who was still being talked across. */
+    @GameTest(template="empty",batch="speak_up_dell",timeoutTicks=3000)
+    public static void dellStandsBesideTheChairHeHasMoved(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;ServerPlayer[] p={null,null};var b=f.base(SpeakUp.PLACE);
+        java.util.function.BiConsumer<Integer,String> stands=(who,when)->{var dell=theirs(f,p[who]).stream().filter(x->x.phase()==SpeakUp.DELL).findFirst().orElse(null);
+            h.assertTrue(f.in.getBlockState(b.offset(SpeakUp.DELL_MOVED)).is(HouseBlocks.HOUSEHOLD_FURNITURE.get())&&dell!=null&&dell.blockPosition().equals(b.offset(SpeakUp.DELL_STANDS)),when+" he stands beside his chair: "+(dell==null?"not there":dell.blockPosition().subtract(b).toShortString()+", and there is "+f.in.getBlockState(dell.blockPosition()).getBlock()));};
+        supper(h,f,p,"supper_dell").thenExecute(()->{at(f,p[0],"T",430);p[1]=NativeTestPlayers.survival(h,"supper_dell_friend");f.players.add(p[1]);enterEveryQuietRoom(f.data(),p[1].getUUID());
+            p[1].teleportTo(f.in,b.getX()-2.5,b.getY(),b.getZ()-6.5,-90,0);p[1].hasChangedDimension();p[1].setDeltaMovement(Vec3.ZERO);SpeakUp.arrived(p[1],SpeakUp.PLACE);})
+        .thenWaitUntil(()->h.assertTrue(Talk.choose(p[0],SpeakUp.LEAVE),"they can ask to leave")).thenIdle(5).thenExecute(()->{stands.accept(0,"asked to let them go,");at(f,p[0],"T2",275);})
+        .thenWaitUntil(()->h.assertTrue(own(f,p[0]).getInt("Stage")==3,"supper is over for them")).thenExecute(()->CameBackTests.quits(f,p[0])).thenIdle(20).thenExecute(()->p[0]=CameBackTests.back(f,p[0]))
+        .thenIdle(60).thenExecute(()->{stands.accept(0,"for whoever comes back to the table");stands.accept(1,"and for the friend who is still at it");h.assertTrue(own(f,p[1]).getInt("Stage")==0,"who has not been asked yet");}).thenSucceed();
+    }
+    @AfterBatch(batch="speak_up_dell") public static void dellDone(ServerLevel l){if(active!=null){active.close();active=null;}Talk.clearAll();}
 }
