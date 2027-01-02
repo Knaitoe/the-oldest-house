@@ -2,6 +2,8 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseLayout;
+import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -193,5 +195,97 @@ public final class SphinxDreamTests {
                 h.assertTrue(stage(h,d)==SphinxDream.INVITED,"the reader whose House is still open has not dreamed");
                 h.assertTrue(WitnessAccount.Story.of("sphinx_dream")==null&&WitnessAccount.Story.of("sphinx_field")==null,"no Witness credit");})
             .thenSucceed();
+    }
+    // ------------------------------------------------------------------ 0.4.853: the dream once the House is gone
+    @AfterBatch(batch="sphinx_dream_gone") public static void goneDone(ServerLevel l){done(l);}
+    @AfterBatch(batch="sphinx_dream_escape") public static void escapeDone(ServerLevel l){done(l);}
+    @AfterBatch(batch="sphinx_dream_reset") public static void resetDone(ServerLevel l){done(l);}
+    @AfterBatch(batch="sphinx_dream_outdated") public static void outdatedDone(ServerLevel l){done(l);}
+    /** Somebody who has answered three of her riddles right. */
+    private static ServerPlayer met(GameTestHelper h,LiteraryTests.Fixture f,String name){
+        var p=NativeTestPlayers.survival(h,name);f.players.add(p);for(String where:java.util.List.of("early","stair","shelf"))SphinxCore.answer(h.getLevel(),p.getUUID(),where,true);return p;
+    }
+    /** The survey they carry, set down beside a bed. */
+    private static void invite(GameTestHelper h,ServerPlayer p,BlockPos bed){
+        var ow=h.getLevel();stand(p,ow,bed.getX()+1.5,bed.getY(),bed.getZ()+.5);holdSurvey(p);use(ow,p,bed);h.assertTrue(stage(h,p)==SphinxDream.INVITED,p.getScoreboardName()+"'s survey lies beside their bed (stage "+stage(h,p)+")");
+    }
+    /** Another reader gets out of the House, and it comes down for everybody. */
+    private static void escape(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){
+        var ow=h.getLevel();var step=f.origin.offset(HouseLayout.FRONT_DOOR.x(),HouseLayout.FRONT_DOOR.y()-1,HouseLayout.FRONT_DOOR.z()-2);ow.getChunkAt(step);
+        for(var at:BlockPos.betweenClosed(step.offset(-3,0,-3),step.offset(3,0,0)))ow.setBlock(at,Blocks.STONE.defaultBlockState(),3);
+        stand(p,f.in,f.origin.getX()+.5,f.origin.getY()+1,f.origin.getZ()+.5);FinaleController.finish(p,true);h.assertTrue(HouseSavedData.get(ow.getServer()).isCollapsed(),"the House has come down");
+    }
+    /** Where the reader's own side of the game was last told the House stands: it reads the hour of the scene off that address. */
+    private static final java.util.Map<java.util.UUID,BlockPos> TOLD=new java.util.HashMap<>();
+    private static void listen(ServerPlayer p){
+        for(var packet:NativeTestPlayers.packets(p))if(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c&&c.payload() instanceof io.github.knaitoe.theoldesthouse.network.HouseSightlineStatePayload told)TOLD.put(p.getUUID(),told.origin());
+    }
+    private static String dreams(ServerPlayer p){
+        NativeTestPlayers.flush(p);listen(p);if(!p.level().dimension().equals(HouseDimensions.OUTSIDE)||!SphinxDream.inSite(p))return p.getScoreboardName()+" is not in their dream but in "+p.level().dimension().location().getPath()+" at "+p.blockPosition().toShortString();
+        var told=TOLD.get(p.getUUID());return told!=null&&SceneClock.at(told,p.blockPosition(),HouseDimensions.OUTSIDE)==11?"":"there is no morning on "+p.getScoreboardName()+"'s screen: told "+told;
+    }
+    /** What the game does for a reader each tick, which a test's readers are not given by themselves. */
+    private static void eachTick(GameTestHelper h,LiteraryTests.Fixture f){
+        h.onEachTick(()->{if(active==f)for(var p:java.util.List.copyOf(f.players))if(!p.isRemoved())io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));});
+    }
+    /** Out of the dream's front door, the patient way, and a look up at her. */
+    private static void outAndLookUp(GameTestHelper h,GameTestSequence seq,java.util.function.Supplier<ServerPlayer> who){
+        for(int push=0;push<3;push++)seq.thenIdle(6).thenExecute(()->{var p=who.get();var b=SphinxDream.site(p.server,SphinxDream.record(p.server,p.getUUID()).getInt("Index"));if(b!=null){stand(p,p.serverLevel(),b.getX()+.5,b.getY(),b.getZ()-1.5);use(p.serverLevel(),p,b);}});
+        seq.thenIdle(6).thenExecute(()->{
+            var p=who.get();var b=SphinxDream.site(p.server,SphinxDream.record(p.server,p.getUUID()).getInt("Index"));h.assertTrue(b!=null&&doorOpen(p.serverLevel(),b),"the third push opens the dream's door to "+p.getScoreboardName());
+            stand(p,p.serverLevel(),b.getX()+.5,b.getY(),b.getZ()+7.5);
+        }).thenWaitUntil(()->{var p=who.get();var her=her(p);if(her!=null)p.lookAt(EntityAnchorArgument.Anchor.EYES,SphinxDream.regard(her));h.assertTrue(stage(h,p)>=SphinxDream.SECOND,p.getScoreboardName()+" looks up at her, she goes, and the second waking comes (stage "+stage(h,p)+")");});
+    }
+    /**
+     * 0.4.853: the dream is for those the House is closed to, and most of all once it is gone for good; but its sites stand by the House's address, and that was not kept once it had come down. So
+     * nobody dreamed anymore: not the reader who got out, nor anybody the collapse had closed it to. One here has their survey beside the bed before they get out; the other finds one in a pocket after.
+     */
+    @GameTest(template="empty",batch="sphinx_dream_gone",timeoutTicks=6000)
+    public static void theDreamStillComesOnceTheHouseHasComeDown(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;SphinxDream.clearAll();TOLD.clear();var ow=h.getLevel();var s=ow.getServer();var o=h.absolutePos(new BlockPos(2,1,2));
+        var out=met(h,f,"dream_escaped");var left=met(h,f,"dream_left_behind");BlockPos[] beds={null,null};eachTick(h,f);
+        var seq=h.startSequence().thenExecute(()->{
+            beds[0]=room(ow,o);beds[1]=bed(ow,o.offset(48,1,0));SphinxDream.arrived(out,LabyrinthPlace.GRAY_CORRIDOR);invite(h,out,beds[0]);stand(left,ow,beds[1].getX()+1.5,beds[1].getY(),beds[1].getZ()+.5);
+        }).thenIdle(60).thenExecute(()->{h.assertTrue(!SphinxField.carries(left)&&!SphinxDream.closed(s,left.getUUID()),"the House still stands open to the other");escape(h,f,out);})
+        .thenWaitUntil(()->h.assertTrue(SphinxField.carries(left),"the House gone, a survey is in the other's pocket"))
+        .thenExecute(()->{invite(h,left,beds[1]);stand(out,ow,beds[0].getX()+1.5,beds[0].getY(),beds[0].getZ()+.5);})
+        .thenWaitUntil(()->h.assertTrue(SphinxDream.record(s,out.getUUID()).getBoolean("Built")&&SphinxDream.record(s,left.getUUID()).getBoolean("Built"),"where they will dream is laid out: "+SphinxDream.record(s,out.getUUID()).getBoolean("Built")+", "+SphinxDream.record(s,left.getUUID()).getBoolean("Built")))
+        .thenExecute(()->{out.startSleeping(beds[0]);left.startSleeping(beds[1]);})
+        .thenWaitUntil(()->h.assertTrue(stage(h,out)==SphinxDream.FIRST&&stage(h,left)==SphinxDream.FIRST,"asleep by their surveys, both see her face and wake the first time: "+stage(h,out)+", "+stage(h,left)))
+        .thenIdle(20).thenExecute(()->h.assertTrue(dreams(out).isEmpty()&&dreams(left).isEmpty(),dreams(out)+" "+dreams(left)));
+        outAndLookUp(h,seq,()->out);outAndLookUp(h,seq,()->left);
+        seq.thenWaitUntil(()->h.assertTrue(stone(ow,out)!=null&&stone(ow,left)!=null,"a stone on the sill for each of them"))
+        .thenExecute(()->h.assertTrue(out.level()==ow&&left.level()==ow&&out.blockPosition().distSqr(beds[0])<9&&left.blockPosition().distSqr(beds[1])<9,"both back in their own beds: "+out.blockPosition().toShortString()+", "+left.blockPosition().toShortString())).thenSucceed();
+    }
+    /** Three dream: one still sees her face, one has woken into it, one has left the game there. Then the House goes, and the dream goes on for all three. */
+    private static void dreamOn(GameTestHelper h,java.util.function.BiConsumer<LiteraryTests.Fixture,ServerPlayer> gone){
+        var f=new LiteraryTests.Fixture(h);active=f;SphinxDream.clearAll();TOLD.clear();var ow=h.getLevel();var s=ow.getServer();var o=h.absolutePos(new BlockPos(2,1,2));
+        var face=met(h,f,"dream_face");var woken=met(h,f,"dream_woken");var away=new ServerPlayer[]{met(h,f,"dream_away")};var id=away[0].getUUID();var friend=NativeTestPlayers.survival(h,"dream_friend");f.players.add(friend);BlockPos[] beds=new BlockPos[3];eachTick(h,f);
+        var seq=h.startSequence().thenExecute(()->{int n=0;for(var p:java.util.List.of(face,woken,away[0])){FinaleProgress.phase(s,p.getUUID(),FinaleProgress.Phase.LOCKED_OUT);beds[n]=bed(ow,o.offset(48*n,1,0));SphinxDream.arrived(p,LabyrinthPlace.GRAY_CORRIDOR);invite(h,p,beds[n++]);}})
+        .thenWaitUntil(()->{for(var p:java.util.List.of(face,woken,away[0]))h.assertTrue(SphinxDream.record(s,p.getUUID()).getBoolean("Built"),"where they will dream is laid out");})
+        .thenExecute(()->{woken.startSleeping(beds[1]);away[0].startSleeping(beds[2]);})
+        .thenWaitUntil(()->h.assertTrue(stage(h,woken)==SphinxDream.FIRST&&stage(h,away[0])==SphinxDream.FIRST,"two have woken into the dream"))
+        .thenExecute(()->{f.players.remove(away[0]);NativeTestPlayers.remove(away[0]);face.startSleeping(beds[0]);})
+        .thenWaitUntil(()->h.assertTrue(stage(h,face)==SphinxDream.FACE,"the third sees her face")).thenIdle(20)
+        .thenExecute(()->{gone.accept(f,friend);h.assertTrue(HouseSavedData.get(s).houseOrigin()==null,"no House stands anymore");})
+        .thenIdle(40).thenExecute(()->{h.assertTrue(stage(h,face)==SphinxDream.FACE,"her face still fills the dark (stage "+stage(h,face)+")");h.assertTrue(dreams(face).isEmpty()&&dreams(woken).isEmpty(),dreams(face)+" "+dreams(woken));
+            away[0]=NativeTestPlayers.survival(h,"dream_away",id);f.players.add(away[0]);}).thenIdle(40)
+        .thenExecute(()->h.assertTrue(dreams(away[0]).isEmpty()&&stage(h,away[0])==SphinxDream.FIRST,dreams(away[0])+" (stage "+stage(h,away[0])+")"))
+        .thenExecute(()->{float health=woken.getHealth();woken.hurt(woken.damageSources().fall(),6);h.assertTrue(woken.getHealth()==health,"nobody is hurt in a dream");});
+        outAndLookUp(h,seq,()->woken);outAndLookUp(h,seq,()->away[0]);outAndLookUp(h,seq,()->face);
+        seq.thenWaitUntil(()->h.assertTrue(stone(ow,woken)!=null&&stone(ow,away[0])!=null&&stone(ow,face)!=null,"a stone on the sill for each of them"))
+        .thenExecute(()->{for(var p:java.util.List.of(face,woken,away[0]))h.assertTrue(p.level()==ow,p.getScoreboardName()+" is back in the world");}).thenSucceed();
+    }
+    /** 0.4.853: whoever dreamed when somebody else brought the House down was set out on its empty lot, and stayed in the first waking forever without being in it. */
+    @GameTest(template="empty",batch="sphinx_dream_escape",timeoutTicks=8000)
+    public static void whoeverDreamsGoesOnDreamingWhenAnotherBringsTheHouseDown(GameTestHelper h){dreamOn(h,(f,friend)->escape(h,f,friend));}
+    /** 0.4.853: and when an operator has the House forget everything. */
+    @GameTest(template="empty",batch="sphinx_dream_reset",timeoutTicks=8000)
+    public static void whoeverDreamsGoesOnDreamingWhenAnOperatorResetsTheHouse(GameTestHelper h){dreamOn(h,(f,friend)->HouseResetTests.reset(friend.server));}
+    /** 0.4.853: and when the House that stands is one this version cannot use. */
+    @GameTest(template="empty",batch="sphinx_dream_outdated",timeoutTicks=8000)
+    public static void whoeverDreamsGoesOnDreamingWithAHouseFromAnOlderLayout(GameTestHelper h){
+        dreamOn(h,(f,friend)->{var reg=friend.server.registryAccess();var store=friend.server.overworld().getDataStorage();var tag=HouseSavedData.get(friend.server).save(new net.minecraft.nbt.CompoundTag(),reg);tag.putInt("LayoutVersion",HouseLayout.LAYOUT_VERSION-1);
+            store.set("the_oldest_house",HouseSavedData.load(tag,reg));h.assertTrue(HouseSavedData.get(friend.server).isOutdated(),"the House is from an older layout");});
     }
 }

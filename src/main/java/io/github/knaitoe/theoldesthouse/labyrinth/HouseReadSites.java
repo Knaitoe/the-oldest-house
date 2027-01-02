@@ -73,6 +73,8 @@ public final class HouseReadSites {
     public static @Nullable Room kind(LabyrinthPlace place){for(var room:Room.values())if(room.place()==place)return room;return null;}
     public static boolean added139(LabyrinthPlace place){return place==LabyrinthPlace.READ_WAITING||place==LabyrinthPlace.READ_BATHROOM||place==LabyrinthPlace.READ_SHELTER;}
     public static @Nullable BlockPos base(MinecraftServer s,UUID id,Room room){var origin=HouseSavedData.get(s).houseOrigin();int index=LabyrinthData.get(s).stateEntryInt(STATE,id.toString(),"Index",-1);return origin==null||index<0?null:base(origin,index,room);}
+    /** 0.4.853: {@link #base}, also once the House has gone from over the room: what is lent in there has still to go back to its place. */
+    static @Nullable BlockPos stood(MinecraftServer s,UUID id,Room room){var origin=HouseSavedData.get(s).stood();int index=LabyrinthData.get(s).stateEntryInt(STATE,id.toString(),"Index",-1);return origin==null||index<0?null:base(origin,index,room);}
     private static BlockPos base(BlockPos origin,int index,Room room){return new BlockPos(origin.getX()+8192+index*4096,80,origin.getZ()-room.offsetZ);}
     /** Whose rooms a place across the House would be among, by their number; -1 where there are none. */
     private static int index(BlockPos origin,double x){int index=(int)Math.round((x-origin.getX()-8192-.5)/4096);return index<0||index>=4096?-1:index;}
@@ -122,7 +124,7 @@ public final class HouseReadSites {
     public static @Nullable LabyrinthData.Door prepare(ServerPlayer p,Room room){
         var d=LabyrinthData.get(p.server);if(store!=d){rebind();store=d;}var own=state(p.server,p.getUUID());
         if(!own.contains("Index")){var world=d.stateEntry(STATE,"World");int index=world.getInt("NextIndex");if(index>=4096)return null;own.putInt("Index",index);world.putInt("NextIndex",index+1);d.setStateEntry(STATE,"World",world);save(p.server,p.getUUID(),own);}
-        var b=base(p.server,p.getUUID(),room);var l=p.server.getLevel(room.dimension());
+        var b=base(p.server,p.getUUID(),room);var l=p.server.getLevel(room.dimension());if(b==null)return null;
         // A room built ahead under an older layout and never entered is built again: the build clears its area first, and
         // its people are only made when the reader arrives. A room the reader has been in is left as they knew it.
         var made=own.getCompound(room.key());
@@ -226,9 +228,13 @@ public final class HouseReadSites {
         // 0.4.767: a room this version does not have is forgotten; its name used to throw, on every tick the reader was outside it.
         Room was=null;for(var room:Room.values())if(room.key().equals(key))was=room;
         if(was==null){own.remove("Active");save(p.server,p.getUUID(),own);return;}
-        var visit=own.getCompound(key);restore(p,visit);HouseReadMoments.left(p,was,visit);p.setTicksFrozen(visit.getInt("BeforeFrozen"));visit.putBoolean("Here",false);own.put(key,visit);own.remove("Active");save(p.server,p.getUUID(),own);
+        // 0.4.853: the House gone from over somebody has not had its answer in here. The room is still to come, laid anew, should it ever stand again.
+        boolean unfinished=gone(p)&&!HouseReadStory.ready(p,was);
+        var visit=own.getCompound(key);restore(p,visit);HouseReadMoments.left(p,was,visit);p.setTicksFrozen(visit.getInt("BeforeFrozen"));visit.putBoolean("Here",false);if(unfinished)own.remove(key);else own.put(key,visit);own.remove("Active");save(p.server,p.getUUID(),own);
         for(var sound:HouseReadRegistry.sounds())p.connection.send(new ClientboundStopSoundPacket(sound.getId(),SoundSource.BLOCKS));
     }
+    /** Whether the House this reader was let into is not there anymore: come down, left behind by its layout, or reset since. */
+    private static boolean gone(ServerPlayer p){var house=HouseSavedData.get(p.server);return house.houseOrigin()==null||io.github.knaitoe.theoldesthouse.opening.OpeningSequence.state(p).houseResets()<house.resets();}
     static void act(ServerPlayer p,Room room,String action){var own=state(p.server,p.getUUID());var visit=own.getCompound(room.key());var actions=visit.getList("Actions",Tag.TAG_STRING);if(actions.size()<64)actions.add(StringTag.valueOf(action));visit.put("Actions",actions);if(room==Room.COATROOM&&(action.startsWith("wore ")||action.startsWith("turned ")||action.startsWith("draped ")))visit.putBoolean("NoteArmed",true);own.put(room.key(),visit);save(p.server,p.getUUID(),own);}
     public static boolean loan(ItemStack item,UUID owner){var data=item.get(DataComponents.CUSTOM_DATA);return data!=null&&data.copyTag().hasUUID("HouseReadLoan")&&data.copyTag().getUUID("HouseReadLoan").equals(owner);}
     private static void give(ServerPlayer p,ItemStack item){if(item.isEmpty())return;if(!p.getInventory().add(item)){var entity=new net.minecraft.world.entity.item.ItemEntity(p.serverLevel(),p.getX(),p.getY(),p.getZ(),item);entity.setTarget(p.getUUID());p.serverLevel().addFreshEntity(entity);}}
@@ -276,7 +282,7 @@ public final class HouseReadSites {
         // Other quiet rooms have no coat custody: do not read or generate their unbuilt coatroom.
         if(!visit.getBoolean("CapturedChest")&&!visit.getBoolean("CapturedFeet")){p.inventoryMenu.broadcastChanges();return;}
         for(var slot:List.of(EquipmentSlot.CHEST,EquipmentSlot.FEET)){String key=slot==EquipmentSlot.CHEST?"Chest":"Feet";if(!visit.getBoolean("Captured"+key))continue;var original=ItemStack.parseOptional(p.registryAccess(),visit.getCompound("Original"+key));var current=p.getItemBySlot(slot);if(!current.isEmpty())give(p,current.copy());p.setItemSlot(slot,original);visit.remove("Original"+key);visit.putBoolean("Captured"+key,false);}
-        var base=base(p.server,p.getUUID(),Room.COATROOM);var level=p.server.getLevel(HouseDimensions.INTERIOR);
+        var base=stood(p.server,p.getUUID(),Room.COATROOM);var level=p.server.getLevel(HouseDimensions.INTERIOR);
         if(base!=null&&level!=null)for(var pos:wardrobe(base)){var state=level.getBlockState(pos);if(state.is(HouseReadRegistry.FITTING.get())&&HouseReadWardrobe.of(state.getValue(HouseReadPropBlock.PART))!=null)level.setBlock(pos,state.setValue(HouseReadPropBlock.TURNED,false),Block.UPDATE_CLIENTS);}
         if(base!=null&&level!=null)for(var dropped:level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,HouseReadRooms.bounds(base,Room.COATROOM),item->loan(item.getItem(),p.getUUID())))dropped.discard();
         p.inventoryMenu.broadcastChanges();
@@ -397,9 +403,13 @@ public final class HouseReadSites {
         var p=s.getPlayerList().getPlayer(building.owner());var b=base(s,building.owner(),building.room());var l=s.getLevel(building.room().dimension());if(p==null||b==null||l==null){release();return;}var own=state(s,building.owner());var visit=own.getCompound(building.room().key());
         if(CHUNKS.isEmpty()){leased=l;var area=HouseReadRooms.bounds(b,building.room()).inflate(2);for(int x=((int)area.minX)>>4;x<=((int)area.maxX)>>4;x++)for(int z=((int)area.minZ)>>4;z<=((int)area.maxZ)>>4;z++){var c=new ChunkPos(x,z);l.getChunkSource().addRegionTicket(TICKET,c,2,c);CHUNKS.add(c);}}
         if(CHUNKS.stream().anyMatch(c->l.getChunkSource().getChunkNow(c.x,c.z)==null||!l.areEntitiesLoaded(c.toLong())))return;
-        if(visit.getBoolean("Built")){release();return;}if(plan==null){plan=BuildBlocks.record(l,()->HouseReadRooms.build(l,b,building.room(),building.owner()));plan.resume(visit.getCompound("BuildCursor"));}
+        if(visit.getBoolean("Built")){release();return;}if(plan==null){dismiss(l,b,building.room());plan=BuildBlocks.record(l,()->HouseReadRooms.build(l,b,building.room(),building.owner()));plan.resume(visit.getCompound("BuildCursor"));}
         if(!plan.tick()){visit.put("BuildCursor",plan.checkpoint());own.put(building.room().key(),visit);save(s,building.owner(),own);return;}
         registerDoors(s,building.owner(),building.room(),b);visit.putBoolean("Built",true);visit.putInt("Layout",LAYOUT);visit.remove("BuildCursor");own.put(building.room().key(),visit);save(s,building.owner(),own);release();
+    }
+    /** 0.4.853: whoever the House had put in a room that is laid anew. They come again when its reader does, and nobody is there twice. */
+    private static void dismiss(ServerLevel l,BlockPos b,Room room){
+        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class,HouseReadRooms.bounds(b,room),e->e instanceof LiteraryActor||e instanceof net.minecraft.world.entity.Display||e.getTags().contains(HouseReadPorch.DOG_TAG)))e.discard();
     }
     public static void registerDoors(MinecraftServer s,UUID owner,Room room,BlockPos b){var d=LabyrinthData.get(s);var dim=room.dimension();d.putDoor(new LabyrinthData.Door(doorId(owner,room,"entry"),dim,b.offset(HouseReadRooms.entry(room)),Direction.SOUTH,"house_read:back",false));if(room!=Room.COATROOM&&room!=Room.PORCH)d.putDoor(new LabyrinthData.Door(doorId(owner,room,"on"),dim,b.offset(room==Room.KITCHEN?HouseReadKitchen.EXIT:HouseReadMoments.exit(room)),Direction.SOUTH,"house_read:on",false));if(room==Room.FURTHER_DOWN)for(var flat:HouseReadHall.Flat.values())d.putDoor(new LabyrinthData.Door(doorId(owner,room,"apartment_"+flat.key()),dim,b.offset(flat.door),flat.facing().getOpposite(),"house_read:apartment",false));if(room==Room.PORCH){d.putDoor(new LabyrinthData.Door(doorId(owner,room,"kitchen"),dim,b.offset(0,3,-24),Direction.SOUTH,"house_read:on",false));d.putDoor(new LabyrinthData.Door(doorId(owner,room,"side"),dim,b.offset(-15,0,-8),Direction.EAST,"house_read:on",false));d.putDoor(new LabyrinthData.Door(doorId(owner,room,"road"),dim,b.offset(14,0,-42),Direction.SOUTH,"house_read:on",false));}}
     private static void release(){if(leased!=null)for(var c:CHUNKS)leased.getChunkSource().removeRegionTicket(TICKET,c,2,c);CHUNKS.clear();leased=null;building=null;plan=null;}

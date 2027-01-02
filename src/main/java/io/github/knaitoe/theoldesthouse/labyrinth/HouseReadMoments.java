@@ -82,11 +82,11 @@ public final class HouseReadMoments {
         // 0.4.769: the porch lends the dog's ball.
         if(room==HouseReadSites.Room.PORCH)HouseReadPorch.left(p,t);
         if(room==WAITING||room==BATHROOM||room==HouseReadSites.Room.KITCHEN||room==HouseReadSites.Room.PORCH){for(String key:List.of("Hand","Head")){if(!t.getBoolean("Borrowed"+key))continue;int slot=key.equals("Head")?39:t.getInt("HandSlot");var displaced=p.getInventory().getItem(slot).copy();p.getInventory().setItem(slot,ItemStack.parseOptional(p.registryAccess(),t.getCompound("Before"+key)));keep(p,displaced);t.remove("Before"+key);t.putBoolean("Borrowed"+key,false);}p.inventoryMenu.broadcastChanges();
-            var b=HouseReadSites.base(p.server,p.getUUID(),room);var level=p.server.getLevel(room.dimension());
+            var b=HouseReadSites.stood(p.server,p.getUUID(),room);var level=b==null?null:p.server.getLevel(room.dimension());
             if(level!=null)for(var e:level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,HouseReadRooms.bounds(b,room),e->HouseReadSites.loan(e.getItem(),p.getUUID())))e.discard();
             if(level!=null&&room==WAITING)for(var rel:List.of(HouseReadRemainingRooms.PHONE_AT,HouseReadRemainingRooms.GLASSES_AT)){var at=b.offset(rel);var s=level.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))level.setBlock(at,s.setValue(HouseReadPropBlock.TURNED,false),Block.UPDATE_CLIENTS);}
         }
-        if(room==BATHROOM){var b=HouseReadSites.base(p.server,p.getUUID(),room);settle(p,b,t);var level=p.server.getLevel(room.dimension());
+        if(room==BATHROOM){var b=HouseReadSites.stood(p.server,p.getUUID(),room);var level=b==null?null:p.server.getLevel(room.dimension());if(level!=null)settle(level,p,b,t);
             // The routine item still in hand goes back to its place on the vanity.
             if(level!=null&&t.contains("HeldAt")){var at=BlockPos.of(t.getLong("HeldAt"));var s=level.getBlockState(at);if(HouseReadRooms.bounds(b,BATHROOM).contains(at.getCenter())&&s.is(HouseReadRegistry.FITTING.get()))level.setBlock(at,s.setValue(HouseReadPropBlock.LIFTED,0),Block.UPDATE_CLIENTS);}
             t.remove("Held");t.remove("HeldAt");}
@@ -187,9 +187,9 @@ public final class HouseReadMoments {
     private static void lights(ServerPlayer p,BlockPos b,boolean off){for(var lamp:HouseReadRemainingRooms.BATH_LIGHTS){var at=b.offset(lamp);var s=p.serverLevel().getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))p.serverLevel().setBlock(at,s.setValue(HouseReadPropBlock.TURNED,off),Block.UPDATE_CLIENTS);}}
     private static ListTag floats(float... values){var list=new ListTag();for(float value:values)list.add(FloatTag.valueOf(value));return list;}
     private static void pose(ItemDisplay display,int index,float lift,float roll){var tag=display.saveWithoutId(new CompoundTag());var transform=new CompoundTag();transform.put("translation",floats((index-1)*5/16f,lift,0));transform.put("scale",floats(1,1,1));transform.put("left_rotation",floats(0,0,(float)Math.sin(roll/2),(float)Math.cos(roll/2)));transform.put("right_rotation",floats(0,0,0,1));tag.put("transformation",transform);tag.putInt("interpolation_duration",5);tag.putInt("start_interpolation",0);display.load(tag);}
-    private static void settle(ServerPlayer p,BlockPos b,CompoundTag t){
-        if(t.contains("LiftAt")){var at=BlockPos.of(t.getLong("LiftAt"));if(HouseReadRooms.bounds(b,BATHROOM).contains(at.getCenter())){var s=p.serverLevel().getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))p.serverLevel().setBlock(at,s.setValue(HouseReadPropBlock.LIFTED,0),Block.UPDATE_CLIENTS);}t.remove("LiftAt");}
-        for(var e:p.serverLevel().getEntitiesOfClass(ItemDisplay.class,HouseReadRooms.bounds(b,BATHROOM),d->d.getTags().contains(LIFT)&&d.getPersistentData().hasUUID("Reader")&&d.getPersistentData().getUUID("Reader").equals(p.getUUID())))e.discard();t.remove("LiftDisplay");
+    private static void settle(ServerLevel l,ServerPlayer p,BlockPos b,CompoundTag t){
+        if(t.contains("LiftAt")){var at=BlockPos.of(t.getLong("LiftAt"));if(HouseReadRooms.bounds(b,BATHROOM).contains(at.getCenter())){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))l.setBlock(at,s.setValue(HouseReadPropBlock.LIFTED,0),Block.UPDATE_CLIENTS);}t.remove("LiftAt");}
+        for(var e:l.getEntitiesOfClass(ItemDisplay.class,HouseReadRooms.bounds(b,BATHROOM),d->d.getTags().contains(LIFT)&&d.getPersistentData().hasUUID("Reader")&&d.getPersistentData().getUUID("Reader").equals(p.getUUID())))e.discard();t.remove("LiftDisplay");
     }
     private static void unlock(ServerPlayer p,BlockPos b,HouseReadSites.Room room){for(var at:List.of(b.offset(exit(room)),b.offset(exit(room)).above())){var s=p.serverLevel().getBlockState(at);if(s.getBlock() instanceof DoorBlock)p.serverLevel().setBlock(at,s.setValue(DoorBlock.OPEN,true),Block.UPDATE_CLIENTS);}}
     private static void start(ServerPlayer p,BlockPos b,CompoundTag t){if(t.getBoolean("SongStarted"))return;t.putBoolean("SongStarted",true);t.putInt("SongAge",0);HouseReadSites.sound(p,HouseReadRegistry.START.get(),b.offset(HouseReadRemainingRooms.JUKEBOX_AT),.5f);}

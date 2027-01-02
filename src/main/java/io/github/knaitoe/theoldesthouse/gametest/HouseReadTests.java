@@ -817,4 +817,102 @@ public final class HouseReadTests {
         double kept=io.github.knaitoe.theoldesthouse.labyrinth.DanceWeight.swirl(spin,false,0,1);h.assertTrue(kept<0&&kept>spin,"let go, it carries on the same way: "+kept);
         for(int i=0;i<90;i++)spin=io.github.knaitoe.theoldesthouse.labyrinth.DanceWeight.swirl(spin,false,0,1);h.assertTrue(spin==0,"and dies away: "+spin);
     }
+
+    @AfterBatch(batch="read_gone") public static void goneDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_gone_again") public static void goneAgainDone(ServerLevel ignored){close();}
+    /** The House on its lot again as it was, and nobody's end written down, for the next round of a case that has taken it away. */
+    private static void standing(LiteraryTests.Fixture f){
+        var house=new HouseSavedData();house.markSpawned(f.origin);house.markInteriorInitialized();f.in.getServer().overworld().getDataStorage().set("the_oldest_house",house);
+        f.data().setState(FinaleProgress.STATE,new CompoundTag());
+    }
+    /** One look of the House's at its quiet rooms: nothing, or what it threw, which in play stops the server. */
+    private static String look(net.minecraft.server.MinecraftServer s){
+        try{HouseReadSites.tick(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(()->true,s));return "";}
+        catch(RuntimeException wrong){var from=wrong.getStackTrace();return wrong.getClass().getSimpleName()+(from.length==0?"":" in "+from[0].getFileName()+":"+from[0].getLineNumber());}
+    }
+    private static int lent(ServerPlayer p){int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++)if(HouseReadSites.loan(p.getInventory().getItem(i),p.getUUID()))n++;return n;}
+    /** Takes up what a room lends, by hand. */
+    private static void takeUp(LiteraryTests.Fixture f,ServerPlayer p,HouseReadSites.Room room,BlockPos b){
+        switch(room){
+            case KITCHEN->pick(p,f.in,b,tin(f.in,b,HouseReadKitchen.TIN_LEFT_AT)[0]);
+            case WAITING->{click(p,b.offset(HouseReadRemainingRooms.PHONE_AT));stand(p,f.in,b,-3.5,0,-3);click(p,b.offset(HouseReadRemainingRooms.GLASSES_AT));}
+            case BATHROOM->click(p,b.offset(HouseReadRemainingRooms.ROUTINE_PLACES.get(0)));
+            case COATROOM->click(p,b.offset(HouseReadWardrobe.coatHooks().get(0)));
+            case PORCH->click(p,b.offset(HouseReadPorch.BALL_AT));
+            default->{}
+        }
+    }
+    /** What a room lends and has not got back in its place. */
+    private static String missing(LiteraryTests.Fixture f,HouseReadSites.Room room,BlockPos b){
+        var l=room==HouseReadSites.Room.PORCH?f.out:f.in;var out=new ArrayList<String>();
+        java.util.function.BiConsumer<BlockPos,java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState>> there=(rel,is)->{var s=l.getBlockState(b.offset(rel));if(!s.is(HouseReadRegistry.FITTING.get())||!is.test(s))out.add(rel.toShortString()+": "+s);};
+        switch(room){
+            case KITCHEN->{for(var half:List.of(HouseReadKitchen.TIN_LEFT_AT,HouseReadKitchen.TIN_RIGHT_AT))if(!(l.getBlockEntity(b.offset(half)) instanceof HouseReadPropBlock.Fitting t)||t.read().getInt("Taken")>=0&&t.read().contains("Taken"))out.add("a crayon at "+half.toShortString());}
+            case WAITING->{for(var rel:List.of(HouseReadRemainingRooms.GLASSES_AT,HouseReadRemainingRooms.PHONE_AT))there.accept(rel,s->!s.getValue(HouseReadPropBlock.TURNED));}
+            case BATHROOM->there.accept(HouseReadRemainingRooms.ROUTINE_PLACES.get(0),s->s.getValue(HouseReadPropBlock.LIFTED)==0);
+            case COATROOM->there.accept(HouseReadWardrobe.coatHooks().get(0),s->!s.getValue(HouseReadPropBlock.TURNED));
+            case PORCH->there.accept(HouseReadPorch.BALL_AT,s->s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.BALL);
+            default->{}
+        }
+        return String.join(", ",out);
+    }
+    /**
+     * 0.4.853: the House goes while somebody is in a quiet room, or has left the game in it: another reader's escape brings it down for everybody, or an operator resets it. The room gave back what it
+     * had lent by asking where the House stands, and had no answer: in four of the seven rooms that stopped the server, for everybody, again each time that reader came back. They are let go now: what
+     * was lent is where it was, what is theirs is in their hand, and a room the House has not had its answer in is still to come, should it ever stand again. A finished one is not asked twice.
+     */
+    @GameTest(template="empty",batch="read_gone",timeoutTicks=24000)
+    public static void everyQuietRoomLetsItsReaderGoWhenTheHouseGoes(GameTestHelper h){
+        var f=fixture(h);var friend=player(h,f,"gone_friend");var p=new ServerPlayer[]{player(h,f,"gone_reader")};var server=friend.server;var id=p[0].getUUID();var out=server.overworld();var wrong=new ArrayList<String>();
+        var step=f.origin.offset(HouseLayout.FRONT_DOOR.x(),HouseLayout.FRONT_DOOR.y()-1,HouseLayout.FRONT_DOOR.z()-2);f.chunks.hold(out,new AABB(step).inflate(8));
+        // The House copies its own yard over the lot while somebody is near: the ground before its door is laid again each time.
+        Runnable ground=()->{for(var at:BlockPos.betweenClosed(step.offset(-3,0,-3),step.offset(3,0,0)))out.setBlock(at,Blocks.STONE.defaultBlockState(),3);};
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lot is here"));
+        for(boolean escape:new boolean[]{true,false})for(boolean away:new boolean[]{false,true})for(var room:HouseReadSites.Room.values())for(boolean finished:room==HouseReadSites.Room.KITCHEN?new boolean[]{false,true}:new boolean[]{false}){
+            String what=room+(finished?", finished":"")+", "+(away?"who has left the game in it":"who is in it")+", "+(escape?"another's escape":"an operator's reset");
+            seq.thenWaitUntil(()->h.assertTrue(ready(p[0],room),"built: "+what)).thenExecute(()->{
+                boolean porch=room==HouseReadSites.Room.PORCH;var l=porch?f.out:f.in;var b=HouseReadSites.base(server,id,room);
+                seed(p[0],room,new LabyrinthData.Door("native/gone/source",f.in.dimension(),f.origin,Direction.SOUTH,LabyrinthData.DEALT,false));stand(p[0],l,b,porch?-3.5:room==HouseReadSites.Room.WAITING?4.5:.5,0,porch?5.6:room==HouseReadSites.Room.BATHROOM?-7.5:-2);
+                if(finished){var own=HouseReadSites.state(server,id);var visit=own.getCompound(room.key());visit.putBoolean("Hung",true);own.put(room.key(),visit);f.data().setStateEntry(HouseReadSites.STATE,id.toString(),own);}
+                p[0].getInventory().clearContent();p[0].getInventory().selected=0;p[0].getInventory().setItem(0,new ItemStack(Items.APPLE,3));p[0].setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));p[0].setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE));
+                takeUp(f,p[0],room,b);boolean lends=room!=HouseReadSites.Room.SHELTER&&room!=HouseReadSites.Room.FURTHER_DOWN;
+                if(HouseReadSites.inside(p[0])!=room||lends&&!finished&&(lent(p[0])==0||missing(f,room,b).isEmpty()))wrong.add(what+": the case itself took nothing up, in "+HouseReadSites.inside(p[0])+", "+lent(p[0]));
+                boolean done=HouseReadStory.ready(p[0],room);
+                if(away){f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);}
+                if(escape){ground.run();FinaleController.finish(friend,true);if(!HouseSavedData.get(server).isCollapsed())wrong.add(what+": the House did not come down");}else HouseResetTests.reset(server);
+                if(away){p[0]=NativeTestPlayers.survival(h,"gone_reader",id);f.players.add(p[0]);p[0].setNoGravity(true);}
+                String thrown=look(server);if(!thrown.isEmpty())wrong.add(what+": the server stops: "+thrown);
+                var own=HouseReadSites.state(server,id);if(!own.getString("Active").isEmpty())wrong.add(what+": they still count as in "+own.getString("Active"));
+                var in=p[0].getInventory();if(lent(p[0])>0||in.getItem(0).getCount()!=3||!in.getItem(0).is(Items.APPLE)||!p[0].getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)||!p[0].getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE))
+                    wrong.add(what+": they have "+lent(p[0])+" lent, "+in.getItem(0)+", "+p[0].getItemBySlot(EquipmentSlot.HEAD)+" and "+p[0].getItemBySlot(EquipmentSlot.CHEST));
+                if(!missing(f,room,b).isEmpty())wrong.add(what+": not back in the room: "+missing(f,room,b));
+                if(own.getCompound(room.key()).getBoolean("Entered")!=done)wrong.add(what+": it is "+(done?"asked again though they had finished it":"never asked again though the House has no answer"));
+                // For the next round: the House stands, and nobody is in any room.
+                standing(f);own=HouseReadSites.state(server,id);own.remove("Active");own.remove(room.key());f.data().setStateEntry(HouseReadSites.STATE,id.toString(),own);p[0].teleportTo(out,step.getX()+.5,step.getY()+1,step.getZ()+.5,0,0);p[0].hasChangedDimension();
+            });
+        }
+        seq.thenExecute(()->h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong))).thenSucceed();
+    }
+    /** Who and what stands in a reader's room besides them: its people, the dog, and nothing that lies there. */
+    private static String cast(ServerLevel l,BlockPos b,HouseReadSites.Room room){
+        var count=new TreeMap<String,Integer>();for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class,HouseReadRooms.bounds(b,room),e->!(e instanceof net.minecraft.world.entity.player.Player)))count.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(),1,Integer::sum);
+        return count.toString();
+    }
+    /** 0.4.853: a room that is still to come once the House stands again is laid anew, and whoever stood in it the first time is not there twice. */
+    @GameTest(template="empty",batch="read_gone_again",timeoutTicks=24000)
+    public static void aRoomTheHouseWasTakenFromUnderIsLaidAnewForItsReader(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"again_reader");var server=p.server;var id=p.getUUID();var wrong=new ArrayList<String>();var seq=h.startSequence();
+        for(var room:List.of(HouseReadSites.Room.WAITING,HouseReadSites.Room.SHELTER,HouseReadSites.Room.PORCH,HouseReadSites.Room.FURTHER_DOWN)){
+            boolean porch=room==HouseReadSites.Room.PORCH;var l=porch?f.out:f.in;var first=new String[1];var from=new LabyrinthData.Door("native/gone/source",f.in.dimension(),f.origin,Direction.SOUTH,LabyrinthData.DEALT,false);
+            Runnable in=()->{seed(p,room,from);stand(p,l,HouseReadSites.base(server,id,room),.5,0,porch?10.5:.5);};
+            seq.thenWaitUntil(()->h.assertTrue(ready(p,room),"built: "+room)).thenExecute(in).thenIdle(160).thenExecute(()->{
+                var b=HouseReadSites.base(server,id,room);first[0]=cast(l,b,room);HouseResetTests.reset(server);String thrown=look(server);if(!thrown.isEmpty())wrong.add(room+": "+thrown);standing(f);
+                var own=HouseReadSites.state(server,id);own.remove("Active");f.data().setStateEntry(HouseReadSites.STATE,id.toString(),own);stand(p,f.in,f.origin,.5,0,-3);
+            }).thenWaitUntil(()->h.assertTrue(ready(p,room),"built again: "+room)).thenExecute(()->{if(visit(p,room).getInt("Age")>0)wrong.add(room+": it goes on where it was left, at "+visit(p,room).getInt("Age"));in.run();}).thenIdle(160).thenExecute(()->{
+                var b=HouseReadSites.base(server,id,room);var second=cast(l,b,room);if(!second.equals(first[0]))wrong.add(room+": the first time "+first[0]+", the second "+second);
+                var own=HouseReadSites.state(server,id);own.remove("Active");f.data().setStateEntry(HouseReadSites.STATE,id.toString(),own);stand(p,f.in,f.origin,.5,0,-3);
+            });
+        }
+        seq.thenExecute(()->h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong))).thenSucceed();
+    }
 }

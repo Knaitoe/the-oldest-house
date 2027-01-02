@@ -99,14 +99,15 @@ public final class SphinxDream {
     public static boolean closed(MinecraftServer s,UUID u){return FinaleProgress.terminal(FinaleProgress.phase(s,u))||FinaleProgress.world(s).getBoolean("Ended");}
 
     // ------------------------------------------------------------------ the dream sites
-    public static @Nullable BlockPos site(MinecraftServer s,int index){var o=HouseSavedData.get(s).houseOrigin();return o==null?null:new BlockPos(o.getX()+SITE_X+index*SITE_SPAN,SITE_Y,o.getZ()-SITE_ROW_Z);}
+    /** By where the House stands or, for most who dream, stood (0.4.853): once it had come down there was no such place, and nobody dreamed anymore. */
+    public static @Nullable BlockPos site(MinecraftServer s,int index){var o=HouseSavedData.get(s).stood();return o==null?null:new BlockPos(o.getX()+SITE_X+index*SITE_SPAN,SITE_Y,o.getZ()-SITE_ROW_Z);}
     /** Whether a position is in any dream site's row (for the scene clock's morning). */
     public static boolean dreamSite(BlockPos origin,BlockPos pos){
         int dx=pos.getX()-origin.getX()-SITE_X,dz=pos.getZ()-(origin.getZ()-SITE_ROW_Z);
         return dx>=-SITE_SPAN/2&&dz>=-220&&dz<=220&&pos.getY()>SITE_Y-48&&pos.getY()<SITE_Y+160;
     }
     /** Whether a position stands in anybody's dream. */
-    static boolean holds(ServerLevel l,BlockPos at){var o=l.dimension().equals(HouseDimensions.OUTSIDE)?HouseSavedData.get(l.getServer()).houseOrigin():null;return o!=null&&dreamSite(o,at);}
+    static boolean holds(ServerLevel l,BlockPos at){var o=l.dimension().equals(HouseDimensions.OUTSIDE)?HouseSavedData.get(l.getServer()).stood():null;return o!=null&&dreamSite(o,at);}
     static @Nullable BlockPos siteOf(MinecraftServer s,UUID u){var r=record(s,u);return r.contains("Index")?site(s,r.getInt("Index")):null;}
     /** Whether a reader is inside their own dream site. */
     public static boolean inSite(ServerPlayer p){
@@ -324,6 +325,8 @@ public final class SphinxDream {
         final UUID id;int stage;long at;
         int pushes;long stuckAt=-1,pausedAt=-1;boolean settled,open;long outsideAt=-1,launchAt=-1,hoverAt=-1,goneAt=-1,fadeAt=-1;UUID body;boolean echoed,asked;
         long abedUntil=-1,lastTap,lastShow;
+        /** Whether a House stood when the dreamer's own game was last told where (0.4.853). */
+        boolean standing=true;
         Run(UUID id,int stage,long at){this.id=id;this.stage=stage;this.at=at;}
     }
     private static final Map<UUID,Run> RUNS=new HashMap<>();
@@ -428,6 +431,9 @@ public final class SphinxDream {
 
     static void tickRun(ServerPlayer p,Run run,long now){
         var s=p.server;var u=p.getUUID();var r=record(s,u);
+        // 0.4.853: the morning of the dream is drawn by the dreamer's own game, which knows the dream by the House's address and is told of none once the House has gone.
+        var house=HouseSavedData.get(s);boolean standing=house.houseOrigin()!=null;
+        if(run.standing!=standing){run.standing=standing;if(!standing&&house.stood()!=null&&run.stage!=WAITING)HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseSightlineStatePayload(house.stood(),false));}
         switch(run.stage){
             case FACE->{
                 if(!run.asked&&now-run.at>=20){run.asked=true;ask(p,1F,1F,0);}

@@ -480,7 +480,18 @@ public final class HideAndClap {
             if (copy > 0 && !SceneInstances.built(data, LabyrinthPlace.HIDE_AND_CLAP, copy)) continue;
             BlockPos base = base(server, copy);
             if (base != null) tickRoom(server, level, base, data, copy);
+            else endWithTheHouse(server, copy);
         }
+    }
+
+    /**
+     * 0.4.853: the House is gone, and the room with it, and nobody can open that wardrobe anymore. The round is over without an end: the
+     * cloth comes off its reader and is theirs again. Whoever is out of the game is let go when they are back in it.
+     */
+    private static void endWithTheHouse(MinecraftServer server, int copy) {
+        Game current = GAMES.get(copy);
+        ServerPlayer player = current == null ? null : server.getPlayerList().getPlayer(current.player);
+        if (player != null && player.isAlive()) release(current, server);
     }
 
     private static void tickRoom(MinecraftServer server, ServerLevel level, BlockPos base, LabyrinthData data, int copy) {
@@ -645,7 +656,8 @@ public final class HideAndClap {
         ServerLevel level = player.server.getLevel(HouseDimensions.INTERIOR);
         if (level != null) restore(data, level);
         Game current = gameOf(player.getUUID());
-        return current != null && !completed(data, current.copy) && current.clock.started() && player.isAlive();
+        return current != null && !completed(data, current.copy) && current.clock.started() && player.isAlive()
+                && base(player.server, current.copy) != null;
     }
 
     /** Leaving before choosing the blindfold releases only the reservation, never the original props. */

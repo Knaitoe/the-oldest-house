@@ -211,6 +211,16 @@ public final class HouseSavedData extends SavedData {
         return !collapsed && layoutVersion == HouseLayout.LAYOUT_VERSION ? cachedHouseOrigin : null;
     }
 
+    /**
+     * 0.4.853: where the House stands, or stood last: also once it has come down, been reset, or been left behind by its layout. The quiet
+     * rooms and the Sphinx's dreams stand by this address and outlast the House, and whoever is in one of them when it goes has still to be
+     * seen out of it. Null only in a world that never had a House.
+     */
+    @Nullable
+    public BlockPos stood() {
+        return cachedHouseOrigin != null ? cachedHouseOrigin : lot;
+    }
+
     /** Spawned, but in a layout this build cannot drive: the House has gone quiet. */
     public boolean isOutdated() {
         return spawned && layoutVersion != HouseLayout.LAYOUT_VERSION;

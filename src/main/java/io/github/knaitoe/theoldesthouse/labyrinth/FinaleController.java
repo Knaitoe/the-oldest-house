@@ -495,7 +495,8 @@ public final class FinaleController {
         // 0.4.243: a reader climbing home from their own release keeps that ending; the House coming down cannot strand it.
         WitnessEnding.completeOnCollapse(player.server,landing);
         // Evacuate every resident before disabling the House's origin; no peer can be stranded.
-        for(ServerPlayer other:player.server.getPlayerList().getPlayers())if(HouseDimensions.isHouseDimension(other.serverLevel().dimension())){HouseTransitionEvents.cancelPending(other,"the House is collapsing");outside(other,landing);}
+        // 0.4.853: but whoever dreams of the Sphinx is not in the House. They wake in their own bed when she has gone.
+        for(ServerPlayer other:player.server.getPlayerList().getPlayers())if(HouseDimensions.isHouseDimension(other.serverLevel().dimension())&&!SphinxDream.dreaming(other)&&!SphinxDream.inSite(other)){HouseTransitionEvents.cancelPending(other,"the House is collapsing");outside(other,landing);}
         if(!player.serverLevel().dimension().equals(Level.OVERWORLD))outside(player,landing);
         if(record.hasUUID("RecoveredGuide")){
             ServerLevel interior=player.server.getLevel(HouseDimensions.INTERIOR);

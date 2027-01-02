@@ -605,7 +605,7 @@ public final class HouseReadPorch {
     }
     /** 0.4.769: on leaving, the ball comes out of the dog's mouth and goes back on the grass. */
     static void left(ServerPlayer p,CompoundTag t){
-        var l=p.server.getLevel(HouseReadSites.Room.PORCH.dimension());if(l==null)return;var b=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);
+        var l=p.server.getLevel(HouseReadSites.Room.PORCH.dimension());var b=HouseReadSites.stood(p.server,p.getUUID(),HouseReadSites.Room.PORCH);if(l==null||b==null)return;
         if(t.hasUUID("Dog")&&l.getEntity(t.getUUID("Dog")) instanceof Wolf w)w.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         for(var e:l.getEntitiesOfClass(ItemEntity.class,HouseReadRooms.bounds(b,HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())))e.discard();
         if(NavigationAids.isClear(l.getBlockState(b.offset(BALL_AT))))put(l,b,BALL_AT,HouseReadRooms.part(HouseReadPropBlock.Part.BALL));

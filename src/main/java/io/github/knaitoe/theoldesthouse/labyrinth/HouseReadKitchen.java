@@ -394,7 +394,7 @@ public final class HouseReadKitchen {
     }
     /** Leaving: the crayon in hand goes back into the tin. */
     static void left(ServerPlayer p,CompoundTag t){
-        var b=HouseReadSites.base(p.server,p.getUUID(),KITCHEN);var level=p.server.getLevel(KITCHEN.dimension());
+        var b=HouseReadSites.stood(p.server,p.getUUID(),KITCHEN);var level=p.server.getLevel(KITCHEN.dimension());
         if(b!=null&&level!=null&&t.contains("HeldAt")){var at=BlockPos.of(t.getLong("HeldAt"));if(bounds(b).contains(at.getCenter())&&level.getBlockEntity(at) instanceof HouseReadPropBlock.Fitting f){var read=f.read();if(t.getInt("HeldSlot")==PENCIL_SLOT)read.putBoolean("PencilTaken",false);else read.putInt("Taken",-1);f.setRead(read);}}
         t.remove("HeldAt");t.remove("HeldSlot");
     }

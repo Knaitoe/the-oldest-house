@@ -374,4 +374,52 @@ public final class PetsAndClapTests {
             h.assertTrue(f.level.getEntity(original) instanceof Wolf&&!collection.holdsLivingPet(owner.getUUID()),"the original pet returns only after the native player payment succeeds");h.succeed();
         });
     }
+    private static Fixture clapGone;
+    @AfterBatch(batch="clap_gone") public static void cleanGone(ServerLevel l){if(clapGone!=null){clapGone.close();clapGone=null;}}
+    /**
+     * 0.4.853: the House comes down in the middle of a round, or an operator resets it. The room is gone with it, and nobody will ever open that wardrobe: but the cloth went on being put back on its
+     * reader's head, in the world outside, after death and after every return to the game, for as long as no House stood. The round ends with the House now: the cloth comes off and is theirs again.
+     */
+    @GameTest(template="empty",templateNamespace=TheOldestHouse.MOD_ID+"_multiplayer",batch="clap_gone",timeoutTicks=6000)
+    public static void theClothComesOffWhenTheHouseIsGone(GameTestHelper h){
+        clapGone=new Fixture(h,new BlockPos(104600,80,104600));var f=clapGone;var store=f.server.overworld().getDataStorage();var out=f.server.overworld();var id=UUID.randomUUID();var p=new ServerPlayer[]{NativeTestPlayers.survival(h,"clap_reader",id)};
+        var friend=NativeTestPlayers.survival(h,"clap_friend");f.players.add(p[0]);f.players.add(friend);var wrong=new ArrayList<String>();var told=new boolean[1];
+        var mine=new ItemStack(LabyrinthRegistry.BLINDFOLD.get());mine.set(DataComponents.CUSTOM_NAME,Component.literal("A reader's own cloth"));
+        // Theirs by its name, and free: the Mother notes on what is carried how long it has been, every ten seconds.
+        java.util.function.Predicate<ItemStack> theirs=s->s.is(mine.getItem())&&s.getHoverName().equals(mine.getHoverName())&&!HideAndClap.isBound(s,id)&&!s.isEnchanted();
+        Runnable listen=()->{for(var packet:NativeTestPlayers.packets(p[0]))if(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c&&c.payload() instanceof io.github.knaitoe.theoldesthouse.network.ClapGamePayload game)told[0]=game.bound();};
+        h.onEachTick(()->{if(clapGone!=f||p[0].isRemoved())return;HideAndClap.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre(p[0]));HouseTransitionEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p[0]));});
+        var step=f.origin.offset(HouseLayout.FRONT_DOOR.x(),HouseLayout.FRONT_DOOR.y()-1,HouseLayout.FRONT_DOOR.z()-2);var seq=h.startSequence();
+        for(boolean escape:new boolean[]{true,false})for(boolean away:new boolean[]{false,true}){
+            String what=(away?"who has left the game in the round":"who is in the round")+", "+(escape?"another's escape":"an operator's reset");var at=new Vec3[1];
+            seq.thenExecute(()->{
+                var house=new HouseSavedData();house.markSpawned(f.origin);house.markInteriorInitialized();store.set("the_oldest_house",house);LabyrinthData.get(f.server).setState(FinaleProgress.STATE,new CompoundTag());HideAndClap.reset(f.server);
+                p[0].setHealth(20);p[0].getInventory().clearContent();p[0].teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()-3.5,180,0);p[0].hasChangedDimension();
+                if(!HideAndClap.enter(p[0]))wrong.add(what+": the case itself did not begin a round");p[0].setItemSlot(EquipmentSlot.HEAD,mine.copy());
+            }).thenIdle(30).thenExecute(()->{
+                NativeTestPlayers.flush(p[0]);listen.run();if(!HideAndClap.isBound(p[0].getItemBySlot(EquipmentSlot.HEAD),id)||!told[0])wrong.add(what+": the case itself has nobody blindfolded");
+                if(away){f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);}
+                if(escape){out.getChunkAt(step);for(var ground:BlockPos.betweenClosed(step.offset(-3,0,-3),step.offset(3,0,0)))out.setBlock(ground,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);FinaleController.finish(friend,true);}else HouseResetTests.reset(f.server);
+                if(HouseSavedData.get(f.server).houseOrigin()!=null)wrong.add(what+": the House still stands");
+            }).thenIdle(10).thenExecute(()->{
+                if(!away)return;
+                // The server has been stopped since: only what is saved is left of the round.
+                HideAndClap.clearAll();store.set("the_oldest_house_labyrinth",LabyrinthData.FACTORY.deserializer().apply(LabyrinthData.get(f.server).save(new CompoundTag(),f.level.registryAccess()),f.level.registryAccess()));
+                p[0]=NativeTestPlayers.survival(h,"clap_reader",id);f.players.add(p[0]);
+            }).thenIdle(20).thenExecute(()->{
+                NativeTestPlayers.flush(p[0]);listen.run();int own=0;var in=p[0].getInventory();for(int slot=0;slot<in.getContainerSize();slot++){if(theirs.test(in.getItem(slot)))own+=in.getItem(slot).getCount();if(HideAndClap.isBound(in.getItem(slot),id))wrong.add(what+": a bound cloth in slot "+slot);}
+                if(!p[0].getItemBySlot(EquipmentSlot.HEAD).isEmpty())wrong.add(what+": on their head still "+p[0].getItemBySlot(EquipmentSlot.HEAD));
+                if(own!=1)wrong.add(what+": they have "+own+" of their one cloth");if(told[0])wrong.add(what+": it is still dark on their screen");if(HideAndClap.isLocked(p[0]))wrong.add(what+": they still count as in the round");
+                in.clearContent();p[0].setItemSlot(EquipmentSlot.HEAD,mine.copy());
+            }).thenIdle(10).thenExecute(()->{
+                if(!theirs.test(p[0].getItemBySlot(EquipmentSlot.HEAD)))wrong.add(what+": put on again outside, the cloth binds them: "+p[0].getItemBySlot(EquipmentSlot.HEAD));p[0].setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
+            }).thenIdle(10).thenExecute(()->{
+                if(!p[0].getItemBySlot(EquipmentSlot.HEAD).isEmpty())wrong.add(what+": taken off, it is back on their head");
+                // And no House that stands there later takes the round up again.
+                p[0].teleportTo(out,step.getX()+.5,step.getY()+1,step.getZ()-40.5,0,0);p[0].hasChangedDimension();p[0].setNoGravity(true);at[0]=p[0].position();
+                var house=new HouseSavedData();house.markSpawned(f.origin);house.markInteriorInitialized();store.set("the_oldest_house",house);LabyrinthData.get(f.server).setState(FinaleProgress.STATE,new CompoundTag());
+            }).thenIdle(40).thenExecute(()->{if(p[0].level()!=out||p[0].position().distanceTo(at[0])>1||!p[0].isAlive())wrong.add(what+": the House back, they are pulled into the round again, at "+p[0].blockPosition().toShortString()+" in "+p[0].level().dimension().location().getPath());});
+        }
+        seq.thenExecute(()->h.assertTrue(wrong.isEmpty(),wrong.size()+" wrong: "+String.join(" | ",wrong))).thenSucceed();
+    }
 }
