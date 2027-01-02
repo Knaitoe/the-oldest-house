@@ -133,6 +133,29 @@ public final class LeftRightTests {
             .thenSucceed();
     }
     @AfterBatch(batch="left_right_bluejay") public static void bluejayDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: the road asks the gate itself whether anybody has opened it. Whoever had come over it some other way, by a pearl thrown from before it or up from a boat beside the divider, was taken for having gone through, and the road
+     * went on without its key. They are before the fork again, and the gate is as it was; with the padlock turned the same branch is the way on.
+     */
+    @GameTest(template="empty",batch="left_right_over_the_gate_0854",timeoutTicks=4000)
+    public static void whoeverComesOverTheChainedGateIsNotThroughIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] c={f.player("left_right_over",P)};var l=f.out;var b=f.base(P);
+        java.util.function.Supplier<Vec3> rel=()->c[0].position().subtract(Vec3.atLowerCornerOf(b));
+        h.startSequence().thenExecute(()->{hold(f);night(f,c[0],1);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2&&road(f).getInt("Expect")==1,"the second night")).thenExecute(()->take(f,c[0],1))
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2&&LeftRightBlock.is(l.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)),LeftRightBlock.Kind.GATE),"the left way is chained"))
+            .thenExecute(()->{var p=c[0];f.at(p,P,-7.5,0,-30.5);p.setYRot(180);p.setYHeadRot(180);p.setXRot(-15);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL));
+                h.assertTrue(p.gameMode.useItem(p,l,p.getMainHandItem(),InteractionHand.MAIN_HAND).consumesAction(),"a pearl thrown over the gate");NativeTestPlayers.messages(p);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")!=2||rel.get().z<-38||NativeTestPlayers.messages(c[0]).stream().anyMatch(m->m.contains("still chained")),"they are over it"))
+            .thenExecute(()->{if(road(f).getInt("J")==2&&rel.get().z<-38)f.at(c[0],P,-7.5,0,-52.5);}).thenIdle(10)
+            .thenExecute(()->{var r=rel.get();h.assertTrue(road(f).getInt("J")==2&&r.z>-28&&r.z<0,"the road does not go on for whoever came over the gate: fork "+road(f).getInt("J")+", they are at "+r);
+                h.assertTrue(l.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)).getValue(LeftRightBlock.STAGE)==0,"and the gate is chained as it was");
+                for(int x=LeftRightRoad.GATE_W;x<=LeftRightRoad.GATE_E;x++)for(int y=0;y<=1;y++){var at=b.offset(x,y,LeftRightRoad.GATE_Z);l.setBlock(at,l.getBlockState(at).setValue(LeftRightBlock.STAGE,1),2);}
+                take(f,c[0],0);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==3,"with the padlock turned it is the way on"))
+            .thenExecute(()->{close();h.succeed();});
+    }
+    @AfterBatch(batch="left_right_over_the_gate_0854") public static void overTheGateDone(ServerLevel l){close();}
     /** 0.4.854: the chained gate is gone through with the key, and not around. The wood between the branches comes to a point right where the gate meets it, and there two steps beside the gate had been open. */
     @GameTest(template="empty",batch="left_right_around",timeoutTicks=2400)
     public static void nobodyGoesAroundTheChainedGate(GameTestHelper h){

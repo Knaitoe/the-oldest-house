@@ -36,7 +36,7 @@ public final class SharedDoorTests {
                 .add(toRoom.getStepX() * into + across.getStepX() * side, 0, toRoom.getStepZ() * into + across.getStepZ() * side);
     }
 
-    private static void put(ServerPlayer player, ServerLevel level, Vec3 pos) {
+    static void put(ServerPlayer player, ServerLevel level, Vec3 pos) {
         player.teleportTo(level, pos.x, pos.y, pos.z, 0, 0);
         player.setDeltaMovement(Vec3.ZERO);
     }
@@ -181,17 +181,19 @@ public final class SharedDoorTests {
         }
     }
     private static LiteraryTests.Fixture hall;
-    @AfterBatch(batch="shared_hall") public static void cleanHall(ServerLevel l){if(hall!=null){hall.close();hall=null;}LabyrinthDoors.clearAll();}
+    @AfterBatch(batch="shared_hall") public static void cleanHall(ServerLevel l){if(hall!=null){hall.close();hall=null;}LabyrinthDoors.clearAll();
+        // For half a minute whoever goes by the same door is dealt the same place, and the next case's junction stands where this one's did.
+        GroupCrossings.forget();}
     @AfterBatch(batch="shared_wider") public static void cleanWider(ServerLevel l){cleanHall(l);}
     @AfterBatch(batch="shared_animal") public static void cleanAnimal(ServerLevel l){cleanHall(l);}
     private static void ground(LiteraryTests.Fixture f,LabyrinthPlace place){var s=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new net.minecraft.world.phys.AABB(s.minX(),s.minY(),s.minZ(),s.maxX()+1,s.maxY()+1,s.maxZ()+1));}
     /** Whether somebody gets on foot, through the hall behind a place's way in, to the spot before that door. */
-    private static boolean toTheDoor(ServerLevel l,BlockPos b,net.minecraft.world.entity.LivingEntity p){
+    static boolean toTheDoor(ServerLevel l,BlockPos b,net.minecraft.world.entity.LivingEntity p){
         var v=LabyrinthPlaces.localVestibule();var box=new net.minecraft.world.level.levelgen.structure.BoundingBox(b.getX()+v.minX(),b.getY()-1,b.getZ()+2,b.getX()+v.maxX(),b.getY()+v.maxY(),b.getZ()+v.maxZ());
         var at=p.getBoundingBox().deflate(.01);var cells=BlockPos.betweenClosedStream(BlockPos.containing(at.minX,p.getY(),at.minZ),BlockPos.containing(at.maxX,p.getY(),at.maxZ)).map(BlockPos::immutable).toArray(BlockPos[]::new);
         return OnFoot.from(l,box,cells).reached().stream().anyMatch(s->s.x()==b.getX()&&s.z()==b.getZ()+2&&Math.abs(s.y()-b.getY())<1);
     }
-    private static LabyrinthData.Door sends(LiteraryTests.Fixture f,String id,LabyrinthPlace to){var d=f.data().door(id);var now=new LabyrinthData.Door(d.id,d.dimension,d.lower,d.facing,LabyrinthData.toPlace(to),false);f.data().putDoor(now);return now;}
+    static LabyrinthData.Door sends(LiteraryTests.Fixture f,String id,LabyrinthPlace to){var d=f.data().door(id);var now=new LabyrinthData.Door(d.id,d.dimension,d.lower,d.facing,LabyrinthData.toPlace(to),false);f.data().putDoor(now);return now;}
     /**
      * 0.4.854: the hall somebody comes from is laid behind the door they come out of, anew for each who comes. Whoever still stood there, a few steps to the side, was left the cells they touched and no more: a friend who came by a
      * narrower hall walled them in, and quitting did not help.

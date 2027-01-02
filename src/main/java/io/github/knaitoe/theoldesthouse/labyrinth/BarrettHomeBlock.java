@@ -60,6 +60,8 @@ public final class BarrettHomeBlock extends Block {
     private static final Map<Kind,VoxelShape[]> SHAPES=new EnumMap<>(Kind.class);
     public BarrettHomeBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.PAINT).setValue(FACING,Direction.NORTH).setValue(LIT,true));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,FACING,LIT);}
     public static BlockState of(Kind kind,Direction facing){return LiteraryRegistry.BARRETT_HOME.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing);}
     public static BlockState of(Kind kind){return of(kind,Direction.NORTH);}

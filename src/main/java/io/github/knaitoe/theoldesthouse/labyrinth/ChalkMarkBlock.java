@@ -35,5 +35,7 @@ public final class ChalkMarkBlock extends Block {
         NavigationAids.rub(server,pos);return net.minecraft.world.InteractionResult.CONSUME;
     }
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: a mark is on the same wall in the hall laid behind a door, and points the same way in it. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACE,r.rotate(s.getValue(FACE))).setValue(ARROW,r.rotate(s.getValue(ARROW)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(FACE,ARROW);}
 }

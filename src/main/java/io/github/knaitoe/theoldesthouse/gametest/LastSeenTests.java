@@ -908,6 +908,26 @@ public final class LastSeenTests {
             done();h.succeed();
         });
     }
+    /**
+     * 0.4.854: a day begins on ground that is there to stay. What a day sets back stands as far off as the gate and the lamps by the avenue, and ground that is only there because something in it was looked at is gone again a tick or two
+     * later: a child had been set down on such ground and was gone in the next moment, and the folder they had in hand was back on its shelf.
+     */
+    @GameTest(template="empty",batch="last_seen_ground_0854",timeoutTicks=2400)
+    public static void aDayBeginsOnGroundThatStaysThere(GameTestHelper h){
+        var gone=new ArrayList<String>();int[] round={-1,0};
+        h.onEachTick(()->{
+            var f=active;if(f==null||round[0]<0)return;var l=f.level(P);var b=f.base(P);if(LastSeen.dayNumber(b)!=2)return;round[1]|=1<<round[0];if(gone.size()>6)return;
+            for(int x=b.getX()+LastSeenSite.WEST>>4;x<=b.getX()+LastSeenSite.EAST>>4;x++)for(int z=b.getZ()+LastSeenSite.NORTH>>4;z<=b.getZ()>>4;z++)
+                if(l.getChunkSource().getChunkNow(x,z)==null)gone.add("day "+round[0]+", tick "+h.getTick()+", from ("+((x<<4)-b.getX())+", "+((z<<4)-b.getZ())+")");
+        });
+        // What holds a story's ground looks in every fifth tick, and holds it for three hundred: a day is begun in each of the five, with none of the last one's ground held anymore.
+        var seq=h.startSequence();
+        for(int k=0;k<5;k++){int phase=k;
+            seq=seq.thenWaitUntil(()->h.assertTrue(h.getLevel().getServer().getTickCount()%5==phase,"the tick for day "+phase))
+                .thenExecute(()->{var f=place(h);secondDay(f,f.player("last_seen_ground_"+phase,P));round[0]=phase;})
+                .thenWaitUntil(()->h.assertTrue(LastSeen.dayNumber(active.base(P))==2,"the second day")).thenIdle(20).thenExecute(()->{round[0]=-1;done();}).thenIdle(340);}
+        seq.thenExecute(()->{h.assertTrue(round[1]==31,"five days were looked at: "+Integer.toBinaryString(round[1]));h.assertTrue(gone.isEmpty(),"the ground a day has begun on stays there: "+gone);h.succeed();});
+    }
     /** 0.4.852: the city's fence round the playground never goes up round a reader. One who had quit in there was not looked for when the night began, and was in the ring until morning and after; they are outside it, by the old gap in the hedge. */
     @GameTest(template="empty",batch="last_seen_came_back",timeoutTicks=3000)
     public static void theRingStandsRoundNobodyWhoQuitInThePlayground(GameTestHelper h){
@@ -995,4 +1015,5 @@ public final class LastSeenTests {
     @GameTest(template="empty",batch="last_seen_panel_out",timeoutTicks=6000)
     public static void aPanelSomebodyLeansOnGoesUpOnceTheyHaveGone(GameTestHelper h){leaning(h,"last_seen_panel",-30.5,new BlockPos(5,0,-31),false);}
     @AfterBatch(batch="last_seen_panel_out") public static void panelOutDone(ServerLevel l){done();}
+    @AfterBatch(batch="last_seen_ground_0854") public static void groundDone(ServerLevel l){done();}
 }

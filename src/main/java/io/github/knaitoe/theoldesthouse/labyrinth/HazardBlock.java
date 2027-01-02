@@ -31,6 +31,8 @@ public final class HazardBlock extends Block implements EntityBlock {
     public HazardBlock(Properties properties){super(properties);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.LOCKER_WALL).setValue(STAGE,0));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,STAGE);}
+    /** 0.4.854: the four beside a landing's door hangs on the east side of its cell; in stage 1 it hangs on the north side, where that wall is once the landing is laid behind a door that looks south. Nothing else here has a side it hangs on. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.getValue(KIND)==Kind.NUMBER_FOUR&&s.getValue(STAGE)==0&&r.rotate(Direction.EAST)==Direction.NORTH?s.setValue(STAGE,1):s;}
     public static BlockState of(Kind k){return HazardRegistry.PIECE.get().defaultBlockState().setValue(KIND,k);}
     public static boolean is(BlockState s,Kind k){return s.is(HazardRegistry.PIECE.get())&&s.getValue(KIND)==k;}
     /**
@@ -59,7 +61,7 @@ public final class HazardBlock extends Block implements EntityBlock {
     private VoxelShape shapeBuilt0767(BlockState s){return switch(s.getValue(KIND)){
         case RAIL->Shapes.or(box(6.5,0,1,9.5,13,4),box(6.5,0,12,9.5,13,15),box(6,13,0,10,16,16),box(7,6,4,9,8,12));
         case HOOK->Shapes.or(box(7,8,7,9,16,9),box(7,5,7,13,8,9),box(11,8,7,13,11,9));
-        case NUMBER_FOUR->box(14,0,0,16,16,16);
+        case NUMBER_FOUR->s.getValue(STAGE)==0?box(14,0,0,16,16,16):box(0,0,0,16,16,2);
         case NET,SCULK_BOARDS->box(0,14,0,16,16,16);
         case NARROW_ARCH->s.getValue(STAGE)==0?Shapes.or(box(0,0,0,3,16,16),box(13,0,0,16,16,16),box(3,15,0,13,16,16)):Shapes.or(box(0,0,0,4,16,16),box(12,0,0,16,16,16),box(4,12,0,12,16,16));
         case SKIRT_GAP->Shapes.or(box(0,0,0,5,16,16),box(11,0,0,16,16,16),box(5,10,0,11,16,16));

@@ -20,6 +20,8 @@ public final class NightclubBlock extends Block {
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,2);
     public NightclubBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.WALL).setValue(FACING,Direction.NORTH).setValue(STAGE,1));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,FACING,STAGE);}
     public static BlockState of(Kind k,Direction d){return NightclubRegistry.BLOCK.get().defaultBlockState().setValue(KIND,k).setValue(FACING,d);}
     public static int light(BlockState s){return switch(s.getValue(KIND)){case STROBE->s.getValue(STAGE)>0?15:0;case SPOT,STRIP->2;case DJ_LIGHT->13;case EXIT->3;case MIXER->s.getValue(STAGE)>0?2:0;default->0;};}

@@ -7,6 +7,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
+import io.github.knaitoe.theoldesthouse.opening.CompanionOrders;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,12 +126,15 @@ public final class ComingBack {
         return OnFoot.shutIn(level, new BoundingBox(entry.lower).inflatedBy(2 * LabyrinthPlaces.VESTIBULE_DEPTH), at -> at.distance(front.x, front.y, front.z) < 1, POCKET, BlockPos.containing(p.getX(), p.getY() + .2, p.getZ()));
     }
 
+    /** Whether an animal belongs to somebody: a tamed one, or Hillary once she has been patted (only a bone tames her). */
+    static boolean somebodys(TamableAnimal pet) { return pet.isTame() || CompanionOrders.owner(pet) != null; }
+
     /**
      * 0.4.854: somebody's animal that waits in the House where it was told to, while a room is laid anew over it. It was smothered there. It is set on the nearest open ground before it is hurt.
      */
     @SubscribeEvent
     public static void smothered(LivingIncomingDamageEvent e) {
-        if (!e.getSource().is(DamageTypes.IN_WALL) || !(e.getEntity() instanceof TamableAnimal pet) || !pet.isTame() || pet.invulnerableTime > 10
+        if (!e.getSource().is(DamageTypes.IN_WALL) || !(e.getEntity() instanceof TamableAnimal pet) || !somebodys(pet) || pet.invulnerableTime > 10
                 || !(pet.level() instanceof ServerLevel level) || !HouseDimensions.isHouseDimension(level.dimension())) return;
         var origin = HouseSavedData.get(level.getServer()).houseOrigin();
         var place = origin == null ? null : LabyrinthPlaces.placeAt(origin, pet.blockPosition());

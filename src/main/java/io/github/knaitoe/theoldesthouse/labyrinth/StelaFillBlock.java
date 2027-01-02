@@ -40,6 +40,8 @@ public final class StelaFillBlock extends Block {
 
     public StelaFillBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(AXIS,Direction.Axis.Z).setValue(PHASE,OPEN).setValue(FILL,Fill.SAND));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return r==net.minecraft.world.level.block.Rotation.CLOCKWISE_90||r==net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90?s.setValue(AXIS,s.getValue(AXIS)==Direction.Axis.X?Direction.Axis.Z:Direction.Axis.X):s;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(AXIS,PHASE,FILL);}
     public static BlockState of(BlockState fill,Direction along,int phase){
         return PuzzleRegistry.STELA_FILL.get().defaultBlockState().setValue(AXIS,along.getAxis()).setValue(PHASE,phase).setValue(FILL,Fill.of(fill));

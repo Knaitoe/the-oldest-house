@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -160,7 +161,7 @@ public final class LastSeen {
     static final List<Vec3> OCAMPO_OUT=route(reversed(OCAMPO_IN.subList(0,OCAMPO_IN.size()-1)),List.of(),OCAMPO_FROM);
 
     static final class Day {
-        final BlockPos base;final long id;int stage=MORNING,since,step,stepAt,empty,tick;boolean fresh=true;
+        final BlockPos base;final long id;int stage=MORNING,since,step,stepAt,empty,tick;boolean fresh=true,asked;
         /** 0.4.669: which day this is, the first or the second. */
         int number=1;
         final ArrayDeque<Integer> pile=new ArrayDeque<>();
@@ -569,6 +570,16 @@ public final class LastSeen {
     }
 
     // ------------------------------------------------------------------------------------------------ the morning's clock
+    /**
+     * 0.4.854: what a day sets back stands as far off as the gate and the lamps by the avenue, so all of the place's ground is asked for before, and looked for again on the next tick. Ground that is there only because something in it was
+     * looked at is gone again a moment later, and with it a child who had been set down on it, while the folder they had in hand was put back on its shelf.
+     */
+    static boolean ground(ServerLevel l,Day d){
+        boolean asked=d.asked;d.asked=true;var box=area(d.base);
+        for(int x=Mth.floor(box.minX)>>4;x<=Mth.floor(box.maxX)>>4;x++)for(int z=Mth.floor(box.minZ)>>4;z<=Mth.floor(box.maxZ)>>4;z++)
+            if(!asked||!Chunks.chunk(l,x,z))l.getChunkSource().addRegionTicket(TicketType.PORTAL,new ChunkPos(x,z),0,d.base);
+        return asked&&Chunks.all(l,box);
+    }
     static boolean loaded(ServerLevel l,Day d){
         for(var at:List.of(d.base.offset(0,0,-8),d.base.offset(-16,0,-8),BlockPos.containing(world(d.base,RIM))))if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return false;
         return true;
@@ -1392,11 +1403,11 @@ public final class LastSeen {
             var here=readers(l,d.base);
             // Folders go back on their shelves when their readers go, even when nobody is left in the place.
             if(server.getTickCount()%10==0&&!d.fresh)release(l,d,here);
-            if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&loaded(l,d)){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
+            if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&ground(l,d)&&loaded(l,d)){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
             d.empty=0;
             boolean fresh=d.fresh;
             // 0.4.854: put back first. A server that stops leaves the city's fence, the chain on the gate and the dark lamps as they were, and a day began among them.
-            if(fresh){if(!loaded(l,d))continue;d.fresh=false;reset(l,d);start(l,d,here);}
+            if(fresh){if(!ground(l,d)||!loaded(l,d))continue;d.fresh=false;reset(l,d);start(l,d,here);}
             d.tick++;d.since++;
             if(fresh||d.tick%20==0)strays(l,d);
             outOfTheRing(l,d,here);

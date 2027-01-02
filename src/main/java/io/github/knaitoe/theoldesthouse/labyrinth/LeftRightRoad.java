@@ -39,6 +39,8 @@ public final class LeftRightRoad {
      * (0.4.839) two steps had been open beside it.
      */
     public static final int GATE_W=-12,GATE_E=-1;
+    /** Whether the chained gate stands across the left branch and nobody has opened it. */
+    static boolean gateShut(ServerLevel l,BlockPos b){var g=l.getBlockState(b.offset((GATE_W+GATE_E)/2,0,GATE_Z));return LeftRightBlock.is(g,LeftRightBlock.Kind.GATE)&&g.getValue(LeftRightBlock.STAGE)==0;}
     /** Alice's wagon on the approach, its tailgate toward the reader. */
     public static final int WAGON_Z0=-24,WAGON_Z1=-21;
     public static final BlockPos TAILGATE=new BlockPos(0,0,-20);

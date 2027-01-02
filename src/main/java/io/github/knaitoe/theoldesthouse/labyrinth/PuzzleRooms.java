@@ -163,7 +163,7 @@ public final class PuzzleRooms {
     /** The far door, before its room is solved, when the far door itself is what waits. */
     public static boolean holds(ServerPlayer p,LabyrinthData.Door door){
         for(var q:Puzzle.values())if(q.held!=null&&door.id.equals(q.place.id()+"/far")&&!solved(p.server,q.place)){say(p,q.held);return true;}
-        return false;
+        return FoldingRooms.across(p,door);
     }
     public static BlockPos farDoor(LabyrinthPlace place){return place.doors().stream().filter(d->d.name().equals("far")).findFirst().orElseThrow().rel();}
     /** A far door with no handle on this side: iron, shut, then opened for good. */

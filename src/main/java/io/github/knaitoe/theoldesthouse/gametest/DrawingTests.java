@@ -169,8 +169,36 @@ public final class DrawingTests {
             .thenSucceed();
     }
 
+    /**
+     * 0.4.854: two have stood through the morning, their accounts are on the board and not read yet, and the server stops. Whoever was back took part in the next morning at once, and the year they had stood through was without its account:
+     * the paper was gone, and with it the story's end. They come back to the empty square and their own paper now, whoever is there before them; and the next year begins once they come down the lane again.
+     */
+    @GameTest(template="empty",batch="the_drawing_unread_0854",timeoutTicks=9000)
+    public static void anAccountNobodyHasReadYetIsOnTheBoardAgain(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[3];
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the square is resident"))
+            .thenExecute(()->{for(int i=0;i<2;i++){c[i]=f.player("drawing_unread_"+i,P);stand(f,c[i],-6.5+13*i);}})
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.MORNING,"one morning for both")).thenExecute(()->Drawing.skip(b,Drawing.MORNING_LENGTH+400))
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.CHOICE,"each for themselves")).thenExecute(()->Drawing.skip(b,Drawing.STAND_LIMIT))
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.OVER&&f.own(c[0],P).getBoolean("Ready")&&f.own(c[1],P).getBoolean("Ready"),"both accounts are there to be read"))
+            .thenExecute(()->{LiteraryVignettes.stopped();for(int i=0;i<2;i++)CameBackTests.quits(f,c[i]);f.reload();c[0]=CameBackTests.back(f,c[0]);}).thenIdle(60)
+            .thenExecute(()->c[1]=CameBackTests.back(f,c[1])).thenIdle(60)
+            .thenExecute(()->{
+                for(int i=0;i<2;i++){
+                    var who=i==0?"the first one back":"the second one back";var own=f.own(c[i],P);
+                    h.assertTrue(own.getBoolean("Ready")&&own.getInt("Years")==1&&!own.getString("Choice").isEmpty(),who+" has their year still, and its account: "+own);
+                    h.assertTrue(Drawing.cutOut(c[i].getUUID()),"the square is empty for "+who);
+                    f.source(c[i],P);f.read(c[i],P,DrawingSite.ACCOUNT);h.assertTrue(f.own(c[i],P).getBoolean("Completed")&&WitnessAccount.has(f.data(),c[i].getUUID(),WitnessAccount.Story.THE_DRAWING),who+" reads it, and the story is theirs");
+                }
+                for(int i=0;i<2;i++)f.leave(c[i]);
+            })
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)<0,"nobody in the square: it is set back"))
+            .thenExecute(()->f.arrive(c[0],P)).thenIdle(20)
+            .thenExecute(()->{var own=f.own(c[0],P);h.assertTrue(Drawing.stage(b)==Drawing.MORNING&&!own.getBoolean("Ready")&&!Drawing.cutOut(c[0].getUUID()),"down the lane again it is the next year's morning: "+own);close();h.succeed();});
+    }
     private static void close(){if(active!=null){active.close();active=null;}Drawing.clearAll();}
     @AfterBatch(batch="the_drawing") public static void done(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="the_drawing_two") public static void twoDone(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="the_drawing_again") public static void againDone(net.minecraft.server.level.ServerLevel l){close();}
+    @AfterBatch(batch="the_drawing_unread_0854") public static void unreadDone(net.minecraft.server.level.ServerLevel l){close();}
 }

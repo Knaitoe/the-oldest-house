@@ -27,6 +27,7 @@ public final class FoldingRoomTests {
     @AfterBatch(batch="folded_rooms") public static void deepDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="folded_rooms_by_hand") public static void byHandDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="folding_room_by_hand") public static void earlyByHandDone(ServerLevel l){if(active!=null){active.close();active=null;}}
+    @AfterBatch(batch="folding_room_across") public static void acrossDone(ServerLevel l){if(active!=null){active.close();active=null;}LabyrinthDoors.clearAll();GroupCrossings.forget();}
     @AfterBatch(batch="folded_rooms_marks") public static void marksDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="folded_rooms_sideboard") public static void sideboardDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
@@ -188,6 +189,28 @@ public final class FoldingRoomTests {
         seq=Afoot.walk(h,seq,"round through the pantry",()->new Afoot(who[0],b).to(2.5,0,-4.5).to(-1.5,0,-2.5).to(-6.5,0,-2.5).to(-6.5,0,-14.5).to(.5,0,-14.5)).thenExecute(()->hand(h,who[0],b,q,look->true,q.start()+1,"from the pantry's side it goes off the door"));
         Afoot.walk(h,seq,"to the door",()->new Afoot(who[0],b).to(3.5,0,-14.5).to(3.5,0,-12.5)).thenExecute(()->h.assertTrue(Hand.reaches(who[0],b.offset(PuzzleRooms.farDoor(place))),"their hand is on the far door"))
             .thenWaitUntil(()->h.assertTrue(PuzzleRooms.solved(f.data(),place),"and the room is solved")).thenSucceed();
+    }
+    /**
+     * 0.4.854: a hand gets to the far door from beside the partition that stands before it, on either side. It opened, and behind the next door the partition stood before that one too, laid there with the rest of the room: nobody got by it, and
+     * there was only the way back. It does not open now until the partition is off it, and then from there as well.
+     */
+    @GameTest(template="empty",batch="folding_room_across",timeoutTicks=2400)
+    public static void theFarDoorStaysShutWhileThePartitionStandsBeforeIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.EARLY;var to=LabyrinthPlace.SERVICE_LIFT;var b=f.base(place);var l=f.in;hold(f,place);hold(f,to);var q=FoldingRooms.EARLY_P;var far=b.offset(PuzzleRooms.farDoor(place));var p=new ServerPlayer[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"both are resident")).thenExecute(()->{
+            p[0]=atTheDoor(h,f,place,"folding_across");h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),to),"and where the door leads");f.built.add(to);SharedDoorTests.sends(f,LabyrinthPlace.FOLDING_ROOM.id()+"/far",to);
+            for(boolean south:new boolean[]{true,false}){
+                BlockPos at=null;for(double x=3.4;at==null&&x>.4;x-=.2)for(double off=.5;at==null&&off<1.6;off+=.1){stand(p[0],l,b,x,-12.5+(south?off:-off),270);if(l.noCollision(p[0]))at=Hand.reaches(p[0],far)?far:Hand.reaches(p[0],far.above())?far.above():null;}
+                String side=south?"the dining room's side":"the pantry's side";h.assertTrue(at!=null,"a hand gets past the partition's end to the far door from "+side);
+                NativeTestPlayers.flush(p[0]);NativeTestPlayers.messages(p[0]);Hand.on(h,p[0],at,"the far door past the partition's end, from "+side);NativeTestPlayers.flush(p[0]);var told=NativeTestPlayers.messages(p[0]);
+                h.assertTrue(PuzzleRooms.at(p[0])==place,"with the partition before it the door takes nobody on, from "+side+": they are at "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(to)))+" behind the next door, and get to it: "+SharedDoorTests.toTheDoor(l,f.base(to),p[0]));
+                h.assertTrue(told.stream().anyMatch(line->line.contains("The partition stands across the door")),"and they are told what is in the way: "+told);
+            }
+            h.assertTrue(!PuzzleRooms.solved(f.data(),place),"nothing is solved by it");
+            stand(p[0],l,b,.5,-15.5,0);hand(h,p[0],b,q,look->true,-12,"from the other side it goes off the door");
+            stand(p[0],l,b,2.45,-14.2,270);h.assertTrue(!PuzzleRooms.solved(f.data(),place),"nobody has stood before the door yet");Hand.on(h,p[0],Hand.reaches(p[0],far)?far:far.above(),"the far door, from a step aside");
+            h.assertTrue(LabyrinthPlaces.placeAt(f.origin,p[0].blockPosition())==to&&SharedDoorTests.toTheDoor(l,f.base(to),p[0]),"with the partition off it the door leads on from there too: "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(to))));
+        }).thenSucceed();
     }
     /**
      * 0.4.851: the sideboard comes to whoever pulls it. From inside the recess they had it come right before them, as wide as the opening and too high to get over under its lintel, and there they stayed. Pulled out into the doorway

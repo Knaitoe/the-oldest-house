@@ -22,6 +22,8 @@ public final class UncannyPropBlock extends BaseEntityBlock {
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,3);
     public UncannyPropBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.PAPER).setValue(FACING,Direction.SOUTH).setValue(STAGE,0));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,FACING,STAGE);}
     @Override protected RenderShape getRenderShape(BlockState s){return RenderShape.ENTITYBLOCK_ANIMATED;}
     @Override public SoundType getSoundType(BlockState s,LevelReader l,BlockPos at,net.minecraft.world.entity.Entity entity){return s.getValue(KIND)==Kind.FLESH?UncannyFleshBlock.SOUNDS:super.getSoundType(s,l,at,entity);}

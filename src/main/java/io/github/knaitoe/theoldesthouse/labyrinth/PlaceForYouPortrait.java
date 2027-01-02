@@ -24,6 +24,8 @@ public final class PlaceForYouPortrait extends BaseEntityBlock {
     public static final BooleanProperty HUNG=BooleanProperty.create("hung");
     public PlaceForYouPortrait(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING,Direction.EAST).setValue(HUNG,true));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(HorizontalDirectionalBlock.FACING,r.rotate(s.getValue(HorizontalDirectionalBlock.FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(HorizontalDirectionalBlock.FACING,HUNG);}
     @Override protected RenderShape getRenderShape(BlockState s){return RenderShape.ENTITYBLOCK_ANIMATED;}
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new Portrait(p,s);}

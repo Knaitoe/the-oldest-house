@@ -60,6 +60,8 @@ public final class HallSheetBlock extends Block {
 
     public HallSheetBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.LINEN).setValue(AXIS,Direction.Axis.X).setValue(UPPER,false).setValue(SWAY,0));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return r==net.minecraft.world.level.block.Rotation.CLOCKWISE_90||r==net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90?s.setValue(AXIS,s.getValue(AXIS)==Direction.Axis.X?Direction.Axis.Z:Direction.Axis.X):s;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,AXIS,UPPER,SWAY);}
     public static BlockState of(Kind kind,Direction.Axis axis,boolean upper){return OrdinaryHallRegistry.SHEET.get().defaultBlockState().setValue(KIND,kind).setValue(AXIS,axis).setValue(UPPER,upper);}
     public static boolean is(BlockState s){return s.is(OrdinaryHallRegistry.SHEET.get());}

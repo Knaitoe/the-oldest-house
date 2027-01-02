@@ -33,6 +33,8 @@ public final class CampSessionBlock extends Block {
     private static final Map<Kind,VoxelShape[]> SHAPES=new EnumMap<>(Kind.class);
     public CampSessionBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.MESS_TABLE).setValue(FACING,Direction.NORTH));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,FACING);}
     public static BlockState of(Kind kind,Direction facing){return LiteraryRegistry.CAMP_SESSION.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing);}
     public static boolean is(BlockState s,Kind kind){return s.is(LiteraryRegistry.CAMP_SESSION.get())&&s.getValue(KIND)==kind;}

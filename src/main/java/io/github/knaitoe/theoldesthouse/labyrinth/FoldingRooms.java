@@ -238,6 +238,15 @@ public final class FoldingRooms {
         }
         return false;
     }
+    /**
+     * 0.4.854: whether the early room's partition stands across its far door, and whoever has a hand on the door past the end of it is told so. The door had opened to them; but behind the next door the partition stood before that one as well,
+     * and nobody got by it.
+     */
+    static boolean across(ServerPlayer p,LabyrinthData.Door door){
+        if(!door.id.equals(EARLY.id()+"/far"))return false;var b=PuzzleRooms.base(p.server,EARLY);
+        if(b==null||at(p.serverLevel(),b,EARLY_P)!=EARLY_P.start())return false;
+        PuzzleRooms.say(p,"The partition stands across the door. It opens as far as the end panel and no farther.");return true;
+    }
     /** The partitions fold back on their hinges: home, where their tracks are worn, if nobody is in the way there, else where they stand. */
     static void fold(ServerLevel l,BlockPos b,LabyrinthPlace place){
         for(var q:partitions(place)){

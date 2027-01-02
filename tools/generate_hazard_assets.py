@@ -297,6 +297,8 @@ def main():
             off=stage==1 and kind in ('heat_lamp','sconce')
             name='hazard_'+kind+('_off' if off else '')
             variants[f'kind={kind},stage={stage}']={'model':'the_oldest_house:block/'+name}
+            # 0.4.854: the same plate on the north side of its cell, for the landing laid behind a door that looks south (HazardBlock.rotate).
+            if stage and kind=='number_four':variants[f'kind={kind},stage={stage}']['y']=270
             if stage and not off:continue
             path=ASSETS/'textures/block'/f'{name}.png';path.parent.mkdir(parents=True,exist_ok=True);texture(kind,palette,off).save(path)
             write_json(ASSETS/'models/block'/f'{name}.json',model(kind,off))

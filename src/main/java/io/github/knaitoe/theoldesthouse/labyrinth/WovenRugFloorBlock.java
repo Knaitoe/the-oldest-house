@@ -23,6 +23,8 @@ public final class WovenRugFloorBlock extends Block {
     public static final BooleanProperty NORTH=WovenRugBlock.NORTH,EAST=WovenRugBlock.EAST,SOUTH=WovenRugBlock.SOUTH,WEST=WovenRugBlock.WEST;
     public WovenRugFloorBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(WEAVE,WovenRugBlock.Weave.HOTEL_DINING).setValue(NORTH,false).setValue(EAST,false).setValue(SOUTH,false).setValue(WEST,false));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: its border stays on the outside where the rug is turned with its hall. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){var out=s;for(var side:net.minecraft.core.Direction.Plane.HORIZONTAL)out=out.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(r.rotate(side)),s.getValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(side)));return out;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(WEAVE,NORTH,EAST,SOUTH,WEST);}
     /** The piece at x,z of a rug let into the floor, level with it, from x0,z0 to x1,z1. */
     public static BlockState piece(WovenRugBlock.Weave weave,int x,int z,int x0,int z0,int x1,int z1){

@@ -41,6 +41,8 @@ public final class WinchesterFittingBlock extends Block implements net.minecraft
     private static final Map<Kind,VoxelShape[]> SHAPES=new EnumMap<>(Kind.class);
     public WinchesterFittingBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(KIND,Kind.SEANCE_TABLE).setValue(FACING,Direction.NORTH));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(KIND,FACING);}
     public static BlockState of(Kind kind,Direction facing){return LiteraryRegistry.WINCHESTER_FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing);}
     public static boolean is(BlockState s,Kind kind){return s.is(LiteraryRegistry.WINCHESTER_FITTING.get())&&s.getValue(KIND)==kind;}

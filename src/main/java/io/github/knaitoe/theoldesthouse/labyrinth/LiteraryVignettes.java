@@ -621,13 +621,15 @@ public final class LiteraryVignettes {
         var id=p.getUUID();int waited=RETURNED.get(id);var b=base(p,place);
         if(b==null||goesOn(p.server,d,id,place,b)||!personal(d,id,place).getBoolean("Here")){RETURNED.remove(id);AWAY.remove(id);return;}
         if(waited<40&&!standing(p.serverLevel(),b,place)){IndianLakeRooms.keepLoaded(p.serverLevel(),b,place);RETURNED.put(id,waited+1);return;}
-        if(p.position().distanceToSqr(b.getCenter())>144)FAR_IN.add(id);
-        try{onArrive(p,place);}finally{FAR_IN.remove(id);}
+        BACK_IN.put(id,p.position().distanceToSqr(b.getCenter())>144);
+        try{onArrive(p,place);}finally{BACK_IN.remove(id);}
     }
-    /** 0.4.854: whoever is just being let in again where they had left the game, and that is not at the way in. */
-    private static final Set<UUID> FAR_IN=new HashSet<>();
+    /** 0.4.854: whoever is just being let in again where they had left the game, and whether that is farther in than its way in. */
+    private static final Map<UUID,Boolean> BACK_IN=new HashMap<>();
     /** Whether somebody who arrives in a story stands at its way in, to be told what is to be seen from there. */
-    static boolean atTheWayIn(ServerPlayer p){return !FAR_IN.contains(p.getUUID());}
+    static boolean atTheWayIn(ServerPlayer p){return !BACK_IN.getOrDefault(p.getUUID(),false);}
+    /** Whether somebody who arrives in a story has come back into the game in it, and not by a door. */
+    static boolean backInTheGame(ServerPlayer p){return BACK_IN.containsKey(p.getUUID());}
     /**
      * Whether what a reader was in when they left the game still goes on. In a story that keeps its day in memory it must be the very day they left. 0.4.826: and the evening a reader came into, in one that is put back when it stands empty
      * (the club's is saved, and is gone all the same once it has been). The club, the coach station and the radio shop see for themselves who is new to what goes on there. Every other story answers yes.

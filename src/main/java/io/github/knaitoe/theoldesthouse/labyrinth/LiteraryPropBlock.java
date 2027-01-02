@@ -23,6 +23,8 @@ public final class LiteraryPropBlock extends BaseEntityBlock {
     public static BlockState camera(int stage,Direction facing){return LiteraryRegistry.PROP.get().defaultBlockState().setValue(KIND,Kind.CAMERA).setValue(FACING,facing).setValue(STAGE,stage);}
     public LiteraryPropBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.CLOCK).setValue(STAGE,0));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,KIND,STAGE);}
     @Override protected RenderShape getRenderShape(BlockState s){return s.getValue(KIND)==Kind.LEDGER?RenderShape.ENTITYBLOCK_ANIMATED:RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new LiteraryModelBlockEntity(p,s);}

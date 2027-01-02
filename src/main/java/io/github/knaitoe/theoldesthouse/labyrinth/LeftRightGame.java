@@ -191,8 +191,8 @@ public final class LeftRightGame {
         if(t!=null)road(s,t);
     }
     /**
-     * Whether somebody stands where the road as it is now has them shut in. 0.4.854: and whether whoever has only just come back stands behind the fronts of Jubilation's houses or in them, or so far up a branch that the road
-     * would take them for having chosen it: they have turned nowhere yet in a night that began, or went on, without them.
+     * Whether somebody stands where the road as it is now has them shut in. 0.4.854: and whether whoever has only just come back stands behind the fronts of Jubilation's houses or in them, behind the chained gate that nobody
+     * has opened yet, or so far up a branch that the road would take them for having chosen it: they have turned nowhere yet in a night that began, or went on, without them.
      */
     static boolean astray(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer p,boolean back){
         var r=rel(p,b);int mode=t.getInt("Mode");
@@ -201,6 +201,7 @@ public final class LeftRightGame {
         if(!back)return false;
         // Behind the fronts one is shut in between the two lamps there; past either of them there is a way around the houses' end.
         if(t.getInt("RunVisit")==3&&(ComingBack.walled(l,p.position())||Math.abs(r.x-.5)>10.5&&r.z<-39.5&&r.z>-47.5))return true;
+        if(r.x<.5&&r.z<LeftRightRoad.GATE_Z+.5&&LeftRightRoad.gateShut(l,b))return true;
         return mode<=SAC&&(r.z<=LeftRightRoad.WRAP_Z||r.z<=LeftRightRoad.COMMIT_Z&&(r.x<.5?0:1)!=t.getInt("Expect")&&!flare(l,b));
     }
     /** Nobody on the road: after five seconds it is set back for the next night. */
@@ -231,6 +232,8 @@ public final class LeftRightGame {
     static CompoundTag roadTick(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
         int visit=t.getInt("RunVisit");
         for(var p:group){var r=rel(p,b);if(r.z>LeftRightRoad.COMMIT_Z)continue;int side=r.x<-2.5?0:r.x>2.5?1:-1;if(side<0||r.x>12.5)continue;
+            // 0.4.854: a pearl thrown over the chained gate, or a boat to climb from, does not open it.
+            if(side==0&&LeftRightRoad.gateShut(l,b)){toTheFork(l,b,p);continue;}
             if(wrongWay(l,b,t,p)){toSalt(s,l,b,t,group);return t;}
             if(side==t.getInt("Expect")&&r.z<=LeftRightRoad.WRAP_Z){advance(s,l,b,t,group,side);return t;}
         }

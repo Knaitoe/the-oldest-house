@@ -231,6 +231,8 @@ public final class Drawing {
     // ------------------------------------------------------------------------------------------------ arriving
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var d=DAYS.computeIfAbsent(b.asLong(),k->{var n=new Day(b);n.id=p.serverLevel().getGameTime();return n;});
+        // 0.4.854: back in the game where the day they stood through is gone, and its account is on the board still and not read. That year is not over for them: the square is empty, and the next one begins once they come down the lane again.
+        if(own.getLong("DayId")!=d.id&&LiteraryVignettes.backInTheGame(p)&&own.getBoolean("Ready")&&!own.getBoolean("Read_Ending")){d.cut.add(p.getUUID());CUT_OUT.add(p.getUUID());return;}
         if(own.getLong("DayId")!=d.id){
             for(var key:List.of("Lemonade","PouredBy","Talked","Met","Called","Drew","Opened","Marked","MarkedName","MarkedCount","InPlaceOf","InPlaceTalked","Stone","StoneFrom","Choice","Late","Ready","Taken_Ending","Read_Ending","Yield_Ending","Whole"))own.remove(key);
             own.putLong("DayId",d.id);
@@ -250,7 +252,8 @@ public final class Drawing {
             d.tick++;var here=readers(l,d.base);
             if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&loaded(l,d)){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
             d.empty=0;
-            if(d.fresh){if(!loaded(l,d))continue;d.fresh=false;start(l,d,here);}
+            // A morning is for whoever takes part in it, and waits for the first of them.
+            if(d.fresh){if(!loaded(l,d)||here.stream().allMatch(r->d.cut.contains(r.getUUID())))continue;d.fresh=false;start(l,d,here);}
             ensureCast(l,d);
             walk(l,d);
             if(d.tick%2==0)look(l,d);
@@ -426,7 +429,11 @@ public final class Drawing {
     /** Every five ticks, for each reader in the square. */
     public static void reader(ServerPlayer p,BlockPos b,CompoundTag held){
         save(p,held);var own=own(p);var d=day(b);var l=p.serverLevel();
-        if(d==null||d.cut.contains(p.getUUID())){refresh(held,own);return;}
+        if(d==null||d.cut.contains(p.getUUID())){
+            // Their game forgets the paper on its pin whenever it is sent the board anew.
+            if(d!=null&&l.getGameTime()%40<5&&own.getBoolean("Ready")&&!own.getBoolean("Read_Ending"))account(p,d);
+            refresh(held,own);return;
+        }
         var r=rel(p.position(),b);
         if(d.stage>=STONES&&d.stage<OVER&&!own.getBoolean("Stone")){save(p,own);give(l,d,p);own=own(p);}
         // Walking back down the lane once the stones are out: with the stone in hand, or after dropping it.

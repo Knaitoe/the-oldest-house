@@ -436,6 +436,14 @@ public final class HouseTransitionEvents {
         }
     }
 
+    /** 0.4.854: where somebody who is on their way is set down after all, looked at in the moment they go ({@code before}). */
+    public static void aim(ServerPlayer player, Vec3 target) {
+        PendingTransition pending = PENDING.get(player.getUUID());
+        if (pending != null) {
+            pending.target = target;
+        }
+    }
+
     /** Whether the player is part-way through a transition. */
     public static boolean isPending(ServerPlayer player) {
         return PENDING.containsKey(player.getUUID());

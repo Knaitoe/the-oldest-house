@@ -18,6 +18,8 @@ public final class BorrascaWardBlock extends Block {
     public static final IntegerProperty COURSE=IntegerProperty.create("course",0,2);
     public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
     public BorrascaWardBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(COURSE,0).setValue(FACING,Direction.NORTH));}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(COURSE,FACING);}
     public static boolean is(BlockState s){return s.is(BorrascaRegistry.WARD.get());}
     /** A block of the wall's {@code course} (0 its foot), painted on the side that looks {@code painted}. */

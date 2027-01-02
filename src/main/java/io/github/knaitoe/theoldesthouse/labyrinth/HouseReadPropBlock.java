@@ -59,6 +59,8 @@ public final class HouseReadPropBlock extends BaseEntityBlock {
     public static final BooleanProperty TURNED=BooleanProperty.create("turned"),WRITING=BooleanProperty.create("writing");
     public HouseReadPropBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(PART,Part.WOOL).setValue(HorizontalDirectionalBlock.FACING,net.minecraft.core.Direction.SOUTH).setValue(TURNED,false).setValue(WRITING,false).setValue(LIFTED,0));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
+    /** 0.4.854: it turns with the hall it stands in (LabyrinthDoors.lay); it had kept looking where it did behind every door that looks another way. */
+    @Override protected BlockState rotate(BlockState s,net.minecraft.world.level.block.Rotation r){return s.setValue(HorizontalDirectionalBlock.FACING,r.rotate(s.getValue(HorizontalDirectionalBlock.FACING)));}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(PART,HorizontalDirectionalBlock.FACING,TURNED,WRITING,LIFTED);}
     @Override protected RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new Fitting(p,s);}

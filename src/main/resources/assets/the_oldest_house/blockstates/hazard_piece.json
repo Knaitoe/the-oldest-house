@@ -203,7 +203,8 @@
       "model": "the_oldest_house:block/hazard_number_four"
     },
     "kind=number_four,stage=1": {
-      "model": "the_oldest_house:block/hazard_number_four"
+      "model": "the_oldest_house:block/hazard_number_four",
+      "y": 270
     },
     "kind=sconce,stage=0": {
       "model": "the_oldest_house:block/hazard_sconce"
