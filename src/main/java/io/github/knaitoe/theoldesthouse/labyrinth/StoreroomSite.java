@@ -75,7 +75,7 @@ public final class StoreroomSite {
         var at=b.offset(GLOW);var there=BuildBlocks.state(l,at);var door=BuildBlocks.state(l,b.offset(DOOR));var bulb=BuildBlocks.state(l,b.offset(BULB));
         boolean lit=door.getBlock() instanceof DoorBlock&&!door.getValue(DoorBlock.OPEN)&&HorrorBlock.is(bulb,HorrorBlock.Kind.BULB)&&bulb.getValue(HorrorBlock.STAGE)>0;
         boolean is=HorrorBlock.is(there,HorrorBlock.Kind.GLOW);
-        if(lit!=is&&(is||there.isAir()))BuildBlocks.set(l,at,lit?HorrorBlock.of(HorrorBlock.Kind.GLOW,Direction.NORTH):Blocks.AIR.defaultBlockState(),F);
+        if(lit!=is&&(is||NavigationAids.isClear(there)))BuildBlocks.set(l,at,lit?HorrorBlock.of(HorrorBlock.Kind.GLOW,Direction.NORTH):Blocks.AIR.defaultBlockState(),F);
     }
     /**
      * Puts the side shelves where this many looks leave them: everything between the old shelves and the new is shelving, with

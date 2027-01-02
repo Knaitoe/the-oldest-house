@@ -429,7 +429,7 @@ public final class CitySite {
     public static void lamps(ServerLevel l,BlockPos b,boolean lit){for(var at:LAMPS)lamp(l,b,at,lit);}
     public static void lamp(ServerLevel l,BlockPos b,BlockPos at,boolean lit){var s=l.getBlockState(b.offset(at));if(CityBlock.is(s,CityBlock.Kind.LAMP)||s.isAir())l.setBlock(b.offset(at),fit(CityBlock.Kind.LAMP,Direction.NORTH,lit?1:0),F);}
     /** What fills the tunnel comes into one slice, wherever it is empty. */
-    public static void fill(ServerLevel l,BlockPos b,int slice){if(slice<0||slice>=CHASE.size())return;var mass=CityRegistry.MASS.get().defaultBlockState();for(var at:CHASE.get(slice)){var p=b.offset(at);if(l.getBlockState(p).isAir())l.setBlock(p,mass,F);}}
+    public static void fill(ServerLevel l,BlockPos b,int slice){if(slice<0||slice>=CHASE.size())return;var mass=CityRegistry.MASS.get().defaultBlockState();for(var at:CHASE.get(slice)){var p=b.offset(at);if(NavigationAids.isClear(l.getBlockState(p)))l.setBlock(p,mass,F);}}
     /** And goes out of one again. */
     public static void clear(ServerLevel l,BlockPos b,int slice){if(slice<0||slice>=CHASE.size())return;for(var at:CHASE.get(slice)){var p=b.offset(at);if(l.getBlockState(p).is(CityRegistry.MASS.get()))l.setBlock(p,AIR,F);}}
     public static void clearAll(ServerLevel l,BlockPos b){for(int i=0;i<CHASE.size();i++)clear(l,b,i);}

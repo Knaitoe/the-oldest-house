@@ -458,7 +458,7 @@ public final class Sphinx {
         for(int dx=-1;dx<=1;dx++){var over=door(i).offset(dx,WALL_TOP+1,0);var st=l.getBlockState(b.offset(over));
             if(down>0&&st.isAir())set(l,b,over,SphinxBlock.of(FINGERS,Direction.SOUTH));else if(down==0&&SphinxBlock.is(st,FINGERS))set(l,b,over,Blocks.AIR.defaultBlockState());}
         for(int y=3;y<=WALL_TOP;y++)for(int dx=-1;dx<=1;dx++){var at=door(i).offset(dx,y,1);boolean on=down>0&&y>WALL_TOP-down;
-            var s=l.getBlockState(b.offset(at));if(on&&s.isAir())set(l,b,at,SphinxBlock.of(SphinxBlock.Kind.REACH,Direction.SOUTH));else if(!on&&SphinxBlock.is(s,SphinxBlock.Kind.REACH))set(l,b,at,Blocks.AIR.defaultBlockState());}
+            var s=l.getBlockState(b.offset(at));if(on&&NavigationAids.isClear(s))set(l,b,at,SphinxBlock.of(SphinxBlock.Kind.REACH,Direction.SOUTH));else if(!on&&SphinxBlock.is(s,SphinxBlock.Kind.REACH))set(l,b,at,Blocks.AIR.defaultBlockState());}
     }
     /** She draws back: the fingers go, the door shuts on its stop, the pin goes back in, and the room is its question again. */
     static void withdraw(ServerLevel l,BlockPos b){

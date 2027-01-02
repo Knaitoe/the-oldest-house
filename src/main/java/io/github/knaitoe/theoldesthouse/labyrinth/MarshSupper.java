@@ -195,6 +195,8 @@ public final class MarshSupper {
     // ------------------------------------------------------------------------------------------------ arriving
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var s=SUPPERS.computeIfAbsent(b.asLong(),k->new Supper(b));
+        // 0.4.854: nobody comes to a supper with her keys in hand. They were put back from whoever had walked off with them, and not from whoever had quit the game with them: those had them still at the next supper, where she sat at the table yet.
+        if(StoryThings.take(p,k->k.is(MarshRegistry.KEYS.get())))keysBack(p.server,p.getUUID());
         own.putBoolean("SupperHere",true);
         if(s.stage>=CHAIR_GONE&&!own.getBoolean("Completed"))own.putBoolean("Partway",true);
         var d=LabyrinthData.get(p.server);
@@ -535,12 +537,12 @@ public final class MarshSupper {
             if(clapper)CLAPPER.add(p.getUUID());else CLAPPER.remove(p.getUUID());
         }
     }
-    /** 0.4.555: back by the butcher's block of the farm the keys were carried from, the one their carrier keeps. */
+    /** 0.4.555: back by the butcher's block of the farm the keys were carried from, the one their carrier keeps. 0.4.854: unless a friend there has this evening's in hand: what was taken from the carrier was the last evening's. */
     static void keysBack(net.minecraft.server.MinecraftServer server,UUID carrier){
         var l=server.getLevel(HouseDimensions.OUTSIDE);if(l==null)return;
         var b=SceneInstances.base(server,PLACE,Math.max(0,SceneInstances.kept(LabyrinthData.get(server),carrier,PLACE)));if(b==null)return;var s=supper(b);
         if(s==null||s.stage>=OVER||!s.propsOut||!Chunks.here(l,b.offset(MarshSupperSite.KEYS)))return;
-        if(NavigationAids.isClear(l.getBlockState(b.offset(MarshSupperSite.KEYS))))l.setBlock(b.offset(MarshSupperSite.KEYS),MarshBlock.of(MarshBlock.Kind.KEYS,Direction.EAST),Block.UPDATE_CLIENTS);
+        if(NavigationAids.isClear(l.getBlockState(b.offset(MarshSupperSite.KEYS)))&&!StoryThings.there(l,IndianLakeRooms.bounds(b,PLACE),k->k.is(MarshRegistry.KEYS.get())))l.setBlock(b.offset(MarshSupperSite.KEYS),MarshBlock.of(MarshBlock.Kind.KEYS,Direction.EAST),Block.UPDATE_CLIENTS);
     }
     private static final Set<UUID> CLAPPER=new HashSet<>();
     /** A reader carrying the Marsh dinner bell's clapper: the doors to outside places come up for them a little more often. */

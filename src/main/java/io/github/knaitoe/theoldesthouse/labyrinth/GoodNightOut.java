@@ -701,6 +701,7 @@ public final class GoodNightOut {
             for(var a:ClubSite.ASIDE){var at=b.offset(a);if(NavigationAids.isClear(l.getBlockState(at))&&!Occupancy.traps(l,at,crate)){dest=at;break;}}
             if(dest==null){cue(p,"There is no room to move it.");return true;}
             int g=ClubSite.CRATE_GROUPS.get(i);for(var cell:ClubSite.GROUPS.get(g).cells())l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),3);groupStage(t,g,2);
+            for(var cell:ClubSite.GROUPS.get(g).cells())NavigationAids.wipe(l,b.offset(cell));
             l.setBlock(dest,crate,3);
             heard(p,p.position(),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,.9F,.7F);for(var q:group(p.server,b))if(q!=p)heard(q,Vec3.atCenterOf(b.offset(rel)),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,.9F,.7F);
             noise(l,b,t,Vec3.atCenterOf(rel),14);cue(p,serviceClear(l,b)?GoodNightTexts.CRATES_CLEAR:GoodNightTexts.CRATE);world(p.server,t);return true;}

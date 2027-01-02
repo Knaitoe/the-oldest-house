@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,13 @@ final class StoryThings {
     /** Whether a reader has it on them: in the pack or either hand, on the cursor, or laid out in the little crafting square. */
     static boolean carries(ServerPlayer p,Predicate<ItemStack> thing){
         return p.getInventory().contains(thing)||thing.test(p.containerMenu.getCarried())||p.inventoryMenu.getCraftSlots().hasAnyMatching(thing);
+    }
+    /** 0.4.854: every one of it that a reader has on them is gone. Whether they had any. */
+    static boolean take(ServerPlayer p,Predicate<ItemStack> thing){
+        boolean had=false;
+        for(var held:List.<Container>of(p.getInventory(),p.inventoryMenu.getCraftSlots()))for(int i=0;i<held.getContainerSize();i++)if(thing.test(held.getItem(i))){held.setItem(i,ItemStack.EMPTY);had=true;}
+        if(thing.test(p.containerMenu.getCarried())){p.containerMenu.setCarried(ItemStack.EMPTY);had=true;}
+        return had;
     }
     /** Whether it is anywhere in the place: on a reader there, on the ground, or in anything there that holds things. */
     static boolean there(ServerLevel l,AABB place,Predicate<ItemStack> thing){

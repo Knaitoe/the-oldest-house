@@ -44,7 +44,7 @@ The receiver steps through what it can reach:
   onto the marsh. The dial only reaches the marsh once someone in the set has fitted the tube.
 
 The dial is one for everyone in the set. It will not leave a channel while anyone is still out in what that channel made
-(in the end room, out on the marsh, or at the drain's far end), so nobody is left inside a wall.
+(in the end room or its doorway, out on the marsh, or in the drain beyond the hallway), so nobody is left inside a wall.
 
 ## The tall one and dead air
 

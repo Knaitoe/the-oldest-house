@@ -24,8 +24,8 @@ public final class YachtGlazingBlock extends TransparentBlock {
     @Override public MapCodec<YachtGlazingBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(BROKEN);}
     public static boolean shattered(BlockState state){return state.getBlock() instanceof YachtGlazingBlock&&state.getValue(BROKEN);}
-    /** Old saves can already contain mined-out portholes. They remain usable. */
-    public static boolean opening(BlockState state){return state.isAir()||shattered(state);}
+    /** Old saves can already contain mined-out portholes. They remain usable, whatever readers have left in them. */
+    public static boolean opening(BlockState state){return NavigationAids.isClear(state)||shattered(state);}
     /** Glass culls glass, but a shattered pane's frame and its whole neighbours must each still draw their shared faces. */
     @Override protected boolean skipRendering(BlockState state,BlockState adjacent,Direction side){
         return adjacent.is(this)?adjacent.getValue(BROKEN)==state.getValue(BROKEN):super.skipRendering(state,adjacent,side);

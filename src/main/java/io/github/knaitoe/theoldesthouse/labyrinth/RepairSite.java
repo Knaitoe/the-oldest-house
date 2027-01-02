@@ -189,7 +189,7 @@ public final class RepairSite {
      */
     static void clearStair(ServerLevel l,BlockPos b){
         if(!Chunks.all(l,new AABB(b.offset(1,4,-2)).inflate(4,2,3)))return;
-        boolean taken=false;for(int x=2;x<=3;x++)for(int y=3;y<=4;y++){var at=b.offset(x,y,-2);if(!l.getBlockState(at).isAir()){l.setBlock(at,AIR,Block.UPDATE_ALL);taken=true;}}
+        boolean taken=false;for(int x=2;x<=3;x++)for(int y=3;y<=4;y++){var at=b.offset(x,y,-2);if(!NavigationAids.isClear(l.getBlockState(at))){l.setBlock(at,AIR,Block.UPDATE_ALL);taken=true;}}
         // The wall between the stair and the front bedroom had been papered as nobody could see it from the stair.
         if(taken)PartyWalls.paper(l,b,List.of(new PartyWalls.Room(2,4,-2,3,4,-2,y->paper(STAIR,y)),new PartyWalls.Room(0,4,-2,0,4,-2,y->paper(FRONT_BEDROOM,y))));
     }

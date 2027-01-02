@@ -164,7 +164,7 @@ public final class Truant {
         Map<LabyrinthPlace,List<ServerPlayer>> here=new EnumMap<>(LabyrinthPlace.class);
         for(var p:server.getPlayerList().getPlayers()){var place=placeOf(p,origin);if(place!=null)here.computeIfAbsent(place,k->new ArrayList<>()).add(p);}
         INSIDE.clear();for(var ps:here.values())for(var p:ps)INSIDE.add(p.getUUID());
-        if(l.getGameTime()%10==0)relight(l,here,false);
+        if(l.getGameTime()%10==0){relight(l,here,false);burning(l,here);}
         // 0.4.767: with nobody there the move is not asked for again, and the chunks it was holding stayed held.
         if(here.isEmpty()&&OCCUPIED.isEmpty()){TruantBody.clear();return;}
         tick(l,origin,here);
@@ -861,19 +861,28 @@ public final class Truant {
         var s=state(l.getServer());var list=s.getList("Dark",Tag.TAG_COMPOUND);boolean had=false;
         for(int i=list.size()-1;i>=0;i--)if(list.getCompound(i).getLong("Pos")==pos.asLong()){list.remove(i);had=true;}
         if(!had)return;s.put("Dark",list);save(l.getServer(),s);
-        if(Chunks.here(l,pos)&&l.getBlockState(pos).isAir())l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
+        if(Chunks.here(l,pos)&&NavigationAids.isClear(l.getBlockState(pos)))l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
     }
-    /** Lights again every lamp that is due: its time is up, its place is empty, or (all) the server is stopping. A cell someone has filled is left as it is. */
+    /** Lights again every lamp that is due: its time is up, its place is empty, or (all) the server is stopping. A cell someone has filled is left as it is, but for a string or a mark (0.4.854). */
     static void relight(ServerLevel l,@Nullable Map<LabyrinthPlace,List<ServerPlayer>> here,boolean all){
         var s=state(l.getServer());var list=s.getList("Dark",Tag.TAG_COMPOUND);if(list.isEmpty())return;long now=l.getGameTime();boolean changed=false;
         for(int i=list.size()-1;i>=0;i--){
             var e=list.getCompound(i);var pos=BlockPos.of(e.getLong("Pos"));var place=LabyrinthPlace.byId(e.getString("Place"));
             boolean due=all||now>=e.getLong("Until")||place==null||here==null||!here.containsKey(place);
             if(!due||!Chunks.here(l,pos))continue;
-            if(l.getBlockState(pos).isAir())l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
+            if(NavigationAids.isClear(l.getBlockState(pos)))l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
             list.remove(i);changed=true;
         }
         if(changed){s.put("Dark",list);save(l.getServer(),s);}
+    }
+
+    /** 0.4.854: of the two lamps he ever puts out, one that never came back, for a string or a mark lay where it had stood, burns again while somebody is there to see it. What he has put out himself is not touched. */
+    private static void burning(ServerLevel l,Map<LabyrinthPlace,List<ServerPlayer>> here){
+        for(var place:List.of(TruantPlaces.LAMP,TruantSentence.PLACE)){
+            var b=here.containsKey(place)?base(l,place):null;if(b==null)continue;var pos=b.offset(place==TruantPlaces.LAMP?TruantPlaces.LAMP_LIGHT:TruantSentence.LANTERN_AT);
+            if(!Chunks.here(l,pos)||!NavigationAids.isClear(l.getBlockState(pos))||!Blocks.LANTERN.defaultBlockState().canSurvive(l,pos))continue;
+            if(state(l.getServer()).getList("Dark",Tag.TAG_COMPOUND).stream().noneMatch(e->((CompoundTag)e).getLong("Pos")==pos.asLong()))l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
+        }
     }
 
     // ------------------------------------------------------------------ favours

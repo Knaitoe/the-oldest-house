@@ -344,7 +344,7 @@ public final class NovelVignettes {
         var state=personal(LabyrinthData.get(p.server),p.getUUID());state.remove("Cue");state.remove("CueUntil");state.remove("CuePlace");save(LabyrinthData.get(p.server),p.getUUID(),state);HousePackets.send(p,new NovelScenePayload(0,0,"",0,0));
         if(!karenBed(p.serverLevel(),p.getRespawnPosition()==null?BlockPos.ZERO:p.getRespawnPosition()))return;
         var data=LabyrinthData.get(p.server);var own=personal(data,p.getUUID());int wakes=own.getInt("Wakes")+1;own.putInt("Wakes",wakes);var b=IndianLakeRooms.base(p.server,LabyrinthPlace.KAREN_ROOM);
-        var at=b.offset(-6,0,-11);var old=p.serverLevel().getBlockState(at);if(old.isAir()||old.is(Blocks.FLOWER_POT)||old.is(Blocks.POTTED_DEAD_BUSH))p.serverLevel().setBlock(at,(wakes%2==0?Blocks.FLOWER_POT:Blocks.POTTED_DEAD_BUSH).defaultBlockState(),F);
+        var at=b.offset(-6,0,-11);var old=p.serverLevel().getBlockState(at);if(NavigationAids.isClear(old)||old.is(Blocks.FLOWER_POT)||old.is(Blocks.POTTED_DEAD_BUSH))p.serverLevel().setBlock(at,(wakes%2==0?Blocks.FLOWER_POT:Blocks.POTTED_DEAD_BUSH).defaultBlockState(),F);
         if(wakes%3==0){var actor=NovelRegistry.ACTOR.get().create(p.serverLevel());if(actor!=null){actor.appearance(p.getUUID(),1);actor.moveTo(Vec3.atBottomCenterOf(b.offset(NovelRooms.BED).south(2)));actor.getPersistentData().putLong("DoubleUntil",p.serverLevel().getGameTime()+100);p.serverLevel().addFreshEntity(actor);}}
         save(data,p.getUUID(),own);
     }

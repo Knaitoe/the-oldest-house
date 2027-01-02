@@ -295,7 +295,7 @@ public final class RepairVisit {
     /** Standing water on a floor cell that has nothing on it; deeper than it was, never shallower. */
     static void wet(ServerLevel l,BlockPos b,BlockPos c,int depth){
         var s=state(l,b,c);
-        if(s.isAir())put(l,b,c,RepairBlock.of(Kind.PUDDLE,Direction.NORTH,depth));
+        if(NavigationAids.isClear(s))put(l,b,c,RepairBlock.of(Kind.PUDDLE,Direction.NORTH,depth));
         else if(RepairBlock.is(s,Kind.PUDDLE)&&s.getValue(RepairBlock.STAGE)<depth)stage(l,b,c,depth);
     }
     /** The water moved on from one leak to the next, and whatever the house does when it gets there. */
@@ -371,7 +371,7 @@ public final class RepairVisit {
     /** The ceiling burst, and its plaster down on the front room's floor, the heap under the middle. */
     static void burst(ServerLevel l,BlockPos b){
         for(var c:RepairSite.SAG)stage(l,b,c,3);
-        for(var c:RepairSite.FALLEN)if(state(l,b,c).isAir())put(l,b,c,RepairBlock.of(Kind.FALLEN_PLASTER,Direction.NORTH,c.getZ()==-4?2:c.getZ()==-5?1:0));
+        for(var c:RepairSite.FALLEN)if(NavigationAids.isClear(state(l,b,c)))put(l,b,c,RepairBlock.of(Kind.FALLEN_PLASTER,Direction.NORTH,c.getZ()==-4?2:c.getZ()==-5?1:0));
     }
     /**
      * The stop valve under the landing, hit: seized until it is hit, then it gives and turns, and the stairs dry. True when it was the

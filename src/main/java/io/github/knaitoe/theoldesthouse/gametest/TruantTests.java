@@ -83,17 +83,17 @@ public final class TruantTests {
                 Truant.force(Truant.Turn.CLAIM);
                 stand(reader,l,lamp,-2.8,0,-7.7,90);
                 stand(witness,l,lamp,-2.6,0,-8.6,90);
-                stand(companion,l,lamp,-9.5,0,-15.5,180);
+                stand(companion,l,lamp,-9.5,0,-14.4,180);
             }).thenWaitUntil(()->h.assertTrue(Truant.lampStage()==3&&Truant.turn()==Truant.Turn.CLAIM,"he has come to the lamp"))
             .thenExecute(()->{
                 var far=f.data().door(TruantPlaces.LAMP.id()+"/far");
                 f.data().deal(companion.getUUID(),far,TruantPlaces.DOOR.id(),false);
-                stand(companion,l,lamp,-9.5,0,-18.4,180);
                 LabyrinthDoors.use(companion,far);
                 stand(reader,l,lamp,-4.5,0,-7.9,180);
                 stand(witness,l,lamp,-3.9,0,-8.6,180);
-            }).thenWaitUntil(()->h.assertTrue(room(f.base(TruantPlaces.DOOR),TruantPlaces.DOOR).contains(companion.position()),
+            }).thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(companion)&&LabyrinthDoors.placeOf(companion,f.origin)==TruantPlaces.DOOR,
                     "the companion actually took the lamp hall's far door"))
+            .thenExecute(()->stand(companion,l,f.base(TruantPlaces.DOOR),.5,0,-2.5,180))
             .thenWaitUntil(()->h.assertTrue(Truant.body(l).distanceToSqr(Vec3.atLowerCornerOf(lamp).add(TruantPlaces.LAMP_SPOT))<.04,
                     "Johnny is in talking range at his lamp"))
             .thenExecute(()->{
@@ -394,4 +394,25 @@ public final class TruantTests {
             })
             .thenSucceed();
     }
+    /**
+     * 0.4.854: while his lamp is out somebody draws on the barrel it stands on, and it is lit again all the same, when he lets go of them. It had stayed dark for good after that, for everybody who came there; one that has is lit again while somebody is there to see it,
+     * and only one he has put out himself stays out.
+     */
+    @GameTest(template="empty",batch="truant_lamp_drawn",timeoutTicks=3000)
+    public static void hisLampIsLitAgainWhateverIsDrawnWhereItStands(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;var server=l.getServer();var lamp=f.base(TruantPlaces.LAMP);var at=lamp.offset(TruantPlaces.LAMP_LIGHT);for(var place:TruantPlaces.PLACES)hold(f,place);
+        var a=NativeTestPlayers.survival(h,"truant_draws");f.players.add(a);var mark=io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"his places are resident"))
+            .thenExecute(()->{Truant.fresh();Truant.apart();for(var place:TruantPlaces.PLACES){TruantPlaces.build(l,f.base(place),place);LabyrinthBuilder.registerDoors(f.data(),place,f.base(place));}
+                deepest(f,a,25);Truant.remember(server,a.getUUID(),history());Truant.force(Truant.Turn.COVER);a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.CHALK.get()));stand(a,l,lamp,.5,0,-6.5,180);})
+            .thenWaitUntil(()->h.assertTrue(Truant.turn()==Truant.Turn.COVER&&Truant.lampStage()==3&&Truant.body(l).position().distanceTo(Vec3.atLowerCornerOf(lamp).add(TruantPlaces.LAMP_SPOT))<.2,"he is at his lamp: "+where(f)))
+            .thenExecute(()->stand(a,l,lamp,-4.5,0,-7.6,0))
+            .thenWaitUntil(()->h.assertTrue(!lit(l,lamp)&&Truant.coverStage()<4,"he reaches across it and it goes out: "+where(f)))
+            .thenExecute(()->{Hand.on(h,a,at.below(),look->true,hit->hit.getDirection()==net.minecraft.core.Direction.UP,"the barrel his lamp stood on");h.assertTrue(l.getBlockState(at).is(mark),"an arrow where his lamp stood: "+l.getBlockState(at));})
+            .thenWaitUntil(()->h.assertTrue(Truant.coverStage()==4,"he lets go of them: "+where(f)))
+            .thenExecute(()->h.assertTrue(lit(l,lamp),"and his lamp is lit again, over what they drew: "+l.getBlockState(at)))
+            .thenExecute(()->{l.setBlock(at,mark.defaultBlockState(),3);h.assertTrue(!lit(l,lamp),"a lamp that never came back, as it is in a house from before");}).thenIdle(25)
+            .thenExecute(()->h.assertTrue(lit(l,lamp),"with somebody there it burns again: "+l.getBlockState(at))).thenSucceed();
+    }
+    @AfterBatch(batch="truant_lamp_drawn") public static void hisLampIsLitAgainWhateverIsDrawnWhereItStandsDone(ServerLevel l){done(l);}
 }

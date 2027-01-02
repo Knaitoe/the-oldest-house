@@ -248,6 +248,11 @@ public final class BorrascaFeeding {
             if(t==40)spawnOut(p,b,own,BorrascaShopBlock.Kind.REMAINS,1);
             if(t==75)spawnOut(p,b,own,BorrascaShopBlock.Kind.WRISTBAND,0);
         }
+        // 0.4.854: where a string or a mark lay at the end of the belt nothing had come to lie, and her band could be read nowhere anymore. What is missing there is laid while its reader is on the hill.
+        if(own.getBoolean("FeedPiled")&&t%100==0)for(int i=0;i<3;i++){
+            var at=BorrascaRooms.at(b,i==0?PILE_REMAINS:i==1?PILE_HAIR:PILE_BAND);var what=i==2?BorrascaShopBlock.Kind.WRISTBAND:BorrascaShopBlock.Kind.REMAINS;
+            if(Chunks.here(p.serverLevel(),at)&&NavigationAids.isClear(p.serverLevel().getBlockState(at)))p.serverLevel().setBlock(at,BorrascaShopBlock.of(what,Direction.NORTH,i%2),Block.UPDATE_CLIENTS);
+        }
         if(!own.contains("FeedOut")||!power)return;
         var l=p.serverLevel();var list=own.getList("FeedOut",Tag.TAG_COMPOUND);var keep=new ListTag();
         for(int i=0;i<list.size();i++){
@@ -258,7 +263,7 @@ public final class BorrascaFeeding {
                 // 0.4.767: a kind this version does not have leaves no pile; it used to throw from the server's tick.
                 BorrascaShopBlock.Kind kind;try{kind=BorrascaShopBlock.Kind.valueOf(e.getString("Kind"));}catch(IllegalArgumentException unknown){continue;}
                 var at=BorrascaRooms.at(b,kind==BorrascaShopBlock.Kind.WRISTBAND?PILE_BAND:e.getInt("Stage")==0?PILE_REMAINS:PILE_HAIR);
-                if(l.getBlockState(at).isAir())l.setBlock(at,BorrascaShopBlock.of(kind,Direction.NORTH,e.getInt("Stage")),Block.UPDATE_CLIENTS);
+                if(NavigationAids.isClear(l.getBlockState(at)))l.setBlock(at,BorrascaShopBlock.of(kind,Direction.NORTH,e.getInt("Stage")),Block.UPDATE_CLIENTS);
                 LiteraryVignettes.heard(p,BorrascaRegistry.MACHINE_WET.get(),at,.5F,1.1F);
                 continue;
             }

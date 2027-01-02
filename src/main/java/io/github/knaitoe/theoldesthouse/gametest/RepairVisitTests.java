@@ -571,4 +571,20 @@ public final class RepairVisitTests {
                 h.assertTrue(heard.stream().anyMatch(m->m.contains(RepairTexts.WELCOME))&&!f.own(p[1],P).getBoolean("Helper"),"alone the next evening, they are the repair person: "+heard);
                 h.assertTrue(holds(p[1],"A tea towel"),"with a towel in their hands");}));
     }
+    /** 0.4.854: the water and the plaster come down over a string and an arrow on the floor. Both had kept their own square dry, and an arrow on the wall by the lowest treads was rubbed out every other second. */
+    @GameTest(template="empty",batch="repair_visit_left",timeoutTicks=3000)
+    public static void theWaterComesOverWhatReadersHaveLeft(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var wall=new BlockPos(3,3,-2);
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_strung",P);var l=f.level(P);var b=f.base(P);
+                h.assertTrue(NavigationAids.placeChalk(l,b.offset(wall),Direction.WEST,Direction.NORTH),"an arrow on the wall by the stair");})
+            .thenIdle(45).thenExecute(()->{var l=f.level(P);var b=f.base(P);var mark=io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get();var wrong=new ArrayList<String>();
+                if(!at(f,wall).is(mark))wrong.add("the arrow by the stair is rubbed out");
+                var t=RepairVisit.world(f.in.getServer());t.putInt("Water",3);LiteraryVignettes.shared(f.data(),P,t);var left=new ArrayList<BlockPos>();
+                for(var c:List.of(RepairSite.FALLEN.get(1),RepairSite.FALLEN.get(3))){h.assertTrue(at(f,c).isAir()&&NavigationAids.placeLine(l,b.offset(c)),"a string on the front room's floor at "+c);left.add(c);}
+                for(var c:RepairSite.frontFloor())if(left.size()<4&&at(f,c).isAir()&&!RepairSite.FALLEN.contains(c)&&NavigationAids.placeChalk(l,b.offset(c),Direction.UP,Direction.WEST))left.add(c);h.assertTrue(left.size()==4,"and two arrows on it");
+                stand(p[0],-1.5,0,-3.5);p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));hand(p[0],RepairSite.SAG.get(0));h.assertTrue(world(f).water()==4,"the ceiling bursts");
+                for(var c:left)if(!kind(f,c,RepairSite.FALLEN.contains(c)?Kind.FALLEN_PLASTER:Kind.PUDDLE))wrong.add("dry at "+c+": "+at(f,c));
+                h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));}));
+    }
+    @AfterBatch(batch="repair_visit_left") public static void theWaterComesOverWhatReadersHaveLeftDone(ServerLevel l){close();}
 }

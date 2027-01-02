@@ -75,7 +75,7 @@ public final class BikeNightHalls {
         }
         return null;
     }
-    private static boolean clear(ServerLevel l,BlockPos at){return Chunks.here(l,at)&&l.getBlockState(at).isAir();}
+    private static boolean clear(ServerLevel l,BlockPos at){return Chunks.here(l,at)&&NavigationAids.isClear(l.getBlockState(at));}
     /** A cell it can stand in: clear two high, on a whole floor, with whole plain wall behind it two high. */
     private static boolean stands(ServerLevel l,BlockPos at,Direction side){
         if(!clear(l,at)||!clear(l,at.above())||!whole(l,at.below()))return false;

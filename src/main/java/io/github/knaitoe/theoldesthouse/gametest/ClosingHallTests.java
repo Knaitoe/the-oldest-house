@@ -161,8 +161,10 @@ public final class ClosingHallTests {
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getString("LeftBehind209").equals("Chad and Daisy"),"the account remembers who: "+f.own(p,P).getString("LeftBehind209")))
             .thenExecute(()->{h.assertTrue(!f.own(p,P).getBoolean("Ready"),"the visit fails");
                 h.assertTrue(LiteraryVignettes.canDeal(depth(f,p),p.getUUID(),P),"and the hall is dealt again");
+                // Somebody's string lies where it is.
+                f.in.setBlock(f.base(P),io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get().defaultBlockState(),18);NativeTestPlayers.packets(p);
                 ClosingHall.firstDarkDoor(p,f.base(P).offset(0,0,0));h.assertTrue(ClosingHall.printPending(p),"the first door of the next visit to the dark halls has a small handprint on its inside");
-            }).thenSucceed();
+            }).thenIdle(25).thenExecute(()->h.assertTrue(NativeTestPlayers.packets(p).stream().anyMatch(q->q instanceof net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket u&&u.getPos().equals(f.base(P))&&HorrorBlock.is(u.getBlockState(),HorrorBlock.Kind.HANDPRINT)),"and is shown to them, over a string too")).thenSucceed();
     }
     private static LabyrinthData depth(LiteraryTests.Fixture f,ServerPlayer p){var d=f.data();while(d.returnDepth(p.getUUID())<DarkHalls.DARK_DEPTH)d.pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(d.returnDepth(p.getUUID()),64,0),0F,true));return d;}
     @AfterBatch(batch="closing_left") public static void leftDone(ServerLevel l){close();}

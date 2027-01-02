@@ -678,7 +678,8 @@ public final class LastCrossingTests {
             .thenExecute(()->{clearUndertows(l,f);heal(c);f.at(c[0],P,47.5,-3,-64.5);
                 h.assertTrue(use(f,c[0],LastCrossingSite.UNDERSIDE)&&LastCrossing.flag(b,"jam")&&is(l,b,LastCrossingSite.FAIRLEAD,Kind.FAIRLEAD,1),"the jam cleared from below");
                 h.assertTrue(f.own(c[0],P).getBoolean("ClearedJamBelow")&&f.own(c[1],P).getBoolean("SawJamCleared")&&!f.own(c[1],P).getBoolean("ClearedJam"),"seen from above, with nobody at it");
-                // Up the hatch, leaving wet prints by it.
+                // Up the hatch, leaving wet prints by it, over a string somebody laid there.
+                l.setBlock(b.offset(LastCrossingSite.HATCH_PRINTS),io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get().defaultBlockState(),18);
                 f.at(c[0],P,45.5,-3,-60.5);h.assertTrue(use(f,c[0],LastCrossingSite.HATCH)&&rel(f,c[0]).y>-.5&&is(l,b,LastCrossingSite.HATCH_PRINTS,Kind.PRINTS,0),"up through the hatch, running water");
                 f.at(c[2],P,44.5,0,-58.7);})
             .thenWaitUntil(()->h.assertTrue(f.own(c[2],P).getBoolean("SawPrints"),"the wet prints seen"))

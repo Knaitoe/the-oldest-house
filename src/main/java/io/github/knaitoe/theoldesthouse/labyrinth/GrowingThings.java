@@ -77,10 +77,11 @@ public final class GrowingThings {
     static final int MERRY=0,MARJORIE=1,JOHN=2;
     static final String[] NAMES={"Merry","Marjorie","John"};
     static final int[] ROLES={LiteraryActor.GHOST_MERRY,LiteraryActor.GHOST_MARJORIE,LiteraryActor.GHOST_JOHN};
-    static final String SUPPER_TAG="GrowingSupper";
+    /** What one of the supper's things is, and the day it was taken off the counter on. */
+    static final String SUPPER_TAG="GrowingSupper",DAY_TAG="GrowingDay";
 
     static final class Day {
-        final BlockPos base;long tick;int empty,phase=CHORES,since,choresTicks;boolean fresh=true;
+        final BlockPos base;final long id;long tick;int empty,phase=CHORES,since,choresTicks;boolean fresh=true;
         final UUID[] cast=new UUID[3];
         final Set<Integer> washingDown=new HashSet<>();boolean washingDone,tableMoved,tableAlone;String tableBy="";
         /** When Merry last asked for help with the washing and John with the table, and when each reader saw the shoots, by the day's tick. */
@@ -93,7 +94,7 @@ public final class GrowingThings {
         String dadBy="",outcome="";long upAt=-1;boolean asked,sistersUp;
         final Map<Integer,List<Vec3>> routes=new HashMap<>();final Map<Integer,Integer> leg=new HashMap<>(),legTicks=new HashMap<>();
         final List<UUID> displays=new ArrayList<>();final Map<UUID,Long> chatter=new HashMap<>();
-        Day(BlockPos b){base=b;}
+        Day(BlockPos b,long began){base=b;id=began;}
     }
     private static final Map<Long,Day> DAYS=new HashMap<>();
     public static void clearAll(){DAYS.clear();SEEDS.clear();LOOKS.clear();}
@@ -161,7 +162,9 @@ public final class GrowingThings {
 
     // ------------------------------------------------------------------------------------------------ arriving
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
-        if(b==null)return;var d=DAYS.computeIfAbsent(b.asLong(),k->new Day(b));
+        if(b==null)return;var d=DAYS.computeIfAbsent(b.asLong(),k->new Day(b,p.serverLevel().getGameTime()));
+        // 0.4.854: the supper's things are one day's. Whoever had quit with the pot or his plate in hand came back with it into another day, before its supper or in the middle of it.
+        StoryThings.take(p,s->!supperOf(s).isEmpty()&&s.get(DataComponents.CUSTOM_DATA).copyTag().getLong(DAY_TAG)!=d.id);
         if((d.floor>=1||d.phase>=SUPPER)&&!own.getBoolean("Completed"))own.putBoolean("Partway",true);
         var home=HouseRead.value(LabyrinthData.get(p.server),p.getUUID(),HouseRead.Trait.HOME,true);if(!home.isEmpty())own.putString("GrowingHome",home);
         if(LiteraryVignettes.atTheWayIn(p))cue(p,"An alley behind a row of houses. Across it, a board fence, and a gate with its latch tied shut with twine.");
@@ -475,7 +478,7 @@ public final class GrowingThings {
     }
     static void take(ServerPlayer p,String what){
         Talk.close(p);var b=LiteraryVignettes.base(p,PLACE);var d=b==null?null:day(b);if(d==null||d.phase!=SUPPER||!d.counter.remove(what))return;
-        var st=supperItem(what);if(!p.getInventory().add(st))p.drop(st,false);showCounter(p.serverLevel(),d);
+        var st=supperItem(what);CustomData.update(DataComponents.CUSTOM_DATA,st,t->t.putLong(DAY_TAG,d.id));if(!p.getInventory().add(st))p.drop(st,false);showCounter(p.serverLevel(),d);
         var own=own(p);own.putBoolean("Committed",true);if(what.equals("dad"))own.putBoolean("TookPlate",true);save(p,own);
         cue(p,what.equals("dad")?"His plate. His name is scratched into the rim, the way the others' are.":what.equals("pot")?"The pot, still warm through the cloth.":"The loaf, wrapped in a tea towel.");
     }
@@ -527,7 +530,7 @@ public final class GrowingThings {
     public static boolean ghosts(ServerPlayer p,BlockPos b,CompoundTag ghostsOwn){
         var d=LabyrinthData.get(p.server);if(!knows(d,p.getUUID()))return false;var l=p.server.getLevel(NovelRooms.dimension(LabyrinthPlace.GHOSTS_SET));if(l==null)return false;
         boolean shown=false;var at=b.offset(DRAWING_AT);
-        if(Chunks.here(l,at)&&l.getBlockState(at).isAir()&&(p.tickCount%100<5||!ghostsOwn.getBoolean("Drawing0350"))){p.connection.send(new ClientboundBlockUpdatePacket(at,GrowingBlock.of(Kind.DRAWING,Direction.SOUTH)));shown=true;
+        if(Chunks.here(l,at)&&NavigationAids.isClear(l.getBlockState(at))&&(p.tickCount%100<5||!ghostsOwn.getBoolean("Drawing0350"))){p.connection.send(new ClientboundBlockUpdatePacket(at,GrowingBlock.of(Kind.DRAWING,Direction.SOUTH)));shown=true;
             if(!ghostsOwn.getBoolean("Drawing0350"))ghostsOwn.putBoolean("Drawing0350",true);}
         if(!ghostsOwn.getBoolean("MerryKnew0350")){
             var world=LiteraryVignettes.shared(d,LabyrinthPlace.GHOSTS_SET);String key=LiteraryVignettes.actorId(p,LabyrinthPlace.GHOSTS_SET,"FilmMerry",true);

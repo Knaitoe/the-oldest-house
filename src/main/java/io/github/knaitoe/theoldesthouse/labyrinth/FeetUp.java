@@ -373,7 +373,7 @@ public final class FeetUp {
     private static void marks(ServerLevel l,BlockPos b){
         for(var at:FeetUpRooms.CHALK_ADRIFT)if(FeetUpBlock.is(l.getBlockState(b.offset(at)),FeetUpBlock.Kind.CHALK))l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),F);
         for(var mark:FeetUpRooms.CHALK_MARKS){var at=b.offset(mark.at());var there=l.getBlockState(at);var chalk=FeetUpBlock.of(FeetUpBlock.Kind.CHALK,mark.facing(),mark.stage());
-            if(there!=chalk&&(there.isAir()||FeetUpBlock.is(there,FeetUpBlock.Kind.CHALK)))l.setBlock(at,chalk,F);}
+            if(there!=chalk&&(free(there)||FeetUpBlock.is(there,FeetUpBlock.Kind.CHALK)))l.setBlock(at,chalk,F);}
     }
     /** 0.4.851: in a house built before, the wall closes over the shaft two blocks above the cage at its highest, and whoever rides up in it has no room to jump out onto the trunk. */
     private static void shaft(ServerLevel l,BlockPos b){

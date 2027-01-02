@@ -138,13 +138,13 @@ public final class NurseryToys {
         TICKERS.put(at,()->{var s=l.getBlockState(at);if(!s.is(LiteraryRegistry.NURSERY.get()))return true;
             if(--left[0]%every==0)l.setBlock(at,s.setValue(NurseryBlock.FACING,s.getValue(NurseryBlock.FACING).getClockWise()),F);return left[0]<=0;});
     }
-    /** The ball rolls up to four blocks the way the reader is facing, over the floor, until something stops it. */
-    private static void roll(ServerLevel l,BlockPos b,BlockPos from,Direction way){BlockPos[] at={from};int[] state={4,1};
+    /** The ball rolls up to four blocks the way the reader is facing, over the floor, until something stops it. 0.4.854: a string or an arrow on the floor does not, and lies there again behind it. */
+    private static void roll(ServerLevel l,BlockPos b,BlockPos from,Direction way){BlockPos[] at={from};int[] state={4,1};BlockState[] under={Blocks.AIR.defaultBlockState()};
         TICKERS.put(from,()->{if(--state[1]>0)return false;state[1]=3;var here=at[0];var s=l.getBlockState(here);if(!NurseryBlock.is(s,Kind.BALL))return true;
-            var next=here.relative(way);var r=next.subtract(b);
+            var next=here.relative(way);var r=next.subtract(b);var lies=l.getBlockState(next);
             boolean room=r.getY()==0&&r.getX()>=-10&&r.getX()<=10&&r.getZ()>=-23&&r.getZ()<=-1;
-            if(state[0]--<=0||!room||!l.getBlockState(next).isAir()||l.getBlockState(next.below()).getCollisionShape(l,next.below()).isEmpty())return true;
-            l.setBlock(here,Blocks.AIR.defaultBlockState(),F);l.setBlock(next,s.setValue(NurseryBlock.FACING,way),F);at[0]=next;
+            if(state[0]--<=0||!room||!NavigationAids.isClear(lies)||l.getBlockState(next.below()).getCollisionShape(l,next.below()).isEmpty())return true;
+            l.setBlock(here,under[0],F);under[0]=lies;l.setBlock(next,s.setValue(NurseryBlock.FACING,way),F);at[0]=next;
             sound(l,next,LiteraryRegistry.NURSERY_BALL.value(),.6F,.9F+l.getRandom().nextFloat()*.3F);return false;});
     }
 

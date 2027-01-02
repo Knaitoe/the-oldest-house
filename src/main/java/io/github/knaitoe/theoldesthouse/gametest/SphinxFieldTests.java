@@ -152,4 +152,32 @@ public final class SphinxFieldTests {
         .thenExecute(()->h.assertTrue(gone[0].getX()-b.getX()>SphinxField.LANE_X-.6&&!gone[0].isInWall(),"and so is the one who comes back: "+CameBackTests.where(gone[0],b))).thenSucceed();
     }
     @AfterBatch(batch="sphinx_field_two") public static void nobodyIsLeftOnThePathBehindTheClosedCornDone(ServerLevel l){done(l);}
+    /**
+     * 0.4.854: an arrow drawn on a path, over its shut gate, lies under her hand as the path does, and the hand comes down once. It had come down again every other tick for as long as she lay there, with the blow of it each time and a gap in the middle of it.
+     * What was drawn on the corn goes where the corn goes: flat before her, or aside from the lane.
+     */
+    @GameTest(template="empty",batch="sphinx_field_left",timeoutTicks=3000)
+    public static void herHandComesDownOnceOverAnArrowOnThePath(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=SphinxField.PLACE;var b=f.base(place);var l=f.out;hold(f,place);
+        var p=NativeTestPlayers.survival(h,"field_draws");var q=NativeTestPlayers.survival(h,"field_lane");f.players.addAll(List.of(p,q));int[] i={-1},blows={0};var wrong=new java.util.ArrayList<String>();
+        var mark=io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get();var lane=b.offset(SphinxField.LANE_X,1,SphinxField.ROAD_Z0);int z=SphinxField.GATE_Z-1;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the field is resident")).thenExecute(()->{
+            SphinxField.clearAll();SphinxField.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);i[0]=(SphinxField.live(l)+1)%3;int c=SphinxField.GAPS[i[0]];
+            for(var one:List.of(p,q))one.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.CHALK.get()));
+            stand(p,l,b,x(i[0]),0,SphinxField.GATE_Z+.95);Hand.on(h,p,b.offset(c,-1,z),look->true,hit->hit.getDirection()==Direction.UP,"the path, over its shut gate");
+            Hand.on(h,p,b.offset(c-1,1,z),look->true,hit->hit.getDirection()==Direction.EAST,"the corn beside it");
+            stand(q,l,b,SphinxField.LANE_X+.5,0,SphinxField.ROAD_Z0+.5);Hand.on(h,q,lane.west(),look->true,hit->hit.getDirection()==Direction.EAST,"the corn by the lane");
+            h.assertTrue(l.getBlockState(b.offset(c,0,z)).is(mark)&&l.getBlockState(b.offset(c,1,z)).is(mark)&&l.getBlockState(lane).is(mark),"an arrow on the path, one on the corn beside it and one on the corn by the lane");
+            p.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);stand(p,l,b,x(i[0]),0,SphinxField.GATE_Z+1.5);})
+        .thenIdle(5).thenExecute(()->Hand.on(h,p,b.offset(SphinxField.gate(i[0])),"the gate")).thenIdle(5)
+        .thenExecute(()->{Hand.on(h,p,b.offset(SphinxField.pin(i[0])),"its stop pin");h.assertTrue(SphinxField.provoked(l)==i[0],"the pin pulled");NativeTestPlayers.sounds(p);})
+        .thenExecuteFor(64,()->{for(var s:NativeTestPlayers.sounds(p))if(s.getSound().value()==PuzzleRegistry.SPHINX_STRIKE.get()&&s.getPitch()<.7F)blows[0]++;})
+        .thenExecute(()->{
+            if(blows[0]!=1)wrong.add("her hand comes down "+blows[0]+" times");if(!SphinxField.handDown(l,b,i[0]))wrong.add("and there is a gap in it behind the gate: "+l.getBlockState(b.offset(SphinxField.GAPS[i[0]],0,z)));
+            if(SphinxField.flattened(l,b,i[0])&&l.getBlockState(b.offset(SphinxField.GAPS[i[0]],1,z)).is(mark))wrong.add("the arrow on the corn that lies flat hangs over the path");
+            stand(q,l,b,SphinxField.LANE_X-2.5,0,SphinxField.ROAD_Z0-.5);})
+        .thenIdle(6).thenExecute(()->{h.assertTrue(SphinxField.solved(l)&&l.getBlockState(lane.west()).isAir(),"the stalks have fallen aside on the lane");
+            if(l.getBlockState(lane).is(mark))wrong.add("the arrow on them hangs over the lane");h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));}).thenSucceed();
+    }
+    @AfterBatch(batch="sphinx_field_left") public static void herHandComesDownOnceOverAnArrowOnThePathDone(ServerLevel l){done(l);}
 }

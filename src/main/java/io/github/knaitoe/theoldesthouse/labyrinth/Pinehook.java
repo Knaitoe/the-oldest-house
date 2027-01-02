@@ -298,7 +298,8 @@ public final class Pinehook {
         if(b==null)return;var l=p.serverLevel();var r=RUNS.computeIfAbsent(b.asLong(),k->new Run(b,l.getGameTime()));
         // Before they are one of this weekend: who quit in the boathouse on another is known by that.
         outOfTheBoathouse(l,r,List.of(p));
-        if(own.getLong("PinehookRun")!=r.id){for(var key:RUN_KEYS)own.remove(key);own.putLong("PinehookRun",r.id);}
+        // 0.4.854: and what they still hold of another is gone with it. A server that stops takes nothing back from anybody, and last weekend's key opened this weekend's safe.
+        if(own.getLong("PinehookRun")!=r.id){for(var key:RUN_KEYS)own.remove(key);own.putLong("PinehookRun",r.id);StoryThings.take(p,s->THINGS.contains(what(s)));}
         if(r.phase<DAWN&&!own.getBoolean("Completed"))r.roll.add(p.getUUID());
         else if(own.contains("Part"))own.putBoolean("Rejoined",true);
         if(r.phase>=EVENING&&!own.getBoolean("Greeted"))own.putBoolean("Partway",true);

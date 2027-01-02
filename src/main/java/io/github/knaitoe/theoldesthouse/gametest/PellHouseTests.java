@@ -4985,4 +4985,36 @@ public final class PellHouseTests {
                 h.assertTrue(OnFoot.from(l,pool,b.offset(at)).reached().stream().anyMatch(s->s.y()>b.getY()-.1),"from "+at+" one gets out over the coping");}}).thenSucceed();
     }
     @AfterBatch(batch="pell_empty_pool") public static void whoeverIsInTheDrainedPoolClimbsOutDone(ServerLevel l){done();}
+    /** 0.4.854: a string and somebody else's arrow on the line are no more in the brush's way than in a foot's. Neither can be taken up again, and the paint under them had never come out for anybody: the brush came away from it at once. */
+    @GameTest(template="empty",batch="pell_scrub_left",timeoutTicks=6000)
+    public static void theBrushGoesThroughAStringAndAnArrowOnTheLine(GameTestHelper h){
+        var f=house(h);var p=f.player("pell_left_scrubs",P);var q=f.player("pell_left_draws",P);var l=f.level(P);var b=f.base(P);keep(f,p,"FirstVisit");keep(f,q,"FirstVisit");f.at(p,P,.5,0,-44);f.at(q,P,2.5,0,-44);
+        var strung=new BlockPos(10,-1,PellSite.LINE_N);var drawn=strung.east();var main=net.minecraft.world.InteractionHand.MAIN_HAND;
+        h.startSequence().thenWaitUntil(()->weekBegun(h,l,b)).thenExecute(()->{
+            PellHand.skip(b);p.getInventory().clearContent();f.click(p,P,PellScrub.BUCKET);h.assertTrue(PellScrub.holding(p)&&!PellSite.thin(strung)&&!PellSite.thin(drawn),"the bucket in hand, and a stretch where the line is wide");
+            q.getInventory().clearContent();q.setItemInHand(main,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));f.at(q,P,10.5,0,-95.5);NavigationAids.toggle(q);})
+        .thenExecuteFor(25,()->Leap.keys(q,180,q.getZ()>b.getZ()-96.4,false)).thenExecute(()->{
+            NavigationAids.toggle(q);h.assertTrue(l.getBlockState(b.offset(strung).above()).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get()),"their string lies over the line where they crossed it: "+q.position().subtract(Vec3.atLowerCornerOf(b)));
+            q.setItemInHand(main,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.CHALK.get()));f.at(q,P,11.5,0,-95.5);Hand.on(h,q,b.offset(drawn),"the line beside it");
+            h.assertTrue(l.getBlockState(b.offset(drawn).above()).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get()),"and there is an arrow on the line beside it");
+            f.at(q,P,2.5,0,-44);f.at(p,P,10.5,0,-95.5);Hand.on(h,p,b.offset(strung).above(),"the string on the line");})
+        .thenExecuteFor(PellScrub.quarter(false)*4+10,()->{lookAt(p,top(b,strung));p.doTick();})
+        .thenExecute(()->{h.assertTrue(stageAt(l,b,strung)==PellLine.GAP,"the brush held to it, the paint under the string comes out: stage "+stageAt(l,b,strung)+", and the brush "+(p.isUsingItem()?"is":"is not")+" on it");
+            Hand.on(h,p,b.offset(drawn).above(),"somebody else's arrow on the line");})
+        .thenExecuteFor(PellScrub.quarter(false)*4+10,()->{lookAt(p,top(b,drawn));p.doTick();})
+        .thenExecute(()->h.assertTrue(stageAt(l,b,drawn)==PellLine.GAP&&PellScrub.broken(l,b),"and under the arrow, and the line is broken there: stage "+stageAt(l,b,drawn))).thenSucceed();
+    }
+    @AfterBatch(batch="pell_scrub_left") public static void theBrushGoesThroughAStringAndAnArrowOnTheLineDone(ServerLevel l){done();}
+    /** 0.4.854: the ladders in the drained pool of a house left empty before 0.4.852 are set up over whatever somebody has drawn on its wall while they were shut in there, and over the string along its floor. Neither ladder had come, and whoever was down there stayed there. */
+    @GameTest(template="empty",batch="pell_pool_drawn",timeoutTicks=3000)
+    public static void thePoolsLaddersStandOverAnArrowOnItsWall(GameTestHelper h){
+        var f=house(h);var p=f.player("pell_drawn_pool",P);var l=f.level(P);var b=f.base(P);var d=f.data();f.chunks.hold(l,PellPeople.area(b));f.at(p,P,.5,0,-44);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&PellPeople.find(l,b,PellPeople.JUNE)!=null,"the house and its people")).thenExecute(()->{ended(f,p,false);d.visit(p.getUUID(),P);later(f,p);PellPeople.vacate(b);})
+        .thenWaitUntil(()->h.assertTrue(PellAftermath.dressed(l,b)==PellAftermath.Kind.EMPTY,"the house as it stands after Tilly came out")).thenExecute(()->{
+            for(int z:new int[]{-82,-89})for(int y=PellSite.floor(z)+1;y<=-1;y++){var at=b.offset(PellSite.WATER_E,y,z);l.setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),18);
+                h.assertTrue(y==PellSite.floor(z)+1?NavigationAids.placeLine(l,at):NavigationAids.placeChalk(l,at,Direction.WEST,Direction.NORTH),"no ladders in it yet, arrows on its wall and a string along its floor");}
+        }).thenIdle(25).thenExecute(()->{var pool=new net.minecraft.world.level.levelgen.structure.BoundingBox(b.getX()-14,b.getY()-7,b.getZ()-96,b.getX(),b.getY()+3,b.getZ()-77);
+            for(var at:new BlockPos[]{new BlockPos(-7,PellSite.SHALLOW+1,-82),new BlockPos(-7,PellSite.DEEP+1,-90)})h.assertTrue(OnFoot.from(l,pool,b.offset(at)).reached().stream().anyMatch(s->s.y()>b.getY()-.1),"from "+at+" nobody gets out over the coping, and where the ladder goes there is "+l.getBlockState(b.offset(PellSite.WATER_E,-1,at.getZ()==-82?-82:-89)));}).thenSucceed();
+    }
+    @AfterBatch(batch="pell_pool_drawn") public static void thePoolsLaddersStandOverAnArrowOnItsWallDone(ServerLevel l){done();}
 }

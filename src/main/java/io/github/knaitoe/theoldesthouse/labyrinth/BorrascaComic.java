@@ -108,7 +108,7 @@ public final class BorrascaComic {
         var now=level.getBlockState(at);boolean there=BorrascaShopBlock.is(now,BorrascaShopBlock.Kind.COMIC);
         if(own.getBoolean("ComicTucked")&&!own.getBoolean("ComicTaken")){
             var want=BorrascaShopBlock.of(BorrascaShopBlock.Kind.COMIC,west(own)?Direction.EAST:Direction.WEST,visit>=3?1:0);
-            if(!now.equals(want)&&(there||now.isAir()))level.setBlock(at,want,3);
+            if(!now.equals(want)&&(there||NavigationAids.isClear(now)))level.setBlock(at,want,3);
         }else if(there)level.setBlock(at,Blocks.AIR.defaultBlockState(),3);
     }
 

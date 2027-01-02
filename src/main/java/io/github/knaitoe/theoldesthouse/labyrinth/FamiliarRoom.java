@@ -109,7 +109,7 @@ public final class FamiliarRoom {
      */
     private static void hang(ServerLevel l,BlockPos b){
         for(var at:KitchenFittings.CUPBOARDS){
-            if(!l.getBlockState(b.offset(at)).isAir())continue;
+            if(!NavigationAids.isClear(l.getBlockState(b.offset(at))))continue;
             if(TractHouseBlock.is(l.getBlockState(b.offset(at).above()),TractHouseBlock.Kind.WALL_CABINET))set(l,b,at.above(),Blocks.AIR.defaultBlockState());
             set(l,b,at,tract(TractHouseBlock.Kind.WALL_CABINET,Direction.EAST));
         }
@@ -119,7 +119,7 @@ public final class FamiliarRoom {
     }
     /** Whether a cupboard of this kitchen still hangs where they did before that, with nothing in its new place; asked only where all of the kitchen is there. */
     private static boolean older(ServerLevel l,BlockPos b){
-        for(var at:KitchenFittings.CUPBOARDS)if(l.getBlockState(b.offset(at)).isAir()&&TractHouseBlock.is(l.getBlockState(b.offset(at).above()),TractHouseBlock.Kind.WALL_CABINET))return true;
+        for(var at:KitchenFittings.CUPBOARDS)if(NavigationAids.isClear(l.getBlockState(b.offset(at)))&&TractHouseBlock.is(l.getBlockState(b.offset(at).above()),TractHouseBlock.Kind.WALL_CABINET))return true;
         return false;
     }
     /**

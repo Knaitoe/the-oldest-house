@@ -89,7 +89,7 @@ public final class BikeNightStones {
             if(!due){l.setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);continue;}
             if(!is){
                 // Only on open grass: nothing of the cemetery's is ever put out for it.
-                if(!here.isAir()||!l.getBlockState(at.below()).isCollisionShapeFullBlock(l,at.below()))continue;
+                if(!NavigationAids.isClear(here)||!l.getBlockState(at.below()).isCollisionShapeFullBlock(l,at.below()))continue;
                 l.setBlock(at,stone,3);
             }
             if(n.yard.leaning.get(i)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;

@@ -110,4 +110,16 @@ public final class YardConnectorTests {
             })
             .thenIdle(45).thenExecute(()->{walking[0]=false;h.assertTrue(heard[0]==0,"the following footsteps stop beyond the final sheet");}).thenSucceed();
     }
+    /** 0.4.854: a sheet falls back whole behind whoever has laid a string through it. Where the string lay there was a hole in the linen from then on. */
+    @GameTest(template="empty",batch="yard_strung",timeoutTicks=2400)
+    public static void aSheetFallsBackWholeOverAString(GameTestHelper h){
+        var place=LabyrinthPlace.YARD_CLOTHESLINE;var f=fixture(h,place);var l=f.out;var b=f.base(place);var p=reader(h,f,"sheet_strung");int z=YardConnectors.SHEETS[0];var under=b.offset(0,0,z);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the complete washing line is resident"))
+            .thenExecute(()->{build(f,place,b);p.getInventory().add(new net.minecraft.world.item.ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));stand(p,l,b,.5,z+2.5);NavigationAids.toggle(p);})
+            .thenExecuteFor(50,()->Leap.keys(p,180,p.getZ()>b.getZ()+z-4.5,false))
+            .thenExecute(()->h.assertTrue(l.getBlockState(under.north(2)).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get()),"their string goes through under the sheet: "+p.position().subtract(Vec3.atLowerCornerOf(b))))
+            .thenWaitUntil(()->h.assertTrue(!YardConnectors.folded(l,b,z),"the linen falls back behind them"))
+            .thenExecute(()->{for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++){var s=l.getBlockState(b.offset(x,y,z));h.assertTrue(YardBlock.is(s,YardBlock.Kind.SHEET),"there is a hole in it at "+x+" "+y+": "+s);}}).thenSucceed();
+    }
+    @AfterBatch(batch="yard_strung") public static void aSheetFallsBackWholeOverAStringDone(ServerLevel l){close();}
 }

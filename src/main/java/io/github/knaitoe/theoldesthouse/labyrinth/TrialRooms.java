@@ -138,7 +138,7 @@ public final class TrialRooms {
     }
     /** The faint glow at the foot of a way up. A room from before 0.4.403 has it at none of them, and the one beside the entry is given it with the others. */
     private static void glow(ServerLevel l,BlockPos foot){
-        if(l.getBlockState(foot).isAir())l.setBlock(foot,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,6),FLAGS);
+        if(NavigationAids.isClear(l.getBlockState(foot)))l.setBlock(foot,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,6),FLAGS);
     }
     /**
      * 0.4.851: whether the steps this hole is over are there. Those against the side walls, the holes over them and the glow at their foot came with 0.4.403. A room from before that is given the steps and the glow first, once nobody

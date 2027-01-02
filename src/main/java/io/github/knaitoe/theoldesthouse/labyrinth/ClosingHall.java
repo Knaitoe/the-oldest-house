@@ -413,7 +413,7 @@ public final class ClosingHall {
     private static final Map<UUID,BlockPos> PRINT_AT=new HashMap<>();
     @SubscribeEvent public static void prints(ServerTickEvent.Post e){var s=e.getServer();long tick=s.getTickCount();
         for(var it=PRINTS.entrySet().iterator();it.hasNext();){var en=it.next();if(tick<en.getValue())continue;it.remove();var p=s.getPlayerList().getPlayer(en.getKey());var at=PRINT_AT.remove(en.getKey());
-            if(p!=null&&at!=null&&p.serverLevel().getBlockState(at).isAir())p.connection.send(new ClientboundBlockUpdatePacket(at,HorrorBlock.of(HorrorBlock.Kind.HANDPRINT,Direction.SOUTH)));}}
+            if(p!=null&&at!=null&&NavigationAids.isClear(p.serverLevel().getBlockState(at)))p.connection.send(new ClientboundBlockUpdatePacket(at,HorrorBlock.of(HorrorBlock.Kind.HANDPRINT,Direction.SOUTH)));}}
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){var id=e.getEntity().getUUID();if(e.getEntity() instanceof ServerPlayer p)carry(p,false);CRUSHED.remove(id);SAID.remove(id);CALLED.remove(id);PRINTS.remove(id);PRINT_AT.remove(id);}
     /** Test hook: brings the hall to a stage at once, as a step would, children spared and readers shoved. */

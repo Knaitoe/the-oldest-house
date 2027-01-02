@@ -198,7 +198,7 @@ public final class GoatmanWoods {
     }
     public static void porchLight(ServerLevel l,BlockPos b,boolean on){
         var at=b.offset(PORCH_LIGHT);var s=l.getBlockState(at);
-        if(on&&s.isAir())l.setBlock(at,hanging(),F);else if(!on&&s.is(Blocks.LANTERN))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
+        if(on&&NavigationAids.isClear(s))l.setBlock(at,hanging(),F);else if(!on&&s.is(Blocks.LANTERN))l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
     }
     /**
      * Beds stand in stacks three apart, west and east, in rows clear of the side windows (z -59, -67, -73) so an upper

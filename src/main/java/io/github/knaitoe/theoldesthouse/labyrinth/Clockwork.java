@@ -114,7 +114,7 @@ public final class Clockwork {
         if(!Chunks.here(l,old)||!l.getBlockState(old).is(Blocks.LANTERN)||PlacedLights.setter(l.getServer(),old)!=null||!Chunks.all(l,AABB.encapsulatingFullBlocks(b.offset(-8,6,-30),b.offset(8,6,-22))))return;
         if(place==DEEP)for(int x=-8;x<=8;x++)if(l.getBlockState(b.offset(x,6,-28)).is(Blocks.DARK_OAK_LOG))l.setBlock(b.offset(x,6,-28),x<-3||x>7?Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState():air(),Block.UPDATE_ALL);
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(at)).isEmpty())return;
-        l.setBlock(old,air(),FLAGS);if(l.getBlockState(at).isAir())hang(l,b,lamp(place));
+        l.setBlock(old,air(),FLAGS);if(NavigationAids.isClear(l.getBlockState(at)))hang(l,b,lamp(place));
     }
     /** A loft over the far end, its floor at y 4 with a hatch for the ladder, a partition under its front edge. */
     static void loft(ServerLevel l,BlockPos b,int x0,int x1,int zFront,int zBack,BlockPos ladder){

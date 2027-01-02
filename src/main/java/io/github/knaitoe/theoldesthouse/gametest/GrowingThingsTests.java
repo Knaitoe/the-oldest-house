@@ -161,6 +161,28 @@ public final class GrowingThingsTests {
             .thenSucceed();
     }
 
+    /**
+     * 0.4.854: the pot, the loaf and his plate are one day's. Whoever had quit with the plate in hand was rid of it if the next day had not come to its supper yet; once a friend had got that far, it came back with them, and set down
+     * upstairs it was the answer for everybody, with that day's own plate on the counter still.
+     */
+    @GameTest(template="empty",batch="growing_things_old_plate_0854",timeoutTicks=9000)
+    public static void aPlateOfADayThatIsGoneIsNoneOfTheNextOnes(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[2];var plate=GrowingRegistry.PLATE.get();
+        Runnable take=()->{f.at(c[1],P,.5,1,-36.5);h.assertTrue(use(f,c[1],GrowingThingsSite.COUNTER)&&Talk.choose(c[1],"Take Dad's plate")&&holds(c[1],plate),"his plate off this day's counter");};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the yard is resident"))
+            .thenExecute(()->{for(int i=0;i<2;i++){c[i]=f.player("grow_plate_"+i,P);f.at(c[i],P,5.5,1,-40.5);}}).thenIdle(20)
+            .thenExecute(()->GrowingThings.skip(b,20000)).thenWaitUntil(()->h.assertTrue(GrowingThings.phase(b)==GrowingThings.AFTERNOON,"the afternoon"))
+            .thenExecute(()->GrowingThings.skip(b,20000)).thenWaitUntil(()->h.assertTrue(GrowingThings.phase(b)==GrowingThings.SUPPER,"supper"))
+            .thenExecute(()->{take.run();CameBackTests.quits(f,c[1]);c[1]=CameBackTests.back(f,c[1]);}).thenIdle(60)
+            .thenExecute(()->{h.assertTrue(holds(c[1],plate),"gone for a moment, they have it in hand still");
+                LiteraryVignettes.stopped();GrowingThings.clearAll();for(int i=0;i<2;i++)CameBackTests.quits(f,c[i]);f.reload();c[0]=CameBackTests.back(f,c[0]);}).thenIdle(60)
+            .thenExecute(()->{f.at(c[0],P,5.5,1,-40.5);GrowingThings.skip(b,20000);}).thenWaitUntil(()->h.assertTrue(GrowingThings.phase(b)==GrowingThings.AFTERNOON,"the next day's afternoon"))
+            .thenExecute(()->GrowingThings.skip(b,20000)).thenWaitUntil(()->h.assertTrue(GrowingThings.phase(b)==GrowingThings.SUPPER,"and its supper"))
+            .thenExecute(()->c[1]=CameBackTests.back(f,c[1])).thenIdle(60)
+            .thenExecute(()->{h.assertTrue(!holds(c[1],plate),"the plate of the day that is gone is in their hands at the next day's supper");take.run();close();h.succeed();});
+    }
+    @AfterBatch(batch="growing_things_old_plate_0854") public static void oldPlateDone(net.minecraft.server.level.ServerLevel l){close();}
+
     @GameTest(template="empty",batch="growing_things_together",timeoutTicks=6000)
     public static void togetherWhatReachesTheTable(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);

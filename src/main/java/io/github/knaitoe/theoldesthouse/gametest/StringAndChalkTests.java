@@ -104,4 +104,40 @@ public final class StringAndChalkTests {
             h.assertTrue(l.getBlockState(head).is(HouseBlocks.CHALK_MARK.get()),"and the mark stays");l.setBlock(light,Blocks.AIR.defaultBlockState(),2);
         }).thenSucceed();
     }
+    /** 0.4.854: an arrow on the side of a bed hung in the air once somebody had pushed that bed aside, and nobody could take it away again but whoever had drawn it. It is gone within a second; those on a floor and on a wall stay, and so does a string on a floor. In a reader's own world an arrow hangs where it hung, for a hand to knock off. */
+    @GameTest(template="empty",batch="left_hanging",timeoutTicks=2400)
+    public static void noArrowHangsWhereABedHasBeen(GameTestHelper h){
+        var place=LabyrinthPlace.CHILD_ROOM;var f=fixture(h,place);var b=f.base(place);var l=f.in;var arrow=HouseBlocks.CHALK_MARK.get();var side=b.offset(ChildRoom.BED_FOOT).east();var floor=b.offset(3,0,-20);var string=b.offset(4,0,-20);
+        var draws=new ServerPlayer[1];var pushes=new ServerPlayer[1];var home=h.getLevel();var post=h.absolutePos(new BlockPos(1,2,1));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            f.build(place);draws[0]=reader(h,f,"bed_draws",new ItemStack(LabyrinthRegistry.CHALK.get()));at(f,draws[0],b,2.5,0,-21.5);
+            Hand.on(h,draws[0],b.offset(ChildRoom.BED_FOOT),look->true,hit->hit.getDirection()==Direction.EAST,"the side of the bed");Hand.on(h,draws[0],floor.below(),"the floor");
+            h.assertTrue(l.getBlockState(side).is(arrow)&&l.getBlockState(floor).is(arrow)&&NavigationAids.placeLine(l,string),"an arrow on the bed's side and one on the floor, and a string");
+            pushes[0]=reader(h,f,"bed_pushes",ItemStack.EMPTY);at(f,pushes[0],b,-1.5,0,-21.5);Hand.on(h,pushes[0],b.offset(ChildRoom.BED_FOOT),"the bed");h.assertTrue(l.getBlockState(b.offset(ChildRoom.BED_FOOT)).isAir(),"the bed is pushed aside");
+        }).thenExecuteFor(25,()->Leap.keys(draws[0],90,false,false)).thenExecute(()->{
+            h.assertTrue(l.getBlockState(side).isAir(),"an arrow hangs in the air where the side of the bed was");h.assertTrue(l.getBlockState(floor).is(arrow)&&l.getBlockState(string).is(HouseBlocks.TRAIL_LINE.get()),"and what lies on the floor stays there");
+            home.setBlock(post,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);h.assertTrue(NavigationAids.placeChalk(home,post.east(),Direction.EAST,Direction.NORTH),"an arrow on a stone at home");home.setBlock(post,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+            draws[0].teleportTo(home,post.getX()+2.5,post.getY()-1,post.getZ()+.5,90,0);draws[0].hasChangedDimension();
+        }).thenExecuteFor(25,()->Leap.keys(draws[0],90,false,false)).thenExecute(()->h.assertTrue(home.getBlockState(post.east()).is(arrow),"at home it is left to the reader")).thenSucceed();
+    }
+    @AfterBatch(batch="left_hanging") public static void noArrowHangsWhereABedHasBeenDone(ServerLevel l){close();}
+    /** A mark is a plate a whole block high, and the chessboard by the cottage's fire is four sixteenths of one: whoever looked at the board from the side on which somebody had drawn looked at the arrow, and no pawn moved for them. */
+    @GameTest(template="empty",batch="left_chess",timeoutTicks=2400)
+    public static void aPawnIsMovedPastAnArrowOnTheBoard(GameTestHelper h){
+        var place=LabyrinthPlace.THREE_FINGERS;var f=fixture(h,place);var b=f.base(place);var l=f.in;var board=b.offset(-6,1,-11);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cottage is resident")).thenExecute(()->f.build(place)).thenIdle(10).thenExecute(()->{
+            var draws=reader(h,f,"chess_draws",new ItemStack(LabyrinthRegistry.CHALK.get()));var plays=reader(h,f,"chess_plays",ItemStack.EMPTY);int asked=0;
+            for(var side:Direction.Plane.HORIZONTAL){
+                var mark=board.relative(side);if(!l.getBlockState(mark).isAir())continue;double x=-5.5+side.getStepX()*1.7,z=-10.5+side.getStepZ()*1.7;
+                at(f,draws,b,x,0,z);if(Hand.aim(draws,board,look->true,hit->hit.getDirection()==side)==null)continue;
+                Hand.on(h,draws,board,look->true,hit->hit.getDirection()==side,"the side of the board");if(!l.getBlockState(mark).is(HouseBlocks.CHALK_MARK.get()))continue;
+                asked++;at(f,draws,b,.5,0,-2.5);at(f,plays,b,x,0,z);
+                for(int i=0;i<2;i++){int before=l.getBlockState(board).getValue(CottageBlock.STAGE);Hand.on(h,plays,mark,"the arrow on the board");
+                    h.assertTrue(l.getBlockState(board).getValue(CottageBlock.STAGE)!=before,"from the "+side.getName()+", with an arrow on that side, the pawn stays where it is");}
+                h.assertTrue(l.getBlockState(mark).is(HouseBlocks.CHALK_MARK.get()),"and the arrow is still whoever's it is");at(f,plays,b,.5,0,-3.5);l.setBlock(mark,Blocks.AIR.defaultBlockState(),18);
+            }
+            h.assertTrue(asked>0,"somebody can draw on a side of the board");
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="left_chess") public static void chessDone(ServerLevel l){close();}
 }

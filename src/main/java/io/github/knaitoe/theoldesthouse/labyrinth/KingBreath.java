@@ -173,11 +173,12 @@ public final class KingBreath {
     /** What the ground under them makes of them; in the air, what it last made of them. */
     static int land(ServerPlayer p,BlockPos b,CompoundTag own){
         var l=p.serverLevel();var under=BlockPos.containing(p.getX(),p.getY()-.2,p.getZ());var st=l.getBlockState(under);
-        if(st.isAir())st=l.getBlockState(under.below());
+        // 0.4.854: a string or a mark under them is as good as the air: it makes nothing of them.
+        if(NavigationAids.isClear(st))st=l.getBlockState(under.below());boolean air=NavigationAids.isClear(st);
         int land;
         // 0.4.649: whether the ground under them is the country's at all (in the air, what it last was).
-        if(!st.isAir())own.putBoolean("KingOffCountry",!KingRegistry.isCountry(st));
-        if(st.isAir())land=own.contains("KingLand")?own.getInt("KingLand"):THING;
+        if(!air)own.putBoolean("KingOffCountry",!KingRegistry.isCountry(st));
+        if(air)land=own.contains("KingLand")?own.getInt("KingLand"):THING;
         else if(!KingRegistry.isCountry(st))land=THING;
         else if(KingRegistry.ruled(st))land=LINE;
         else{var rel=under.subtract(b);var c=clock(b);land=KingSite.ruledness(rel.getX(),rel.getZ(),c.shown<0?0:c.shown,Math.max(0,c.shownLevel))>0?SORT:THING;}

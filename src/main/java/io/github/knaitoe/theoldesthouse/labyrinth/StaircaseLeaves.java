@@ -54,7 +54,7 @@ public final class StaircaseLeaves {
         var spots=positions(origin);
         for(int k=0;k<spots.size();k++){
             var at=spots.get(k);if(!Chunks.here(level,at)||level.getBlockState(at).is(HouseBlocks.NOTE_SURFACE.get()))continue;
-            if(!level.getBlockState(at).isAir()||!NoteSurfaceBlock.supported(level,at))continue;
+            if(!NavigationAids.isClear(level.getBlockState(at))||!NoteSurfaceBlock.supported(level,at))continue;
             if(level.players().stream().anyMatch(p->p.getBoundingBox().intersects(new AABB(at))))continue;
             level.setBlock(at,NoteSurfaceBlock.state(HouseMarginalia.Thread.HOUSEKEEPING,Direction.from2DDataValue(k)),F);
         }

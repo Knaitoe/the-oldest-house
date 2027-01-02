@@ -106,7 +106,7 @@ In the halls, too, much of what moves looked first whether the place it was to m
 [the folding rooms](FOLDING_ROOMS_0_4_250.md), the loose chair in [the dust](TRACES_0_4_231.md), a cage in [the delivery passage](DELIVERY_PASSAGE_0_4_801.md) or the cabinet on [the settling floor](SETTLING_FLOOR_0_4_361.md) where it was,
 and nobody but the one who had left it there could have done anything about it. A mark on the wall of a pit held down the platform of [a header tank](HEADER_TANK_0_4_256.md) or of the tension rooms. It was so in some
 seventy halls and stories: the armchair that comes to help in Feet Up, the bins of [the Night Collection](NIGHT_COLLECTION_0_4_809.md), the crates in [A Good Night Out](GOOD_NIGHT_OUT_0_4_810.md), the key in the basement's wall. What moves goes over a string or a mark now as
-if nothing were there. What only decorates, a puddle or a scatter of leaves, still leaves them alone.
+if nothing were there. What only decorates, a puddle or a scatter of leaves, still left them alone; [since 0.4.854](ALREADY_THERE_0_4_854.md) that is laid over them too.
 
 ## Looked at and left
 

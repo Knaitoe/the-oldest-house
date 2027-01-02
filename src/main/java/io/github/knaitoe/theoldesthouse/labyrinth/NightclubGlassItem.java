@@ -47,7 +47,7 @@ public final class NightclubGlassItem extends Item {
         if(!(context.getPlayer() instanceof ServerPlayer player)||!player.isAlive()||player.isSpectator()||!Nightclub.inside(player)||context.getClickedFace()!=Direction.UP)return InteractionResult.PASS;
         var at=context.getClickedPos();var level=player.serverLevel();var support=level.getBlockState(at);
         double reach=player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
-        if(player.getEyePosition().distanceToSqr(context.getClickLocation())>reach*reach||!support.is(NightclubRegistry.BLOCK.get())||support.getValue(NightclubBlock.KIND)!=NightclubBlock.Kind.BAR||!level.getBlockState(at.above()).isAir())return InteractionResult.PASS;
+        if(player.getEyePosition().distanceToSqr(context.getClickLocation())>reach*reach||!support.is(NightclubRegistry.BLOCK.get())||support.getValue(NightclubBlock.KIND)!=NightclubBlock.Kind.BAR||!NavigationAids.isClear(level.getBlockState(at.above())))return InteractionResult.PASS;
         ItemStack held=context.getItemInHand();
         if(!held.is(NightclubRegistry.GLASS.get()))return InteractionResult.PASS;
         var placed=NightclubBlock.of(NightclubBlock.Kind.GLASS,support.getValue(NightclubBlock.FACING)).setValue(NightclubBlock.STAGE,empty(held)?0:1);

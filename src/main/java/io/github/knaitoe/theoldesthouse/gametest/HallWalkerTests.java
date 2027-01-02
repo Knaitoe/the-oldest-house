@@ -520,4 +520,35 @@ public final class HallWalkerTests {
         h.assertTrue(one.size()==1&&one.get(0).startsWith("Not the doors ahead of you.")&&!one.get(0).contains("behind it"),"two doors with the same behind them are one line, and it speaks of both: "+one);
         close();h.succeed();
     }
+    /** 0.4.854: an arrow on top of a table and a string either side of it are no barricade: held against it, he still puts it aside, over the string, and what was drawn on it is not left in the air. */
+    @GameTest(template="empty",batch="hall_walkers_shove_left",timeoutTicks=2400)
+    public static void hePutsATableAsideWhateverReadersHaveLeftThere(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_shove_left");var q=reader(h,f,"hall_shove_draws");deep(f,p,12);var b=f.base(HALL);var ahead=net.minecraft.core.Direction.NORTH;BlockPos from=null;
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++)f.in.setBlock(p.blockPosition().relative(d).above(y),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            for(int z=-8;z>=-26&&from==null;z--)for(int x=-4;x<=4&&from==null;x++){
+                var at=b.offset(x,0,z);var c=at.relative(ahead,2);boolean ok=true;
+                for(int i=0;i<=6&&ok;i++)ok=open(f,at.relative(ahead,i));
+                for(var side:List.of(c.relative(ahead.getClockWise()),c.relative(ahead.getCounterClockWise())))ok&=open(f,side)&&!HouseHands.kept(f.in,side);
+                if(ok)from=at;
+            }
+            h.assertTrue(from!=null,"somewhere down the corridor there is room for it");
+            var table=from.relative(ahead,2);var mark=io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get();
+            f.in.setBlock(table,io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.state(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.FORMICA_TABLE,net.minecraft.core.Direction.NORTH),3);
+            q.teleportTo(f.in,from.getX()+.5,from.getY(),from.getZ()+.5,180,0);q.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));
+            for(var side:List.of(net.minecraft.core.Direction.UP,net.minecraft.core.Direction.SOUTH)){Hand.on(h,q,table,look->true,hit->hit.getDirection()==side,"to draw on the table");h.assertTrue(f.in.getBlockState(table.relative(side)).is(mark),"drawn on it: "+side);}
+            for(var side:List.of(ahead.getClockWise(),ahead.getCounterClockWise()))h.assertTrue(NavigationAids.placeLine(f.in,table.relative(side)),"and a string lies "+side+" of it");
+            q.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+40,f.origin.getZ()+.5,0,0);
+            HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Holloway is in the corridor");a.moveTo(from.getX()+.5,from.getY(),from.getZ()+.5,180,0);
+            h.assertTrue(HallWalkers.heard(f.in,p,table.relative(ahead,4),true),"he hears a chair dragged on past the table in his way");
+            ticks(20);h.assertTrue(a.position().distanceTo(Vec3.atBottomCenterOf(table))<1.5,"he has come up against the table: at "+a.position()+" for "+table);
+            ticks(HallWalkers.STUCK+20);
+            h.assertTrue(f.in.isEmptyBlock(table),"he puts it aside: "+f.in.getBlockState(table));
+            for(var side:List.of(net.minecraft.core.Direction.UP,net.minecraft.core.Direction.SOUTH))h.assertTrue(!f.in.getBlockState(table.relative(side)).is(mark),"and nothing drawn on it hangs "+side+" of where it stood");
+            HallWalkers.clearAll();a.discard();
+        }));
+    }
+    @AfterBatch(batch="hall_walkers_shove_left") public static void hePutsATableAsideWhateverReadersHaveLeftThereDone(ServerLevel l){close();}
 }

@@ -270,4 +270,18 @@ public final class FoldingRoomTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="folding_room_left") public static void neitherAStringNorAMarkStopsAPartitionDone(ServerLevel l){deepDone(l);}
+    /** 0.4.854: when the partitions fold away and the sideboard goes back on its marks, what readers had drawn on them goes too. It had stayed in the air, across the whole width of the open room. */
+    @GameTest(template="empty",batch="folded_rooms_drawn",timeoutTicks=2400)
+    public static void noArrowHangsWhereAPartitionOrTheSideboardStood(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=FoldingRooms.DEEP;var b=f.base(place);var l=f.in;hold(f,place);var who=new ServerPlayer[1];var mark=io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get();
+        var side=b.offset(-2,0,-6);int row=FoldingRooms.DEEP_P1.start();var at=java.util.List.of(b.offset(0,1,row+1),b.offset(1,0,row+1),side.east());
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the rooms are resident")).thenExecute(()->{var p=who[0]=atTheDoor(h,f,place,"folded_draws");
+            l.setBlock(side,l.getBlockState(b.offset(FoldingRooms.RECESS)),3);l.setBlock(b.offset(FoldingRooms.RECESS),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);h.assertTrue(is(l,side,FoldBlock.Kind.SIDEBOARD),"the sideboard has been drawn out of its recess");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.CHALK.get()));stand(p,l,b,.5,-1.5,180);
+            for(int i=0;i<2;i++)Hand.on(h,p,at.get(i).north(),look->true,hit->hit.getDirection()==Direction.SOUTH,"the partition, from the door");stand(p,l,b,.5,-5.5,90);Hand.on(h,p,side,look->true,hit->hit.getDirection()==Direction.EAST,"the sideboard");
+            for(var a:at)h.assertTrue(l.getBlockState(a).is(mark),"an arrow drawn at "+a.subtract(b));p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);stand(p,l,b,.5,-22.5,180);})
+        .thenWaitUntil(()->h.assertTrue(FoldingRooms.at(l,b,FoldingRooms.DEEP_P1)==Integer.MIN_VALUE&&is(l,b.offset(FoldingRooms.RECESS),FoldBlock.Kind.SIDEBOARD)&&l.getBlockState(side).isAir(),"come through to the far end, the partitions fold away and the sideboard is back on its marks")).thenIdle(5)
+        .thenExecute(()->{var left=at.stream().filter(a->l.getBlockState(a).is(mark)).map(a->a.subtract(b).toShortString()).toList();h.assertTrue(left.isEmpty(),"arrows left in the air: "+left);}).thenSucceed();
+    }
+    @AfterBatch(batch="folded_rooms_drawn") public static void noArrowHangsWhereAPartitionOrTheSideboardStoodDone(ServerLevel l){deepDone(l);}
 }

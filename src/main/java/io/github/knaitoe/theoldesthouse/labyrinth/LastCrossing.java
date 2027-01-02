@@ -238,6 +238,8 @@ public final class LastCrossing {
         if(name!=null)s.set(DataComponents.CUSTOM_NAME,Component.literal(name).withStyle(ChatFormatting.RESET));return s;
     }
     static String what(ItemStack s){var c=s.get(DataComponents.CUSTOM_DATA);return c==null?"":c.copyTag().getString(ITEM_TAG);}
+    /** What belongs to the station and stays at it. */
+    static final List<String> THINGS=List.of("lamp","wrench","line","plate","tools","pin","lockbar");
     static boolean holds(ServerPlayer p,String what){return what(p.getMainHandItem()).equals(what);}
     static boolean carries(ServerPlayer p,String what){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(what(inv.getItem(i)).equals(what))return true;return false;}
     static void drop(ServerPlayer p,String what){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(what(inv.getItem(i)).equals(what))inv.setItem(i,ItemStack.EMPTY);}
@@ -273,7 +275,8 @@ public final class LastCrossing {
         "VeraBrake","VeraPinned","BarredAlone");
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();var r=RUNS.computeIfAbsent(b.asLong(),k->new Run(b,l.getGameTime()));
-        if(own.getLong("CrossingRun")!=r.id){for(var key:RUN_KEYS)own.remove(key);own.putLong("CrossingRun",r.id);}
+        // 0.4.854: what they still hold of the run before is gone with it: whoever had quit with the wrench or the launch pin in hand brought it to a station that had its own.
+        if(own.getLong("CrossingRun")!=r.id){for(var key:RUN_KEYS)own.remove(key);own.putLong("CrossingRun",r.id);StoryThings.take(p,s->THINGS.contains(what(s)));}
         // One of the crew who died here watches the rest of it from the far bank.
         if(r.dead.contains(p.getUUID())){own.putBoolean("Watching",true);var to=world(b,LastCrossingSite.FAR_WATCH);p.teleportTo(l,to.x,to.y,to.z,180,0);
             cue(p,"You watch from the far bank, across the water.");HousePackets.send(p,payload(r));return;}
@@ -570,7 +573,7 @@ public final class LastCrossing {
     static void sweep(ServerLevel l,Run r,List<ServerPlayer> here){
         if(r.tick%20!=0)return;
         for(var p:l.getServer().getPlayerList().getPlayers()){if(here.contains(p))continue;
-            for(var w:List.of("lamp","wrench","line","plate","tools","pin","lockbar"))if(carries(p,w)){drop(p,w);restore(l,r,w);}}
+            for(var w:THINGS)if(carries(p,w)){drop(p,w);restore(l,r,w);}}
         // Whatever nobody holds and nobody dropped goes home too.
         boolean lamp=false,wrench=false,line=false,tools=false,pin=false,bar=false;
         for(var p:here){lamp|=carries(p,"lamp");wrench|=carries(p,"wrench");line|=carries(p,"line");tools|=carries(p,"tools");pin|=carries(p,"pin");bar|=carries(p,"lockbar");}

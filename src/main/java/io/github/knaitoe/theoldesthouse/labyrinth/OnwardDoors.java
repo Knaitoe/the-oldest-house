@@ -75,8 +75,8 @@ public final class OnwardDoors {
     }
 
     private static boolean passable(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.getCollisionShape(l,at).isEmpty()&&s.getFluidState().isEmpty();}
-    /** The scene's own wall or open air: never a container, a fitting or something a player has placed there since. Asked of the cell, not of its kind of block: only one of the funeral home's finishes holds words. */
-    private static boolean authored(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.isAir()||s.getBlock() instanceof DoorBlock||l.getBlockEntity(at)==null&&s.isCollisionShapeFullBlock(l,at);}
+    /** The scene's own wall or open air, a string or a mark in it or not (0.4.854): never a container, a fitting or something a player has placed there since. Asked of the cell, not of its kind of block: only one of the funeral home's finishes holds words. */
+    private static boolean authored(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return NavigationAids.isClear(s)||s.getBlock() instanceof DoorBlock||l.getBlockEntity(at)==null&&s.isCollisionShapeFullBlock(l,at);}
     /** Open ground a frame may stand in: air, snow or grass, never water or anything kept. */
     private static boolean open(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return s.canBeReplaced()&&!s.hasBlockEntity()&&s.getFluidState().isEmpty();}
 

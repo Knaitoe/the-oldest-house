@@ -148,7 +148,7 @@ public final class PellAftermath {
     /** 0.4.852: the pool with no water in it is two blocks deep, and four, and its walls are tile: a ladder stands at either end. A house left empty before has them set up the next time somebody is there. */
     private static void ladders(ServerLevel l,BlockPos b){
         for(int z:new int[]{-82,-89})for(int y=PellSite.floor(z)+1;y<=-1;y++){var at=b.offset(PellSite.WATER_E,y,z);
-            if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,net.minecraft.world.level.block.Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING,Direction.WEST),F);}
+            if(NavigationAids.isClear(l.getBlockState(at)))BuildBlocks.set(l,at,net.minecraft.world.level.block.Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING,Direction.WEST),F);}
     }
     /** The house as it always was, for somebody who has not had their ending: the visit, beginning again, dresses it for its day. */
     static void undress(ServerLevel l,BlockPos b,PellPeople.Household h,Kind kind){

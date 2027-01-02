@@ -93,7 +93,7 @@ public final class YardConnectors {
     private static void sheet(ServerLevel l,BlockPos b,int z,boolean folded){
         for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++){
             var at=b.offset(x,y,z);var old=BuildBlocks.state(l,at);
-            if(!old.isAir()&&!YardBlock.is(old,YardBlock.Kind.SHEET))continue;
+            if(!NavigationAids.isClear(old)&&!YardBlock.is(old,YardBlock.Kind.SHEET))continue;
             BuildBlocks.exact(l,at,folded&&x>-1?Blocks.AIR.defaultBlockState():YardBlock.of(YardBlock.Kind.SHEET,Direction.NORTH,folded?1:0),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
         }
     }

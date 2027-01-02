@@ -213,7 +213,7 @@ public final class FoldingRooms {
     // ------------------------------------------------------------------ the sideboard
     /** Pulled a block toward the reader like the dust rooms' chair, and shoved a block off by whoever stands right against it; never onto anyone; crouching, turned. */
     static boolean sideboard(ServerPlayer p,ServerLevel l,BlockPos b,BlockPos pos,BlockState s){
-        if(p.isShiftKeyDown()){l.setBlock(pos,s.setValue(FoldBlock.FACING,s.getValue(FoldBlock.FACING).getClockWise()),FLAGS);l.playSound(null,pos,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.7F,.7F);return true;}
+        if(p.isShiftKeyDown()){l.setBlock(pos,s.setValue(FoldBlock.FACING,s.getValue(FoldBlock.FACING).getClockWise()),FLAGS);NavigationAids.wipe(l,pos);l.playSound(null,pos,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.7F,.7F);return true;}
         double dx=p.getX()-(pos.getX()+.5),dz=p.getZ()-(pos.getZ()+.5);
         var toward=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
         var to=pos.relative(toward);
@@ -255,6 +255,8 @@ public final class FoldingRooms {
             boolean free=to!=z&&NavigationAids.isClear(l.getBlockState(b.offset(q.x0(),0,to)))&&NavigationAids.isClear(l.getBlockState(b.offset(q.x1(),0,to)))&&NavigationAids.isClear(l.getBlockState(b.offset(q.x0(),1,to)))&&NavigationAids.isClear(l.getBlockState(b.offset(q.x1(),1,to)))
                     &&!occupied(l,b,q.x0(),q.x0(),to)&&!occupied(l,b,q.x1(),q.x1(),to);
             clear(l,b,q,z);foldAway(l,b,q,free||to==z?to:z);
+            // 0.4.854: and what was drawn on them goes as they fold, as it does when they are pushed.
+            for(int x=q.x0();x<=q.x1();x++)for(int y=0;y<=1;y++)NavigationAids.wipe(l,b.offset(x,y,z));
             l.playSound(null,b.offset((q.x0()+q.x1())/2,1,z),SoundEvents.WOODEN_DOOR_CLOSE,SoundSource.BLOCKS,.8F,.55F);
         }
     }
@@ -267,7 +269,7 @@ public final class FoldingRooms {
         for(int z:CHAIR_ROWS){if(folded.contains(z))continue;done&=put(l,b,new BlockPos(-1,0,z),FoldBlock.of(CHAIR,Direction.EAST));done&=put(l,b,new BlockPos(1,0,z),FoldBlock.of(CHAIR,Direction.WEST));}
         if(!FoldBlock.is(l.getBlockState(b.offset(RECESS)),SIDEBOARD)){
             if(NavigationAids.isClear(l.getBlockState(b.offset(RECESS)))&&!occupied(l,b,RECESS.getX(),RECESS.getX(),RECESS.getZ())){
-                for(int x=-8;x<=2;x++)for(int z=-25;z<=-1;z++){var at=b.offset(x,0,z);if(FoldBlock.is(l.getBlockState(at),SIDEBOARD))l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);}
+                for(int x=-8;x<=2;x++)for(int z=-25;z<=-1;z++){var at=b.offset(x,0,z);if(FoldBlock.is(l.getBlockState(at),SIDEBOARD)){l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);NavigationAids.wipe(l,at);}}
                 set(l,b,RECESS,FoldBlock.of(SIDEBOARD,Direction.EAST));
             }else done=false;
         }

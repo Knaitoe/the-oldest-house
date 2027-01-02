@@ -2,7 +2,6 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.Chunks;
-import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -125,13 +124,13 @@ public final class TwinLift {
     private static final List<BlockPos> EAST_END=List.of(new BlockPos(7,10,-13),new BlockPos(7,10,-14));
     /** The lantern at that end, on the rail's post; on the boards, where it had been, it would be a step up over the rail. */
     private static void endLantern(ServerLevel l,BlockPos b){l.setBlock(b.offset(7,11,-14),Blocks.LANTERN.defaultBlockState(),FLAGS);}
-    /** A hall that was already standing is given that rail, once nobody is in the way of it, and its lantern is moved. What a reader has left there is no reason to leave the end open: a light drops on the boards, a mark on the wall goes. */
+    /** A hall that was already standing is given that rail, once nobody is in the way of it, and its lantern is moved. What a reader has left there is no reason to leave the end open: a light drops on the boards, a mark on the wall or a string goes. */
     private static void eastEnd(ServerLevel l,BlockPos b){
         var lantern=b.offset(6,10,-14);if(!Chunks.here(l,lantern))return;
         var cells=List.of(EAST_END.get(0),EAST_END.get(1),EAST_END.get(1).above());
         for(var at:cells){
             if(!Chunks.here(l,b.offset(at)))return;
-            var is=l.getBlockState(b.offset(at));if(!is.isAir()&&!is.is(HouseBlocks.CHALK_MARK.get())&&!LabyrinthLighting.isPortableLight(is))return;
+            var is=l.getBlockState(b.offset(at));if(!NavigationAids.isClear(is)&&!LabyrinthLighting.isPortableLight(is))return;
         }
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(b.getX()+7,b.getY()+9,b.getZ()-14,b.getX()+8,b.getY()+12,b.getZ()-12)).isEmpty())return;
         for(var at:cells)PlacedLights.drop(l,b.offset(at),lantern.west());

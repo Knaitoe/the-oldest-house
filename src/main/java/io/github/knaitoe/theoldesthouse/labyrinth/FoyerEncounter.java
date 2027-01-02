@@ -78,7 +78,7 @@ public final class FoyerEncounter {
         int auto=own.getInt("FalseAuto");var there=IndianLakeRooms.visitors(p.serverLevel(),b,LabyrinthPlace.MOTION_LIGHT);
         for(int i=0;i<UncannyRooms.FALSE_DOORS.size();i++){
             var rel=UncannyRooms.FALSE_DOORS.get(i);var at=b.offset(rel);var s=p.serverLevel().getBlockState(at);
-            if(dark&&(s.isAir()||s.is(Blocks.SMOOTH_SANDSTONE)||s.is(UncannyRegistry.material("lobby_wall")))&&!LiteraryVignettes.watched(p.serverLevel(),at.getCenter())){
+            if(dark&&(NavigationAids.isClear(s)||s.is(Blocks.SMOOTH_SANDSTONE)||s.is(UncannyRegistry.material("lobby_wall")))&&!LiteraryVignettes.watched(p.serverLevel(),at.getCenter())){
                 for(int y=0;y<2;y++)p.serverLevel().setBlock(at.above(y),UncannyPropBlock.of(UncannyPropBlock.Kind.FALSE_DOOR,Direction.EAST).setValue(UncannyPropBlock.STAGE,y),UncannyRooms.FLAGS);s=p.serverLevel().getBlockState(at);
             }
             if(!s.is(UncannyRegistry.PROP.get())||s.getValue(UncannyPropBlock.KIND)!=UncannyPropBlock.Kind.FALSE_DOOR)continue;

@@ -273,7 +273,7 @@ public final class PolaroidSite {
     }
     /** 0.4.849: a step left in the earth at the near end of each trench. Two blocks deep and sheer on every side, nobody had got out of them again, and the last photograph is taken in one. */
     static void steps(ServerLevel l,BlockPos b){
-        for(int x0:new int[]{TRENCH_A_X0,TRENCH_B_X0})for(int x=x0;x<=x0+1;x++)if(BuildBlocks.state(l,b.offset(x,1,TRENCH_Z1)).isAir())set(l,b,x,1,TRENCH_Z1,Blocks.COARSE_DIRT.defaultBlockState());
+        for(int x0:new int[]{TRENCH_A_X0,TRENCH_B_X0})for(int x=x0;x<=x0+1;x++)if(NavigationAids.isClear(BuildBlocks.state(l,b.offset(x,1,TRENCH_Z1))))set(l,b,x,1,TRENCH_Z1,Blocks.COARSE_DIRT.defaultBlockState());
     }
     /** The near end of the two trenches, where the steps are. */
     static AABB trenches(BlockPos b){return new AABB(b.getX()+TRENCH_A_X0,b.getY()+1,b.getZ()+TRENCH_Z1,b.getX()+TRENCH_B_X1+1,b.getY()+2,b.getZ()+TRENCH_Z1+1);}

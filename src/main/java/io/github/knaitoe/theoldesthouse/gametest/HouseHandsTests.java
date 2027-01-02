@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.HashSet;
@@ -275,5 +276,48 @@ public final class HouseHandsTests {
             for(var line:java.util.List.of(ofChair.get(0),ofTable.get(0)))for(var control:new String[]{"rouch","hand on it","grip","dragged"})
                 h.assertTrue(!line.contains(control),"a line about the piece, not about what to hold: "+line);
         });
+    }
+    /** An arrow somebody draws: from where they stand, on which block, on which side of it. */
+    private record Arrow(double x,double z,BlockPos on,Direction side){}
+    /**
+     * 0.4.854: what readers have left behind is in no piece's way, and what was drawn on a piece is not left in the air where it stood. A string or an arrow on a square's floor, or an arrow on the wall over it, had kept every chair and table out of
+     * that square for good, and an arrow on a seat had kept the chair itself where it was.
+     */
+    @GameTest(template="empty",batch="house_hands_left",timeoutTicks=2400)
+    public static void aPieceGoesOverWhatReadersHaveLeft(GameTestHelper h){
+        var f=fixture(h);var b=f.base(HALL);var r=HALL.room();var chair=b.offset(-6,0,-10);var to=chair.south();var who=new ServerPlayer[2];var wrong=new java.util.ArrayList<String>();
+        h.startSequence().thenExecute(()->f.chunks.hold(f.in,new AABB(b.getX()+r.minX()-3,b.getY()+r.minY()-2,b.getZ()+r.minZ()-3,b.getX()+r.maxX()+4,b.getY()+r.maxY()+3,b.getZ()+8)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{LabyrinthHalls.build(f.in,b,HALL);ground(f,-7,-1,-15,-5,cells(-6,-2,-14,-6));
+                who[0]=reader(h,f,"left_moves",-2.5,-13.5);who[1]=reader(h,f,"left_leaves",-5.5,-6.5);who[1].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));NavigationAids.toggle(who[1]);})
+            .thenExecuteFor(25,()->Leap.keys(who[1],180,who[1].getZ()>b.getZ()-8.6,false))
+            .thenExecute(()->{var p=who[0];var q=who[1];NavigationAids.toggle(q);q.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));
+                h.assertTrue(f.in.getBlockState(to).is(HouseBlocks.TRAIL_LINE.get()),"a string lies on the square the chair is to go to");stand(f,q,-2.5,-6.5);
+                f.in.setBlock(chair,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST),3);pushed(h,f,p,chair,false,"a string on the floor",wrong);
+                drawn(h,f,q,chair,new Arrow(-3.5,-8.5,to.below(),Direction.UP));pushed(h,f,p,chair,false,"an arrow on the floor",wrong);
+                drawn(h,f,q,chair,new Arrow(-3.5,-8.5,to.west().above(),Direction.EAST));pushed(h,f,p,chair,false,"an arrow on the wall over the square",wrong);
+                if(!f.in.getBlockState(to.above()).is(HouseBlocks.CHALK_MARK.get()))wrong.add("the arrow on the wall, which has not moved, is gone");
+                var back=new Arrow(-5.5,-12,chair,Direction.NORTH);var side=new Arrow(-3.5,-9.5,chair,Direction.EAST);
+                drawn(h,f,q,chair,back,side);pushed(h,f,p,chair,false,"arrows on its sides",wrong);
+                drawn(h,f,q,chair,back,side);pushed(h,f,p,chair,true,"arrows on its sides, turned",wrong);
+                drawn(h,f,q,chair,new Arrow(-3.5,-9.5,chair,Direction.UP),new Arrow(-5.5,-7.4,chair,Direction.SOUTH));pushed(h,f,p,chair,false,"arrows on its seat and before it",wrong);
+                h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));}).thenSucceed();
+    }
+    @AfterBatch(batch="house_hands_left") public static void aPieceGoesOverWhatReadersHaveLeftDone(ServerLevel l){close();}
+    /** The chair in its corner again, nothing about it but what this reader draws there now. */
+    private static void drawn(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer q,BlockPos chair,Arrow... arrows){
+        for(var at:BlockPos.betweenClosed(chair.north(),chair.offset(1,1,1)))f.in.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+        f.in.setBlock(chair,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.EAST),3);
+        for(var a:arrows){stand(f,q,a.x,a.z);Hand.on(h,q,a.on,look->true,hit->hit.getDirection()==a.side,"to draw on the "+a.side+" side of "+a.on);h.assertTrue(f.in.getBlockState(a.on.relative(a.side)).is(HouseBlocks.CHALK_MARK.get()),"drawn on the "+a.side+" side of "+a.on);}
+        stand(f,q,-2.5,-6.5);
+    }
+    /** From behind it, crouched: low down it is pushed on south, higher up turned. Whatever is drawn on that side of it is under their hand first. */
+    private static void pushed(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,BlockPos chair,boolean turn,String past,java.util.List<String> wrong){
+        var was=f.in.getBlockState(chair);stand(f,p,-5.5,-11.4);p.setShiftKeyDown(true);
+        Hand.on(h,p,f.in.getBlockState(chair.north()).isAir()?chair:chair.north(),look->true,hit->turn?hit.getLocation().y>chair.getY()+.5:hit.getLocation().y<chair.getY()+.4,"the chair, past "+past);p.setShiftKeyDown(false);
+        var now=f.in.getBlockState(turn?chair:chair.south());
+        if(!(now.getBlock() instanceof HouseholdFurnitureBlock)||turn==now.equals(was))wrong.add("it stays where it is for "+past);
+        else for(var d:Direction.values()){var s=f.in.getBlockState(chair.relative(d));if(s.is(HouseBlocks.CHALK_MARK.get())&&s.getValue(ChalkMarkBlock.FACE)==d)wrong.add(past+": one is left in the air "+d+" of where it stood");}
+        stand(f,p,-2.5,-13.5);
     }
 }

@@ -189,6 +189,27 @@ public final class MarshSupperTests {
     @AfterBatch(batch="marsh_supper_together") public static void togetherDone(net.minecraft.server.level.ServerLevel l){close();}
     private static void close(){if(active!=null){active.close();active=null;}MarshSupper.clearAll();}
 
+    /**
+     * 0.4.854: her keys are taken from whoever comes to another supper with the last one's, and put back by the butcher's block. They were laid there also while a friend had that evening's in hand, and there were two sets.
+     */
+    @GameTest(template="empty",batch="marsh_supper_one_set_0854",timeoutTicks=9000)
+    public static void thereIsOneSetOfHerKeys(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[2];var keys=MarshRegistry.KEYS.get();
+        java.util.function.BooleanSupplier side=()->MarshBlock.is(l.getBlockState(b.offset(MarshSupperSite.KEYS)),MarshBlock.Kind.KEYS);
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the farm is resident"))
+            .thenExecute(()->{for(int i=0;i<2;i++)c[i]=f.player("marsh_keys_"+i,P);}).thenWaitUntil(()->h.assertTrue(MarshSupper.actor(l,b,MarshSupper.IDA)!=null,"the household"))
+            .thenExecute(()->{MarshSupper.advance(l,b,MarshSupper.CHAIR_GONE);f.at(c[1],P,4.5,1,-66.5);use(c[1],b.offset(MarshSupperSite.KEYS));h.assertTrue(holds(c[1],keys)&&!side.getAsBoolean(),"one of them has her keys");
+                LiteraryVignettes.stopped();MarshSupper.clearAll();for(int i=0;i<2;i++)CameBackTests.quits(f,c[i]);f.reload();c[0]=CameBackTests.back(f,c[0]);}).thenIdle(60)
+            .thenWaitUntil(()->h.assertTrue(MarshSupper.actor(l,b,MarshSupper.IDA)!=null,"the next evening's household"))
+            .thenExecute(()->{MarshSupper.advance(l,b,MarshSupper.CHAIR_GONE);f.at(c[0],P,4.5,1,-66.5);use(c[0],b.offset(MarshSupperSite.KEYS));h.assertTrue(holds(c[0],keys)&&!side.getAsBoolean(),"the friend who is back first has this evening's");
+                c[1]=CameBackTests.back(f,c[1]);}).thenIdle(60)
+            .thenExecute(()->{h.assertTrue(!holds(c[1],keys),"the last evening's are taken from whoever comes in with them");
+                h.assertTrue(holds(c[0],keys)&&!side.getAsBoolean(),"and no second set lies on the side");f.leave(c[0]);})
+            .thenWaitUntil(()->h.assertTrue(!holds(c[0],keys)&&side.getAsBoolean(),"with this evening's carried off the farm they are on the side again"))
+            .thenExecute(()->{close();h.succeed();});
+    }
+    @AfterBatch(batch="marsh_supper_one_set_0854") public static void oneSetDone(net.minecraft.server.level.ServerLevel l){close();}
+
     @GameTest(template="empty",batch="marsh_supper_together",timeoutTicks=4000)
     public static void togetherTheKeysGoOnTheTable(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);

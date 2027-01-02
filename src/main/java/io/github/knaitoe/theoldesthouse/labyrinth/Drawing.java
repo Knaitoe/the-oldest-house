@@ -234,8 +234,10 @@ public final class Drawing {
         // 0.4.854: back in the game where the day they stood through is gone, and its account is on the board still and not read. That year is not over for them: the square is empty, and the next one begins once they come down the lane again.
         if(own.getLong("DayId")!=d.id&&LiteraryVignettes.backInTheGame(p)&&own.getBoolean("Ready")&&!own.getBoolean("Read_Ending")){d.cut.add(p.getUUID());CUT_OUT.add(p.getUUID());return;}
         if(own.getLong("DayId")!=d.id){
-            for(var key:List.of("Lemonade","PouredBy","Talked","Met","Called","Drew","Opened","Marked","MarkedName","MarkedCount","InPlaceOf","InPlaceTalked","Stone","StoneFrom","Choice","Late","Ready","Taken_Ending","Read_Ending","Yield_Ending","Whole"))own.remove(key);
+            for(var key:List.of("Lemonade","PouredBy","Talked","Met","Called","Drew","Opened","Marked","MarkedName","MarkedCount","InPlaceOf","InPlaceTalked","Stone","StoneFrom","Choice","Late","Ready","Taken_Ending","Read_Ending","Original_Ending","Yield_Ending","Whole"))own.remove(key);
             own.putLong("DayId",d.id);
+            // A slip drawn in a year that is gone: it opened in this one as if it had been drawn out of this year's box.
+            StoryThings.take(p,s->s.is(DrawingRegistry.SLIP.get()));
         }
         CUT_OUT.remove(p.getUUID());d.cut.remove(p.getUUID());
         if(!d.order.contains(p.getUUID()))d.order.add(p.getUUID());

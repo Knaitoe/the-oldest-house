@@ -1,7 +1,9 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -27,16 +29,22 @@ final class Leftovers {
         var ours=Arrays.asList(known);
         for(var a:RoomActors.all(l,box,kind))if(a.owner().isEmpty()&&!ours.contains(a.getUUID()))a.discard();
     }
-    /** Takes up every block of this kind in as much of the box as is here, but for the cells the story keeps. A section's own list of what is in it says where to look. */
+    /** Takes up every block of this kind in as much of the box as is here, but for the cells the story keeps. */
     static void blocks(ServerLevel l,BoundingBox box,Predicate<BlockState> kind,Predicate<BlockPos> kept){
+        for(var at:where(l,box,kind))if(!kept.test(at))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+    }
+    /** Where blocks of this kind are, in as much of the box as is here. A section's own list of what is in it says where to look. */
+    static List<BlockPos> where(ServerLevel l,BoundingBox box,Predicate<BlockState> kind){
+        var out=new ArrayList<BlockPos>();
         int low=Math.max(box.minY(),l.getMinBuildHeight()),high=Math.min(box.maxY(),l.getMaxBuildHeight()-1);
         for(int cx=box.minX()>>4;cx<=box.maxX()>>4;cx++)for(int cz=box.minZ()>>4;cz<=box.maxZ()>>4;cz++){
             if(!Chunks.chunk(l,cx,cz))continue;var chunk=l.getChunk(cx,cz);
             for(int cy=low>>4;cy<=high>>4;cy++){
                 var section=chunk.getSection(l.getSectionIndexFromSectionY(cy));if(section.hasOnlyAir()||!section.maybeHas(kind))continue;
                 for(var at:BlockPos.betweenClosed(Math.max(box.minX(),cx<<4),Math.max(low,cy<<4),Math.max(box.minZ(),cz<<4),Math.min(box.maxX(),(cx<<4)+15),Math.min(high,(cy<<4)+15),Math.min(box.maxZ(),(cz<<4)+15)))
-                    if(kind.test(section.getBlockState(at.getX()&15,at.getY()&15,at.getZ()&15))&&!kept.test(at))l.setBlock(at.immutable(),Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+                    if(kind.test(section.getBlockState(at.getX()&15,at.getY()&15,at.getZ()&15)))out.add(at.immutable());
             }
         }
+        return out;
     }
 }

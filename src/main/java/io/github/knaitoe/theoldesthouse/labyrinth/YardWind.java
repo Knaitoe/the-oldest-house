@@ -168,7 +168,7 @@ public final class YardWind {
         if(e!=null)e.discard();s.remove("Flight");
         l.playSound(null,b.offset(FENCE_X,1,LOOSE.getZ()),SoundEvents.ANVIL_LAND,SoundSource.BLOCKS,.8F,.6F);
         l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.OAK_FENCE.defaultBlockState()),b.getX()+FENCE_X+.5,b.getY()+1.5,b.getZ()+LOOSE.getZ()+.5,16,.2,.3,.3,.1);
-        var landed=b.offset(LANDED);if(l.getBlockState(landed).isAir()||l.getBlockState(landed).is(Blocks.SHORT_GRASS))l.setBlock(landed,YardBlock.of(YardBlock.Kind.ROOF_SHEET,Direction.EAST,2),Block.UPDATE_CLIENTS);
+        var landed=b.offset(LANDED);if(NavigationAids.isClear(l.getBlockState(landed))||l.getBlockState(landed).is(Blocks.SHORT_GRASS))l.setBlock(landed,YardBlock.of(YardBlock.Kind.ROOF_SHEET,Direction.EAST,2),Block.UPDATE_CLIENTS);
     }
     /** As it was: the lean-to whole, the sheet back on its roof, the gusts counted again from none. */
     public static void reset(ServerLevel l,BlockPos b,CompoundTag s){

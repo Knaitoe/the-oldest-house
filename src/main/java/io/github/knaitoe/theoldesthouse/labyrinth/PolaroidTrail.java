@@ -319,7 +319,7 @@ public final class PolaroidTrail {
     static void place(ServerLevel l,BlockPos b,Shot s){
         var at=b.offset(s.drop());
         if(l.getBlockState(at).isAir()||l.getBlockState(at).canBeReplaced())l.setBlock(at,PolaroidBlock.of(PolaroidBlock.Kind.PHOTO,Direction.NORTH,1),F);
-        var up=at.above(2);if(l.getBlockState(up).isAir()&&l.getBlockState(at.above()).isAir())l.setBlock(up,PolaroidBlock.of(PolaroidBlock.Kind.BALLOON,Direction.NORTH,0),F);
+        var up=at.above(2);if(NavigationAids.isClear(l.getBlockState(up))&&NavigationAids.isClear(l.getBlockState(at.above())))l.setBlock(up,PolaroidBlock.of(PolaroidBlock.Kind.BALLOON,Direction.NORTH,0),F);
     }
     /** Someone stood where the photograph was taken and looked back at the camera. */
     static void aligned(ServerPlayer p,ServerPlayer who,BlockPos b,CompoundTag own,CompoundTag t,Shot s){

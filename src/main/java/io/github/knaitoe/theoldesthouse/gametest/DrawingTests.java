@@ -196,7 +196,31 @@ public final class DrawingTests {
             .thenExecute(()->f.arrive(c[0],P)).thenIdle(20)
             .thenExecute(()->{var own=f.own(c[0],P);h.assertTrue(Drawing.stage(b)==Drawing.MORNING&&!own.getBoolean("Ready")&&!Drawing.cutOut(c[0].getUUID()),"down the lane again it is the next year's morning: "+own);close();h.succeed();});
     }
+    /**
+     * 0.4.854: each whole day pins that year's account on the board in place of the last one (docs/THE_DRAWING_0_4_407.md). From the second year on, the paper that opened was the first year's still.
+     */
+    @GameTest(template="empty",batch="the_drawing_years_0854",timeoutTicks=12000)
+    public static void eachYearsAccountIsItsOwn(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[1];
+        // The paper that the board opens, read to its last page.
+        java.util.function.Supplier<String> paper=()->{
+            f.click(c[0],P,DrawingSite.ACCOUNT);h.assertTrue(c[0].containerMenu instanceof LiteraryVignettes.Pages,"the account opens off the board");var menu=(LiteraryVignettes.Pages)c[0].containerMenu;
+            var pages=menu.original().get(DataComponents.WRITTEN_BOOK_CONTENT).pages();menu.clickMenuButton(c[0],100+pages.size()-1);c[0].closeContainer();return String.join(" ",pages.stream().map(pg->pg.raw().getString()).toList());};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the square is resident"))
+            .thenExecute(()->{c[0]=f.player("drawing_years",P);stand(f,c[0],-6.5);})
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.MORNING&&Drawing.year(b)==1,"the first year")).thenExecute(()->Drawing.skip(b,Drawing.MORNING_LENGTH+400))
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.CHOICE,"each for themselves")).thenExecute(()->Drawing.skip(b,Drawing.STAND_LIMIT))
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.OVER&&f.own(c[0],P).getBoolean("Ready"),"the first account"))
+            .thenExecute(()->{f.source(c[0],P);var read=paper.get();h.assertTrue(read.equals(account(f,c[0]))&&f.own(c[0],P).getBoolean("Completed"),"the first year's: "+read);f.leave(c[0]);})
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)<0,"set back"))
+            .thenExecute(()->{f.arrive(c[0],P);stand(f,c[0],-6.5);})
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.MORNING&&Drawing.year(b)==2,"the second year")).thenExecute(()->Drawing.skip(b,Drawing.MORNING_LENGTH+400))
+            .thenWaitUntil(()->h.assertTrue(Drawing.stage(b)==Drawing.CHOICE,"each for themselves")).thenExecute(()->f.at(c[0],P,.5,0,-6.5))
+            .thenWaitUntil(()->h.assertTrue(f.own(c[0],P).getBoolean("Ready")&&Drawing.cutOut(c[0].getUUID()),"they walk away: the second account")).thenIdle(40)
+            .thenExecute(()->{var read=paper.get();var own=account(f,c[0]);h.assertTrue(own.contains("twice now")&&read.equals(own),"the board's paper is the second year's: "+read);close();h.succeed();});
+    }
     private static void close(){if(active!=null){active.close();active=null;}Drawing.clearAll();}
+    @AfterBatch(batch="the_drawing_years_0854") public static void yearsDone(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="the_drawing") public static void done(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="the_drawing_two") public static void twoDone(net.minecraft.server.level.ServerLevel l){close();}
     @AfterBatch(batch="the_drawing_again") public static void againDone(net.minecraft.server.level.ServerLevel l){close();}

@@ -605,7 +605,7 @@ public final class SphinxDream {
     static void reset(ServerPlayer p,CompoundTag r){
         var b=siteOf(p.server,p.getUUID());var l=p.server.getLevel(HouseDimensions.OUTSIDE);if(b==null||l==null)return;
         for(var at:List.of(b,b.above())){var s=l.getBlockState(at);if(s.getBlock() instanceof DoorBlock)set(l,at,s.setValue(DoorBlock.OPEN,false));}
-        if(l.getBlockState(b.north()).isAir()||SphinxBlock.is(l.getBlockState(b.north()),SphinxBlock.Kind.DRIFT))set(l,b.north(),SphinxBlock.of(SphinxBlock.Kind.DRIFT,Direction.NORTH,1));
+        if(NavigationAids.isClear(l.getBlockState(b.north()))||SphinxBlock.is(l.getBlockState(b.north()),SphinxBlock.Kind.DRIFT))set(l,b.north(),SphinxBlock.of(SphinxBlock.Kind.DRIFT,Direction.NORTH,1));
     }
     /** Nobody is hurt in a dream, and the dream's house is not taken apart. */
     @SubscribeEvent public static void hurt(LivingIncomingDamageEvent e){if(e.getEntity() instanceof ServerPlayer p&&(dreaming(p)||inSite(p)))e.setCanceled(true);}

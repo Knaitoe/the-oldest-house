@@ -157,4 +157,23 @@ public final class DeerRoadTests {
             .thenSucceed();
     }
     @AfterBatch(batch="deer_road_triangle") public static void triangleDone(ServerLevel l){close();}
+
+    /** 0.4.854: a triangle kept from another night on the road could be set out behind the next car, with that one's own in its trunk still. It is gone once they are on the road again; whoever only loses the connection keeps theirs. */
+    @GameTest(template="empty",batch="deer_road_old_triangle_0854",timeoutTicks=6000)
+    public static void aTriangleKeptFromAnotherNightIsNoneOfThisOnes(GameTestHelper h){
+        var f=fixture(h);var l=f.level(P);f.build(P);ServerPlayer[] c=new ServerPlayer[1];
+        java.util.function.BooleanSupplier has=()->c[0].getInventory().contains(s->s.is(DeerRoadRegistry.TRIANGLE.get()));
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
+            .thenExecute(()->{c[0]=f.player("deer_old_triangle",P);tunnelDone(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(scene(f).car==DeerRoadScene.STOPPED,"the car stops"))
+            .thenExecute(()->{c[0].stopRiding();LiteraryVignettes.give(c[0],new ItemStack(DeerRoadRegistry.TRIANGLE.get()));scene(f).triangleTaken=true;h.assertTrue(has.getAsBoolean(),"the triangle out of the trunk");
+                f.at(c[0],P,DeerRoadSite.SHOULDER+.5,0,scene(f).carZ+8);CameBackTests.quits(f,c[0]);c[0]=CameBackTests.back(f,c[0]);}).thenIdle(60)
+            .thenExecute(()->{h.assertTrue(scene(f).car==DeerRoadScene.STOPPED&&scene(f).triangleTaken&&has.getAsBoolean(),"back on the same road they have it: car "+scene(f).car+", taken "+scene(f).triangleTaken+", in the pack "+has.getAsBoolean());f.leave(c[0]);})
+            .thenWaitUntil(()->h.assertTrue(scene(f).car==DeerRoadScene.FRESH&&!scene(f).triangleTaken,"nobody on the road: it is set back"))
+            .thenExecute(()->f.arrive(c[0],P))
+            .thenWaitUntil(()->h.assertTrue(scene(f).car!=DeerRoadScene.FRESH,"at the wheel once more"))
+            .thenExecute(()->{h.assertTrue(!scene(f).triangleTaken&&!has.getAsBoolean(),"this car's triangle is in its trunk, and the last one's is in nobody's pack");close();h.succeed();});
+    }
+    @AfterBatch(batch="deer_road_old_triangle_0854") public static void oldTriangleDone(ServerLevel l){close();}
 }

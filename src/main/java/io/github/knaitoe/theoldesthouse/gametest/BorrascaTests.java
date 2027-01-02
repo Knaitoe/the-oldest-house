@@ -2648,4 +2648,24 @@ public final class BorrascaTests {
               h.assertTrue(pages.length==2&&down.length==2&&pages[0].equals(down[0])&&pages[1].equals(down[1]),"the two boards differ in that one notice and nothing else");
           }).thenSucceed();
     }
+    /**
+     * 0.4.854: what the machine gives back lies at the end of the belt whatever a reader has left there. With their string over the apron nothing of her had ever come to lie on it: no hair, no band, and nobody read whose it was. A pile that is missing from before is laid while its reader is there.
+     */
+    @GameTest(template="empty",batch="borrasca_pile_left",timeoutTicks=5000)
+    public static void whatIsLeftOfHerLiesOnAReadersString(GameTestHelper h){
+        var f=new Fixture(h);var p=f.player("pile_strings");var string=io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get();var pile=List.of(BorrascaFeeding.PILE_HAIR,BorrascaFeeding.PILE_REMAINS,BorrascaFeeding.PILE_BAND);
+        java.util.function.Function<BlockPos,BlockPos> at=rel->BorrascaRooms.at(f.base(p),rel);java.util.function.Supplier<String> lies=()->pile.stream().map(rel->f.out.getBlockState(at.apply(rel)).toString()).toList().toString();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.loaded(),"native sections loaded")).thenExecute(()->{f.enter(p);f.stage(p,4);}).thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("CastRecalled")&&f.own(p).getBoolean("FeedPlaced"),"the last night"))
+        .thenExecute(()->{f.at(p,-3,12,-201);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));NavigationAids.toggle(p);})
+        .thenExecuteFor(45,()->{var way=at.apply(new BlockPos(3,12,-201)).getCenter().subtract(p.position());Leap.keys(p,(float)Math.toDegrees(Math.atan2(-way.x,way.z)),way.horizontalDistanceSqr()>.2,false);})
+        .thenExecute(()->{NavigationAids.toggle(p);for(var rel:pile)h.assertTrue(f.out.getBlockState(at.apply(rel)).is(string),"their string lies over the end of the belt at "+rel+": "+lies.get()+", and they are at "+f.rel(p,p));
+            f.at(p,-10,12,-176);f.refresh(p);var own=f.own(p);own.putInt("Feed",BorrascaFeeding.RIDE);own.putInt("FeedTicks",0);own.putDouble("FeedZ",BorrascaFeeding.SLOT_Z+.05);f.save(p,own);})
+        .thenWaitUntil(()->h.assertTrue(f.own(p).getBoolean("FeedPiled"),"what came out has reached the end of the belt"))
+        .thenExecute(()->{for(var rel:pile)h.assertTrue(f.out.getBlockState(at.apply(rel)).getBlock() instanceof BorrascaShopBlock,"hair, pulp and her band lie there over the string: "+lies.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);f.at(p,3,12,-201);Hand.on(h,p,at.apply(BorrascaFeeding.PILE_BAND),"the band on the pile");
+            h.assertTrue(f.own(p).getBoolean("BandRead")&&BorrascaTexts.account(f.own(p)).contains("141-A"),"the band off her wrist is read, and the account has it: "+BorrascaTexts.account(f.own(p)));
+            for(var rel:pile){f.out.setBlock(at.apply(rel),Blocks.AIR.defaultBlockState(),3);h.assertTrue(NavigationAids.placeLine(f.out,at.apply(rel)),"a hill from before, where only the string lies");}})
+        .thenIdle(110).thenExecute(()->{for(var rel:pile)h.assertTrue(f.out.getBlockState(at.apply(rel)).getBlock() instanceof BorrascaShopBlock,"with its reader there the pile is laid: "+lies.get());}).thenSucceed();
+    }
+    @AfterBatch(batch="borrasca_pile_left") public static void whatIsLeftOfHerLiesOnAReadersStringDone(ServerLevel l){cleanup();}
 }

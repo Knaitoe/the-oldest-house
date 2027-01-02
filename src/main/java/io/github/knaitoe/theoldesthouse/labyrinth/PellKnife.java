@@ -308,7 +308,7 @@ public final class PellKnife {
     /** The light over the sink, on or off. */
     static void light(ServerLevel l,BlockPos b,boolean on){
         var at=b.offset(LIGHT);var s=l.getBlockState(at);
-        if(on&&s.isAir())l.setBlock(at,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,BRIGHT),3);
+        if(on&&NavigationAids.isClear(s))l.setBlock(at,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,BRIGHT),3);
         else if(!on&&s.is(Blocks.LIGHT))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
     }
     /** For tests: whether the light over the sink is on. */

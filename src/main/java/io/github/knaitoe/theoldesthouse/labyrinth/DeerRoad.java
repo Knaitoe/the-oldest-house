@@ -80,6 +80,8 @@ public final class DeerRoad {
             if(!onRoad(p)||LabyrinthDoors.isBusy(p))continue;
             ARRIVING.remove(id);prune(s,l);
             if(s.car!=DeerRoadScene.FRESH&&s.party.isEmpty()&&readers(s).stream().allMatch(r->r==p))reset(s,l);
+            // 0.4.854: with this car's triangle in its trunk still, one in somebody's pack is from another night.
+            if(!s.triangleTaken)StoryThings.take(p,k->k.is(DeerRoadRegistry.TRIANGLE.get()));
             s.party.add(id);s.partySeen.put(id,l.getGameTime());
             if(s.car==DeerRoadScene.FRESH&&seat(s,s.driverSeat)==null){if(board(s,l,p,0)){s.car=DeerRoadScene.DRIVE;s.speed=DRIVE_SPEED;s.carClock=0;own(p).putBoolean("DeerDriver",true);var o=own(p);o.putBoolean("DeerDriver",true);save(p,o);}}
             else if(s.car==DeerRoadScene.DRIVE&&seat(s,s.passengerSeat)==null)board(s,l,p,1);
@@ -198,7 +200,7 @@ public final class DeerRoad {
             double t=Math.min(1,(now-s.doeAt)/14.0);s.doeX+=(s.doeRestX-s.doeX)*.25;s.doeZ+=(s.doeRestZ-s.doeZ)*.25;s.doeY=Math.sin(Math.PI*t)*1.4;s.doeYaw+=31;
             if(t>=1){s.doe=DeerRoadScene.DOE_LYING;s.doeX=s.doeRestX;s.doeZ=s.doeRestZ;s.doeY=0;s.doeYaw=(float)Math.toDegrees(Math.atan2(-(s.carX-s.doeX),s.carZ-s.doeZ))+90;
                 sound(s,at(s,s.doeX,.3,s.doeZ),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,.5F,.5F);
-                var at=s.base().offset(BlockPos.containing(s.doeX,0,s.doeZ));for(var c:new BlockPos[]{at,at.relative(Direction.fromYRot(s.doeYaw+90))})if(l.getBlockState(c).isAir())l.setBlock(c,DeerRoadBlock.of(DeerRoadBlock.Kind.CARCASS,Direction.NORTH),F);}
+                var at=s.base().offset(BlockPos.containing(s.doeX,0,s.doeZ));for(var c:new BlockPos[]{at,at.relative(Direction.fromYRot(s.doeYaw+90))})if(NavigationAids.isClear(l.getBlockState(c)))l.setBlock(c,DeerRoadBlock.of(DeerRoadBlock.Kind.CARCASS,Direction.NORTH),F);}
         }
     }
 

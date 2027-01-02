@@ -161,8 +161,10 @@ public final class DeliveryPassage {
     public static void reset(ServerLevel l,BlockPos b){
         for(var it=ROLLS.values().iterator();it.hasNext();){var r=it.next();if(r.level()==l){r.seen().forEach(Entity::discard);it.remove();}}
         for(var e:l.getEntities((Entity)null,new AABB(b).inflate(48),e->e.getTags().contains(ROLL_TAG)))e.discard();
+        var left=cages(l,b);left.removeAll(startCells());
         for(var c:trackCells())for(int y=0;y<=1;y++)if(DeliveryCageBlock.is(l.getBlockState(c.at(b,y))))HallwayVariants.set(l,b,c.x(),y,c.z(),HallwayVariants.air());
         for(var cage:START_CAGES)place(l,b,cage.cell(),cage.picture());
+        for(var c:left)for(int y=0;y<=1;y++)NavigationAids.wipe(l,c.at(b,y));
     }
     static List<Cell> trackCells(){
         var out=new ArrayList<Cell>();
@@ -202,6 +204,8 @@ public final class DeliveryPassage {
         var rolling=ROLLS.remove(lower);if(rolling!=null)rolling.seen().forEach(Entity::discard);
         for(int y=0;y<=1;y++)HallwayVariants.set(l,b,cell.x(),y,cell.z(),HallwayVariants.air());
         place(l,b,target,picture,true);
+        // 0.4.854: what had been drawn on it goes with it. An arrow left in the air there lay between every hand but one and the cage.
+        for(int y=0;y<=1;y++)NavigationAids.wipe(l,cell.at(b,y));
         startRoll(l,lower,target.at(b,0),picture);
         l.playSound(null,target.at(b,0),SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.8F,.55F+l.random.nextFloat()*.1F);
         l.playSound(null,target.at(b,0),SoundEvents.MINECART_RIDING,SoundSource.BLOCKS,.25F,1.4F);

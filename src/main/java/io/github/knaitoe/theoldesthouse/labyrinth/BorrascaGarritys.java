@@ -119,7 +119,7 @@ public final class BorrascaGarritys {
         if(lying(own)){
             // The envelope is yellow only if it has lain there since the childhood visit.
             var want=BorrascaHomeBlock.of(BorrascaHomeBlock.Kind.LETTER,Direction.WEST,stage==1&&own.getInt("MailFirstVisit")==2?1:0);
-            if(!there.equals(want)&&(lies||there.isAir()))l.setBlock(porch,want,3);
+            if(!there.equals(want)&&(lies||NavigationAids.isClear(there)))l.setBlock(porch,want,3);
         }else if(lies)l.setBlock(porch,Blocks.AIR.defaultBlockState(),3);
     }
     private static void year(ServerLevel l,BlockPos at,int stage){

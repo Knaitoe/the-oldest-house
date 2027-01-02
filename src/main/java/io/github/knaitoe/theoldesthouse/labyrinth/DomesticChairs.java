@@ -168,6 +168,7 @@ public final class DomesticChairs {
             int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
             if(!l.setBlock(to,s,flags))continue;
             if(!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return null;}
+            NavigationAids.wipe(l,at);
             io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
             boolean heavy=heavy(s);
             l.playSound(null,to,SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,heavy?.95F:.48F,heavy?.52F:.75F);
@@ -196,7 +197,7 @@ public final class DomesticChairs {
             // Never swung into a reader standing against it.
             if(Occupancy.traps(l,foot,turned)||Occupancy.traps(l,foot.above(),turnedTop))continue;
             int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-            l.setBlock(foot,turned,flags);l.setBlock(foot.above(),turnedTop,flags);
+            l.setBlock(foot,turned,flags);l.setBlock(foot.above(),turnedTop,flags);NavigationAids.wipe(l,foot);NavigationAids.wipe(l,foot.above());
             // Turned where it stands, it is quiet, as every turn is: nobody in the halls hears it.
             l.playSound(null,foot,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.9F,.5F);
             return;
@@ -224,10 +225,10 @@ public final class DomesticChairs {
         return !l.getEntitiesOfClass(LivingEntity.class,new AABB(at).expandTowards(0,.01,0),e->e!=except&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty();
     }
     private static boolean open(ServerLevel l,BlockPos at){return Chunks.column(l,at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
-    /** A cell a piece may stand under or be moved under: air, or a hall's coats on the wall, which nothing walks into. */
+    /** A cell a piece may stand under or be moved under: air, or a hall's coats on the wall, which nothing walks into. 0.4.854: or a string or a mark, here and where it is moved to (clear); what was drawn on the piece itself goes as it does. */
     private static boolean headroom(ServerLevel l,BlockPos at){
         var k=HallFurnitureBlock.kind(l.getBlockState(at));
-        return l.isEmptyBlock(at)||k!=null&&k.coats();
+        return NavigationAids.isClear(l.getBlockState(at))||k!=null&&k.coats();
     }
     /** The first hand on a chair, and the first on a table: the reader is told what the piece is like, once each, for good. One told of a chair in a home before 0.4.824 is not told again. */
     private static void first(ServerPlayer p,boolean table){
@@ -281,6 +282,7 @@ public final class DomesticChairs {
             l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return null;
         }
         if(!turn)HouseCarry.scrape(p,to,heavy(s));
+        NavigationAids.wipe(l,at);
         io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
         l.playSound(null,at,turn?SoundEvents.WOOD_HIT:SoundEvents.WOOD_STEP,SoundSource.BLOCKS,table?1F:.75F,table ? .5F : .6F);
         if(!turn)l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.5F,.65F);
@@ -304,7 +306,7 @@ public final class DomesticChairs {
         return table(s)||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR");
     }
     private static boolean clear(ServerLevel l,BlockPos at){
-        return Chunks.column(l,at)&&l.isEmptyBlock(at)&&headroom(l,at.above())
+        return Chunks.column(l,at)&&NavigationAids.isClear(l.getBlockState(at))&&headroom(l,at.above())
             &&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP);
     }
     /** Removing a walkable square must leave all its neighbors connected. The old chair square becomes walkable. Stay within

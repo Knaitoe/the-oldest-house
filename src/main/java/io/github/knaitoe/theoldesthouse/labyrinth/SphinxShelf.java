@@ -142,7 +142,7 @@ public final class SphinxShelf {
     private static void rehang(ServerLevel l,BlockPos b,BlockPos from,BlockPos to){
         var old=b.offset(from);var at=b.offset(to);
         if(!Chunks.here(l,old)||!l.getBlockState(old).is(Blocks.SOUL_LANTERN)||PlacedLights.setter(l.getServer(),old)!=null||!Chunks.here(l,at)||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at)).isEmpty())return;
-        set(l,b,from,Blocks.AIR.defaultBlockState());var there=l.getBlockState(at);if(there.isAir()||there.is(mat("rock").getBlock()))set(l,b,to,lantern());
+        set(l,b,from,Blocks.AIR.defaultBlockState());var there=l.getBlockState(at);if(NavigationAids.isClear(there)||there.is(mat("rock").getBlock()))set(l,b,to,lantern());
     }
     /** The way into the passage behind shelf i. */
     private static void behind(ServerLevel l,BlockPos b,int i){box(l,b,SHELVES[i],0,WALL_Z,SHELVES[i],1,WALL_Z,Blocks.AIR.defaultBlockState());}
@@ -316,9 +316,9 @@ public final class SphinxShelf {
     static void paw(ServerLevel l,BlockPos b,int i,boolean on){
         int gx=gapX(i);
         for(int dx=-1;dx<=1;dx++){var at=new BlockPos(gx+dx,1,SHELF_Z1);var st=l.getBlockState(b.offset(at));
-            if(on&&st.isAir())set(l,b,at,SphinxBlock.of(FINGERS,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,FINGERS))set(l,b,at,Blocks.AIR.defaultBlockState());}
+            if(on&&NavigationAids.isClear(st))set(l,b,at,SphinxBlock.of(FINGERS,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,FINGERS))set(l,b,at,Blocks.AIR.defaultBlockState());}
         for(int y=2;y<=TOP-2;y++){var at=new BlockPos(gx,y,SHELF_Z1);var st=l.getBlockState(b.offset(at));
-            if(on&&st.isAir())set(l,b,at,SphinxBlock.of(SphinxBlock.Kind.REACH,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,SphinxBlock.Kind.REACH))set(l,b,at,Blocks.AIR.defaultBlockState());}
+            if(on&&NavigationAids.isClear(st))set(l,b,at,SphinxBlock.of(SphinxBlock.Kind.REACH,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,SphinxBlock.Kind.REACH))set(l,b,at,Blocks.AIR.defaultBlockState());}
     }
     /** Under where a slid shelf stood, her back: fur that rises and falls. */
     static void back(ServerLevel l,BlockPos b,int i,boolean on){
@@ -338,7 +338,7 @@ public final class SphinxShelf {
             if(p!=null&&here(p))l.playSound(null,p.getX(),p.getY()+8,p.getZ()-5,PuzzleRegistry.SPHINX_VOICE.get(),SoundSource.HOSTILE,.7F,.85F);}
         // 0.4.841: in a House from before, the passage behind the shelf that holds still stands open from the first and gives the answer
         // away. It is rock again before anybody has come as far as the ledge.
-        if(!r.getBoolean("Lowered")&&!r.getBoolean("Solved")&&l.getBlockState(b.offset(SHELVES[live],0,WALL_Z)).isAir()&&readers.stream().noneMatch(p->lz(p,b)<EDGE_Z))
+        if(!r.getBoolean("Lowered")&&!r.getBoolean("Solved")&&NavigationAids.isClear(l.getBlockState(b.offset(SHELVES[live],0,WALL_Z)))&&readers.stream().noneMatch(p->lz(p,b)<EDGE_Z))
             box(l,b,SHELVES[live],0,WALL_Z,SHELVES[live],1,WALL_Z,mat("rock"));
         // Her breath, while anyone is on the ledge or out over the gap.
         boolean present=false;for(var p:readers)if(onLedge(p,b)||lz(p,b)<EDGE_Z)present=true;

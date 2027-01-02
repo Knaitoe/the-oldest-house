@@ -1030,4 +1030,18 @@ public final class KingTests {
         var c=book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);if(c==null)return "";
         var out=new StringBuilder();for(var page:c.pages())out.append(page.raw().getString()).append(' ');return out.toString();
     }
+    /** 0.4.854: a jump over a string leaves a reader what the land there makes of them, as a jump over bare ground does. In the air over it they had been their whole selves, and no line, for as long as the string was under them. */
+    @GameTest(template="empty",batch="king_left",timeoutTicks=2400)
+    public static void aJumpOverAStringMakesNoMoreOfThem(GameTestHelper h){
+        var f=place(h);var p=f.player("king_strings",P);var l=f.level(P);var b=f.base(P);KingSleep.forget(b);var bare=new HashSet<Integer>();var over=new HashSet<Integer>();int z=KingSite.rankNear(1)-4;
+        h.startSequence().thenIdle(5).thenExecute(()->{KingBreath.set(l,b,KingBreath.IN+4);p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));
+            p.teleportTo(l,b.getX()-4.5,b.getY(),b.getZ()+z+.5,0,0);p.setDeltaMovement(Vec3.ZERO);})
+        .thenWaitUntil(()->{Leap.keys(p,180,false,false);h.assertTrue(p.onGround()&&KingBreath.of(p)==KingBreath.LINE,"on ruled land they are a line: "+KingBreath.of(p));})
+        .thenExecuteFor(30,()->{Leap.keys(p,180,false,true);bare.add(KingBreath.of(p));})
+        .thenWaitUntil(()->{Leap.keys(p,180,false,false);h.assertTrue(p.onGround(),"down again");}).thenExecute(()->NavigationAids.toggle(p))
+        .thenWaitUntil(()->{Leap.keys(p,180,false,false);h.assertTrue(l.getBlockState(p.blockPosition()).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get()),"their string lies where they stand");})
+        .thenExecuteFor(60,()->{Leap.keys(p,180,false,true);over.add(KingBreath.of(p));})
+        .thenExecute(()->{h.assertTrue(bare.equals(Set.of(KingBreath.LINE)),"jumping on bare land they stay a line: "+bare);h.assertTrue(over.equals(bare),"and jumping over their string: "+over);}).thenSucceed();
+    }
+    @net.minecraft.gametest.framework.AfterBatch(batch="king_left") public static void aJumpOverAStringMakesNoMoreOfThemDone(ServerLevel l){done();}
 }

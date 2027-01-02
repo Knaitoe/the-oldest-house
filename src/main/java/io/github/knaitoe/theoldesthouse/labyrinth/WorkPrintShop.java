@@ -69,7 +69,7 @@ public final class WorkPrintShop {
     /** 0.4.830: the suit, the camera and the flatbed's screen reach into the cells over them. In a shop built before, those are empty. */
     static void standUp(ServerLevel l,BlockPos b){
         for(var at:List.of(b.offset(MANNEQUIN),b.offset(TRIPOD),b.offset(FLATBED))){var s=l.getBlockState(at);var kind=WorkPrintBlock.kind(s);
-            if((kind==WorkPrintBlock.Kind.MANNEQUIN||kind==WorkPrintBlock.Kind.TRIPOD||kind==WorkPrintBlock.Kind.FLATBED)&&l.getBlockState(at.above()).isAir())l.setBlock(at.above(),WorkPrintBlock.over(s),F);}
+            if((kind==WorkPrintBlock.Kind.MANNEQUIN||kind==WorkPrintBlock.Kind.TRIPOD||kind==WorkPrintBlock.Kind.FLATBED)&&NavigationAids.isClear(l.getBlockState(at.above())))l.setBlock(at.above(),WorkPrintBlock.over(s),F);}
     }
     /** A room: walls one block thick round x0..x1, z0..z1 (interior), floor at -1 and ceiling at h. */
     private static void room(ServerLevel l,BlockPos b,int x0,int x1,int z0,int z1,int h,BlockState wall,BlockState floor,BlockState ceiling){

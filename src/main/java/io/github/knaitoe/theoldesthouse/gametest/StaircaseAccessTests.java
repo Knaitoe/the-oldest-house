@@ -729,4 +729,18 @@ public final class StaircaseAccessTests {
             words.forEach(Entity::discard);
         });
     }
+    /** 0.4.854: the stair's loose leaves and its camp fires are laid over a string and an arrow as well. Nobody else can take either away, and whoever's leaf was not laid had nothing to burn at that camp, and the dark kept them above it. */
+    @GameTest(template="empty",batch="staircase_left",timeoutTicks=2400)
+    public static void leavesAndFiresAreLaidOverWhatReadersHaveLeft(GameTestHelper h){
+        var f=new Fixture(h,519000);ACTIVE.add(f);var leaves=StaircaseLeaves.positions(f.origin);var fires=StaircaseFire.braziers(f.origin);for(var at:leaves)f.chunks.hold(f.level,new AABB(at).inflate(2));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the stair is resident")).thenExecute(()->{
+            f.start();for(var at:leaves){f.put(f.level,at.below(),Blocks.STONE.defaultBlockState());f.put(f.level,at,Blocks.AIR.defaultBlockState());}
+            h.assertTrue(NavigationAids.placeLine(f.level,leaves.get(0))&&NavigationAids.placeChalk(f.level,leaves.get(1),Direction.UP,Direction.EAST)&&NavigationAids.placeLine(f.level,fires.get(0)),"a string and an arrow where two of the leaves are laid, and a string where a fire is");
+            StaircaseFire.dress(f.level,f.origin);
+        }).thenExecuteFor(41,()->StaircaseLeaves.dress(f.level,f.origin)).thenExecute(()->{
+            for(int k=0;k<leaves.size();k++)h.assertTrue(f.level.getBlockState(leaves.get(k)).is(HouseBlocks.NOTE_SURFACE.get()),"leaf "+k+" is not laid: "+f.level.getBlockState(leaves.get(k)));
+            for(int k=0;k<fires.size();k++)h.assertTrue(f.level.getBlockState(fires.get(k)).is(Blocks.CAMPFIRE),"camp "+k+" has no fire: "+f.level.getBlockState(fires.get(k)));
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="staircase_left") public static void leavesAndFiresAreLaidOverWhatReadersHaveLeftDone(ServerLevel l){cleanup(l);}
 }

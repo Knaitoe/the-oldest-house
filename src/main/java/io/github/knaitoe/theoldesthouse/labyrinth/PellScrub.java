@@ -110,7 +110,8 @@ public final class PellScrub {
         var eye=p.getEyePosition();var to=eye.add(p.getViewVector(1).scale(REACH));
         var hit=p.level().clip(new ClipContext(eye,to,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));
         if(hit.getType()!=HitResult.Type.BLOCK)return null;
-        var at=hit.getBlockPos();
+        // 0.4.854: a string or a mark on the line keeps nobody's brush off it: the paint under it is what they are on.
+        var at=NavigationAids.meant(p.level(),hit.getBlockPos());
         return PellLine.is(p.level().getBlockState(at))&&PellSite.onLine(at.subtract(b))?at:null;
     }
     /**

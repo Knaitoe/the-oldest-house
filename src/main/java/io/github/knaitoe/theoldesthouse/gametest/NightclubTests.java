@@ -106,4 +106,16 @@ public final class NightclubTests {
             h.assertTrue(f.level.getEntitiesOfClass(NightclubActor.class,Nightclub.bounds(f.base)).stream().allMatch(a->a.despair()==0),"restarting actual music restores the same original dancers' passive or gleeful state within a few seconds");
         }).thenSucceed();
     }
+    /** 0.4.854: a glass goes back on the bar where somebody has drawn an arrow on it. Whoever had drunk it stood there with the glass in their hand. */
+    @GameTest(template="empty",batch="nightclub_drawn",timeoutTicks=2400)
+    public static void aGlassGoesBackOnABarSomebodyHasDrawnOn(GameTestHelper h){
+        var f=new Fixture(h);var p=f.player("club_returns");var q=f.player("club_draws");var glass=new BlockPos(14,1,-16);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            f.at(p,12,-16);f.at(q,12,-17);h.assertTrue(f.click(p,glass,Direction.WEST).consumesAction()&&f.level.getBlockState(f.base.offset(glass)).isAir(),"they take the glass from the bar");
+            q.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));f.click(q,glass.below(),Direction.UP);h.assertTrue(f.level.getBlockState(f.base.offset(glass)).is(HouseBlocks.CHALK_MARK.get()),"somebody draws an arrow where it stood");
+            f.click(p,glass,Direction.UP);var s=f.level.getBlockState(f.base.offset(glass));
+            h.assertTrue(s.is(NightclubRegistry.BLOCK.get())&&s.getValue(NightclubBlock.KIND)==NightclubBlock.Kind.GLASS&&p.getMainHandItem().isEmpty(),"it stands on the bar again: "+s+", and in their hand is "+p.getMainHandItem());
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="nightclub_drawn") public static void aGlassGoesBackOnABarSomebodyHasDrawnOnDone(ServerLevel l){close();}
 }

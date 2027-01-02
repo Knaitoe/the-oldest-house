@@ -284,4 +284,65 @@ public final class DeliveryPassageTests {
         });
     }
     @AfterBatch(batch="delivery_left") public static void aStringOnTheTrackStopsNoCageDone(ServerLevel l){close();}
+    /** What this reader draws on both halves of a cage, on that side of it. */
+    private static void draws(Fixture f,ServerPlayer q,double x,double z,int cx,int cz,Direction side){
+        q.teleportTo(f.level,f.base.getX()+x,f.base.getY(),f.base.getZ()+z,0,0);q.setShiftKeyDown(false);q.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));
+        for(int y=0;y<=1;y++){Hand.on(f.h,q,f.at(cx,y,cz),look->true,hit->hit.getDirection()==side,"a cage, to draw on it");f.h.assertTrue(f.level.getBlockState(f.at(cx,y,cz).relative(side)).is(HouseBlocks.CHALK_MARK.get()),"drawn on the cage on "+cx+" "+cz+", half "+y);}
+        q.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()+.5,0,0);
+    }
+    /** From there, a hand on that cage, by way of whatever somebody else has drawn on the side toward them; the cell it has gone to then. */
+    private static void rolls(Fixture f,ServerPlayer p,double x,double z,boolean pull,int cx,int cz,int tx,int tz,String what){
+        p.teleportTo(f.level,f.base.getX()+x,f.base.getY(),f.base.getZ()+z,0,0);p.setShiftKeyDown(pull);BlockPos at=null;
+        for(var side:Direction.Plane.HORIZONTAL){var s=f.level.getBlockState(f.at(cx,1,cz).relative(side));if(s.is(HouseBlocks.CHALK_MARK.get())&&s.getValue(ChalkMarkBlock.FACE)==side)at=f.at(cx,1,cz).relative(side);}
+        Hand.on(f.h,p,at==null?f.at(cx,1,cz):at,what);p.setShiftKeyDown(false);f.h.assertTrue(cage(f,tx,tz)&&!cage(f,cx,cz),what+": "+DeliveryPassage.cages(f.level,f.base));
+    }
+    /** The chalk marks in the hall with nothing behind them. */
+    private static List<String> hanging(Fixture f){
+        var out=new ArrayList<String>();for(var at:BlockPos.betweenClosed(f.at(-7,-1,-28),f.at(7,3,1))){var s=f.level.getBlockState(at);if(s.is(HouseBlocks.CHALK_MARK.get())&&f.level.getBlockState(at.relative(s.getValue(ChalkMarkBlock.FACE).getOpposite())).isAir())out.add(at.subtract(f.base).toShortString());}
+        return out;
+    }
+    /** 0.4.854: an arrow somebody has drawn on a cage is gone once the cage rolls on. It had stayed in the air where the cage had stood, over the whole of the way to it, and no hand but that of whoever drew it got the cage any farther. */
+    @GameTest(template="empty",batch="delivery_drawn",timeoutTicks=2400)
+    public static void anArrowOnACageIsInNobodysWayOnceItRolls(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();var q=f.reader("cage_draws",.5,.5);var p=f.reader("cage_rolls",-.5,-2.5);draws(f,q,-.5,-3.2,-1,-5,Direction.SOUTH);
+            rolls(f,p,-.5,-2.5,false,-1,-5,-1,-6,"a hand on the arrow is a hand on the cage");rolls(f,p,-.5,-2.5,false,-1,-6,-1,-7,"and from the same spot they push it on");
+            h.assertTrue(hanging(f).isEmpty(),"nothing is left in the air: "+hanging(f));
+        });
+    }
+    @AfterBatch(batch="delivery_drawn") public static void anArrowOnACageIsInNobodysWayOnceItRollsDone(ServerLevel l){close();}
+    /** 0.4.854: a cage with an arrow on it, pushed on into a side passage, can be pulled out again by anybody. The arrow had stayed in the mouth of the passage, and whoever looked in for the cage had it under their hand instead. */
+    @GameTest(template="empty",batch="delivery_drawn_passage",timeoutTicks=2400)
+    public static void aCageComesOutOfASidePassageAgainWhateverWasDrawnOnIt(GameTestHelper h){
+        var f=new Fixture(h);int z=DeliveryPassage.WEST_Z;
+        f.ready(()->{
+            f.build();var q=f.reader("cage_draws",.5,.5);var p=f.reader("cage_pulls",-.5,-2.5);
+            for(int at=-5;at>z;at--)rolls(f,p,-.5,at+2.5,false,-1,at,-1,at-1,"up the corridor to the side passage");
+            rolls(f,p,.5,z+.5,false,-1,z,-2,z,"into its mouth");draws(f,q,.5,z+.5,-2,z,Direction.EAST);
+            rolls(f,p,.5,z+.5,false,-2,z,-3,z,"and, with an arrow on it, farther in");rolls(f,p,.5,z+.5,true,-3,z,-2,z,"crouched, they pull it out again");
+            h.assertTrue(hanging(f).isEmpty(),"nothing is left in the air: "+hanging(f));
+        });
+    }
+    @AfterBatch(batch="delivery_drawn_passage") public static void aCageComesOutOfASidePassageAgainWhateverWasDrawnOnItDone(ServerLevel l){close();}
+    /** 0.4.854: nor does anything hang in the hall once its cages have been put back; and what hangs there from before is gone a second after somebody has come into it. */
+    @GameTest(template="empty",batch="delivery_drawn_reset",timeoutTicks=2400)
+    public static void noArrowHangsWhereACageHasBeen(GameTestHelper h){
+        var f=new Fixture(h);var wrong=new ArrayList<String>();var back=new ServerPlayer[1];var kept=List.of(f.at(0,0,-9),f.at(-1,1,-8),f.at(-1,0,-4));var faces=List.of(Direction.UP,Direction.EAST,Direction.SOUTH);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall's chunks are resident")).thenExecute(()->{
+            f.build();var server=f.level.getServer();var q=f.reader("cage_draws",.5,.5);var p=back[0]=f.reader("cage_leaves",-.5,-2.5);
+            rolls(f,p,-.5,-2.5,false,-1,-5,-1,-6,"pushed on");rolls(f,p,-.5,-3.5,false,-1,-6,-1,-7,"and on");draws(f,q,-.5,-4.5,-1,-7,Direction.SOUTH);
+            for(var one:List.of(p,q))one.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()+30,0,0);
+            for(int i=0;i<DeliveryPassage.AWAY/20+4;i++)DeliveryPassage.idle(server);
+            h.assertTrue(cage(f,-1,-5)&&!cage(f,-1,-7),"a minute after everybody has gone the cages are back");if(!hanging(f).isEmpty())wrong.add("where a cage was put back from: "+hanging(f));
+            for(var at:BlockPos.betweenClosed(f.at(-1,0,-10),f.at(0,2,-6)))f.level.setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+            var mark=HouseBlocks.CHALK_MARK.get().defaultBlockState();f.level.setBlock(f.at(0,1,-8),mark.setValue(ChalkMarkBlock.FACE,Direction.NORTH),3);f.level.setBlock(f.at(-1,2,-9),mark,3);
+            for(int i=0;i<3;i++)h.assertTrue(NavigationAids.placeChalk(f.level,kept.get(i),faces.get(i),Direction.EAST),"and arrows on the floor, on a wall and on a cage");
+            p.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()-1.5,0,0);
+        }).thenExecuteFor(25,()->Leap.keys(back[0],180,false,false)).thenExecute(()->{
+            if(!hanging(f).isEmpty())wrong.add("left from before: "+hanging(f));for(var at:kept)if(!f.level.getBlockState(at).is(HouseBlocks.CHALK_MARK.get()))wrong.add("an arrow on something that stands there is gone: "+at.subtract(f.base));
+            h.assertTrue(wrong.isEmpty(),"arrows in the air, "+String.join("; ",wrong));
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="delivery_drawn_reset") public static void noArrowHangsWhereACageHasBeenDone(ServerLevel l){close();}
 }

@@ -224,4 +224,18 @@ public final class SphinxTests {
         .thenExecute(()->{for(int k=0;k<2;k++)h.assertTrue(out.test(k)&&!p[k].isInWall(),"past her, both of them: "+CameBackTests.where(p[k],b));}).thenSucceed();
     }
     @AfterBatch(batch="sphinx_two") public static void nobodyIsShutInTheChambersBehindTheWrongDoorsDone(ServerLevel l){done(l);}
+    /** 0.4.854: her foreleg comes down the wall over an arrow somebody has drawn up there. There was a hole in it. */
+    @GameTest(template="empty",batch="sphinx_drawn",timeoutTicks=2400)
+    public static void herForelegComesDownOverAnArrowOnTheWall(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=Sphinx.PLACE;var b=f.base(place);var l=f.in;hold(f,place);var p=NativeTestPlayers.survival(h,"sphinx_drawn");f.players.add(p);int[] i={-1};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the room is resident")).thenExecute(()->{
+            Sphinx.clearAll();Sphinx.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);i[0]=(Sphinx.live(l)+1)%3;stand(p,l,b,Sphinx.DOORS[i[0]]+.5,-10.5,180);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LabyrinthRegistry.CHALK.get()));Hand.on(h,p,b.offset(Sphinx.door(i[0])).above(3),"the wall over the door");
+            h.assertTrue(l.getBlockState(b.offset(Sphinx.door(i[0])).offset(0,3,1)).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get()),"an arrow over the door");stand(p,l,b,.5,-8.5,180);})
+        .thenIdle(5).thenExecute(()->press(l,p,b.offset(Sphinx.latch(i[0])),false)).thenIdle(30)
+        .thenExecute(()->{press(l,p,b.offset(Sphinx.pin(i[0])),false);h.assertTrue(Sphinx.provoked(l)==i[0],"the pin pulled");})
+        .thenWaitUntil(()->h.assertTrue(Sphinx.doorOpen(l,b,i[0]),"the door stands open"))
+        .thenExecute(()->{for(int y=3;y<=Sphinx.WALL_TOP;y++)for(int dx=-1;dx<=1;dx++){var s=l.getBlockState(b.offset(Sphinx.door(i[0])).offset(dx,y,1));h.assertTrue(SphinxBlock.is(s,SphinxBlock.Kind.REACH),"there is a hole in her foreleg at "+dx+" "+y+": "+s);}}).thenSucceed();
+    }
+    @AfterBatch(batch="sphinx_drawn") public static void herForelegComesDownOverAnArrowOnTheWallDone(ServerLevel l){done(l);}
 }

@@ -331,24 +331,26 @@ public final class SphinxField {
             if(on&&st.isAir())set(l,b,at,SphinxBlock.of(LIMB,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,LIMB))set(l,b,at,Blocks.AIR.defaultBlockState());}
     }
     public static boolean shoulderUp(ServerLevel l,BlockPos b,int i){return SphinxBlock.is(l.getBlockState(b.offset(GAPS[i]+(i==2?-4:4),2,GATE_Z-11)),LIMB);}
+    /** 0.4.854: a cell of the field bare again, with nothing readers had drawn on what stood in it left hanging there. */
+    private static void bare(ServerLevel l,BlockPos b,BlockPos at){set(l,b,at,Blocks.AIR.defaultBlockState());NavigationAids.wipe(l,b.offset(at));}
     /** The corn flattened either side of the path, from back in the field toward the gate, {@code rows} rows of it (0 standing again). */
     static void flatten(ServerLevel l,BlockPos b,int i,int rows){
         int c=GAPS[i];
         for(int z=PATH_END;z<=GATE_Z-1;z++){
             boolean flat=z<PATH_END+rows;
             for(int x:new int[]{c-2,c-1,c+1,c+2}){var st=l.getBlockState(b.offset(x,0,z));
-                if(flat&&StateRouteBlock.is(st,StateRouteBlock.Kind.CORN)){set(l,b,x,1,z,Blocks.AIR.defaultBlockState());set(l,b,x,0,z,SphinxBlock.of(FLAT,Direction.SOUTH));}
+                if(flat&&StateRouteBlock.is(st,StateRouteBlock.Kind.CORN)){bare(l,b,new BlockPos(x,1,z));set(l,b,x,0,z,SphinxBlock.of(FLAT,Direction.SOUTH));NavigationAids.wipe(l,b.offset(x,0,z));}
                 else if(!flat&&SphinxBlock.is(st,FLAT))corn(l,b,x,z);}
         }
     }
     public static boolean flattened(ServerLevel l,BlockPos b,int i){return SphinxBlock.is(l.getBlockState(b.offset(GAPS[i]-1,0,GATE_Z-1)),FLAT);}
-    /** Her forearm along the path and her hand across the track just inside the gate. */
+    /** Her forearm along the path and her hand across the track just inside the gate. 0.4.854: over whatever has been drawn on the path there: it had come down again every other tick for as long as a mark lay under it. */
     static void hand(ServerLevel l,BlockPos b,int i,boolean on){
         int c=GAPS[i];
         for(int z=GATE_Z-2;z>=GATE_Z-8;z--){var at=new BlockPos(c,0,z);var st=l.getBlockState(b.offset(at));
-            if(on&&st.isAir())set(l,b,at,SphinxBlock.of(LIMB,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,LIMB))set(l,b,at,Blocks.AIR.defaultBlockState());}
+            if(on&&NavigationAids.isClear(st))set(l,b,at,SphinxBlock.of(LIMB,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,LIMB))bare(l,b,at);}
         for(int dx=-1;dx<=1;dx++){var at=new BlockPos(c+dx,0,GATE_Z-1);var st=l.getBlockState(b.offset(at));
-            if(on&&(st.isAir()||SphinxBlock.is(st,FLAT)))set(l,b,at,SphinxBlock.of(FINGERS,Direction.NORTH));else if(!on&&SphinxBlock.is(st,FINGERS))set(l,b,at,dx==0?Blocks.AIR.defaultBlockState():SphinxBlock.of(FLAT,Direction.SOUTH));}
+            if(on&&(NavigationAids.isClear(st)||SphinxBlock.is(st,FLAT)))set(l,b,at,SphinxBlock.of(FINGERS,Direction.NORTH));else if(!on&&SphinxBlock.is(st,FINGERS)){bare(l,b,at);if(dx!=0)set(l,b,at,SphinxBlock.of(FLAT,Direction.SOUTH));}}
     }
     public static boolean handDown(ServerLevel l,BlockPos b,int i){return SphinxBlock.is(l.getBlockState(b.offset(GAPS[i],0,GATE_Z-1)),FINGERS);}
 
@@ -371,7 +373,7 @@ public final class SphinxField {
             if((inClearing(p,b)||lz(p,b)<DITCH_Z0+.5&&lz(p,b)>DITCH_Z1-.5&&ly(p,b)<-.4)&&!ASKED.contains(p.getUUID())&&provoked(l)<0)ask(l,b,p);
             // Up the old road and onto the strip of asphalt: round to the way onward, open for everyone from now on.
             if(lz(p,b)<ROAD_Z0+.5&&lz(p,b)>ROAD_Z1-.5&&lx(p,b)<LANE_X-1&&!r.getBoolean("Solved")){
-                r.putBoolean("Solved",true);room(l,r);for(int z=ROAD_Z0;z>=ROAD_Z1;z--){set(l,b,LANE_X-1,0,z,Blocks.AIR.defaultBlockState());set(l,b,LANE_X-1,1,z,Blocks.AIR.defaultBlockState());}
+                r.putBoolean("Solved",true);room(l,r);for(int z=ROAD_Z0;z>=ROAD_Z1;z--)for(int y=0;y<=1;y++)bare(l,b,new BlockPos(LANE_X-1,y,z));
                 tassels(l,b.getX()+LANE_X-1,b.getY()+1,b.getZ()+ROAD_Z0-1,8);
                 PuzzleRooms.say(p,"The old road runs on east under the corn, and at its end the stalks fall aside on a lane.");
             }

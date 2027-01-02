@@ -8,12 +8,17 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -307,4 +312,38 @@ public final class CameBackTests {
         seq.thenExecute(()->{h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));close();h.succeed();});
     }
     @AfterBatch(batch="back_far_in") public static void backFarInDone(ServerLevel l){close();}
+    /** One of a story's things as somebody has it in hand: the item, and the mark by which the story knows it for its own. */
+    private static ItemStack thing(Item item,String key,String what){var s=new ItemStack(item);var t=new CompoundTag();t.putString(key,what);s.set(DataComponents.CUSTOM_DATA,CustomData.of(t));return s;}
+    /**
+     * 0.4.854: what somebody holds of an evening that is gone is gone with it. In five stories it was still in their hands on the next one, after the server had stopped, and in all of them but Pinehook also when they had only quit alone and come back a while
+     * later: a second cooler, the key to Len's safe, the launch pin on the first day, the keys of a guest who sat at the table, the pot while it was still on the stove, last year's slip. Whoever drops out for a moment while a friend goes on still has what they held.
+     */
+    @GameTest(template="empty",batch="back_empty_handed",timeoutTicks=12000)
+    public static void whatTheyHeldOfAnEveningThatIsGoneIsGoneToo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] c=new ServerPlayer[2];var wrong=new ArrayList<String>();var seq=h.startSequence();
+        var held=new java.util.LinkedHashMap<LabyrinthPlace,List<ItemStack>>();
+        held.put(LabyrinthPlace.PINEHOOK,List.of(thing(PinehookRegistry.COOLER.get(),"Pinehook","cooler"),thing(PinehookRegistry.KEY.get(),"Pinehook","key")));
+        held.put(LabyrinthPlace.LAST_CROSSING,List.of(thing(CrossingRegistry.WRENCH.get(),"Crossing","wrench"),thing(CrossingRegistry.PIN.get(),"Crossing","pin")));
+        held.put(LabyrinthPlace.THE_DRAWING,List.of(new ItemStack(DrawingRegistry.SLIP.get())));
+        held.put(LabyrinthPlace.MARSH_SUPPER,List.of(new ItemStack(MarshRegistry.KEYS.get())));
+        held.put(LabyrinthPlace.GROWING_THINGS,List.of(thing(GrowingRegistry.POT.get(),"GrowingSupper","pot"),thing(GrowingRegistry.PLATE.get(),"GrowingSupper","dad")));
+        for(var e:held.entrySet()){
+            var place=e.getKey();var things=e.getValue();
+            seq=seq.thenExecute(()->{f.build(place);hold(f,place);}).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ground of "+place))
+                .thenExecute(()->{for(int i=0;i<2;i++)c[i]=f.player("back_empty_handed_"+i,place);}).thenIdle(20)
+                // For a moment, while the friend goes on. (Pinehook takes its things back from everybody who leaves the game.)
+                .thenExecute(()->{for(var t:things)c[1].getInventory().add(t.copy());quits(f,c[1]);}).thenIdle(10).thenExecute(()->c[1]=back(f,c[1])).thenIdle(30)
+                .thenExecute(()->{if(place!=LabyrinthPlace.PINEHOOK)for(var t:things)if(!has(c[1],t))wrong.add(place+": gone for a moment, and "+t+" is gone too");
+                    // The server stops with both of them in it.
+                    for(var t:things)if(!has(c[1],t))c[1].getInventory().add(t.copy());stop(f);for(var p:c)quits(f,p);f.reload();c[0]=back(f,c[0]);}).thenIdle(60)
+                .thenExecute(()->c[1]=back(f,c[1])).thenIdle(60)
+                .thenExecute(()->{for(var t:things)if(has(c[1],t))wrong.add(place+": still has "+t+" after the server had stopped");
+                    // One of them alone quits with it, and comes back once it has stood empty.
+                    quits(f,c[1]);for(var t:things)c[0].getInventory().add(t.copy());quits(f,c[0]);}).thenIdle(260).thenExecute(()->c[0]=back(f,c[0])).thenIdle(60)
+                .thenExecute(()->{for(var t:things)if(has(c[0],t))wrong.add(place+": still has "+t+" on the next evening");quits(f,c[0]);stop(f);});
+        }
+        seq.thenExecute(()->{h.assertTrue(wrong.isEmpty(),String.join("; ",wrong));close();h.succeed();});
+    }
+    private static boolean has(ServerPlayer p,ItemStack t){return p.getInventory().contains(s->ItemStack.isSameItemSameComponents(s,t));}
+    @AfterBatch(batch="back_empty_handed") public static void backEmptyHandedDone(ServerLevel l){close();}
 }

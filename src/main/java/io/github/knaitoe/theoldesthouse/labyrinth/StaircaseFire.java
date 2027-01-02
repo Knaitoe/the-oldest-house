@@ -127,12 +127,12 @@ public final class StaircaseFire {
         boolean complete=true;
         for(var at:braziers(origin)){
             if(level.players().stream().anyMatch(p->p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))){complete=false;continue;}
-            if(level.getBlockState(at).isAir()&&!level.getBlockState(at.below()).getCollisionShape(level,at.below()).isEmpty())
+            if(NavigationAids.isClear(level.getBlockState(at))&&!level.getBlockState(at.below()).getCollisionShape(level,at.below()).isEmpty())
                 level.setBlock(at,Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false),F);
             if(!level.getBlockState(at).is(Blocks.CAMPFIRE))complete=false;
         }
         BlockPos at=shelf(origin);
-        if(level.getBlockState(at).isAir()&&!level.players().stream().anyMatch(p->p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))
+        if(NavigationAids.isClear(level.getBlockState(at))&&!level.players().stream().anyMatch(p->p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)))
                 &&!level.getBlockState(at.below()).getCollisionShape(level,at.below()).isEmpty()){
             level.setBlock(at,Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING,Direction.EAST),F);
             if(level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern){

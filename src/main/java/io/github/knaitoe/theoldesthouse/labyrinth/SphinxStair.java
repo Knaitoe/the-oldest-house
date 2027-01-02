@@ -309,7 +309,7 @@ public final class SphinxStair {
         if(y==Integer.MIN_VALUE)return;
         int look=lookAt(l,b,i);
         for(int dx=0;dx<4;dx++)for(int dz=0;dz<2;dz++){var at=new BlockPos(x0+dx,y,z0+dz);var st=l.getBlockState(b.offset(at));
-            if(st.isAir()||SphinxEyeBlock.is(st))set(l,b,at,SphinxEyeBlock.of((dz==0?4:0)+dx,look,SphinxEyeBlock.UP));}
+            if(NavigationAids.isClear(st)||SphinxEyeBlock.is(st))set(l,b,at,SphinxEyeBlock.of((dz==0?4:0)+dx,look,SphinxEyeBlock.UP));}
     }
     public static int eyeY(ServerLevel l,BlockPos b,int i){for(int y=-1;y>=-13;y--)if(SphinxEyeBlock.is(l.getBlockState(b.offset(eyeX(i),y,eyeZ(i)))))return y;return Integer.MIN_VALUE;}
     public static int lookAt(ServerLevel l,BlockPos b,int i){
@@ -325,7 +325,7 @@ public final class SphinxStair {
     /** Her foreleg up flight i from the dark to tread {@code from} (STEPS: none), in the middle column. */
     static void limb(ServerLevel l,BlockPos b,int i,int from){
         for(int k=0;k<STEPS+2;k++){var at=tread(i,k);var st=l.getBlockState(b.offset(at));boolean on=k>=Math.max(1,from);
-            if(on&&(st.isAir()||SphinxBlock.is(st,CHIP)))set(l,b,at,SphinxBlock.of(LIMB,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,LIMB))set(l,b,at,Blocks.AIR.defaultBlockState());}
+            if(on&&(NavigationAids.isClear(st)||SphinxBlock.is(st,CHIP)))set(l,b,at,SphinxBlock.of(LIMB,Direction.SOUTH));else if(!on&&SphinxBlock.is(st,LIMB))set(l,b,at,Blocks.AIR.defaultBlockState());}
     }
 
     // ------------------------------------------------------------------ the clock

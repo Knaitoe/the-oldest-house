@@ -146,7 +146,7 @@ public final class LeftRightTests {
             .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2&&LeftRightBlock.is(l.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)),LeftRightBlock.Kind.GATE),"the left way is chained"))
             .thenExecute(()->{var p=c[0];f.at(p,P,-7.5,0,-30.5);p.setYRot(180);p.setYHeadRot(180);p.setXRot(-15);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL));
                 h.assertTrue(p.gameMode.useItem(p,l,p.getMainHandItem(),InteractionHand.MAIN_HAND).consumesAction(),"a pearl thrown over the gate");NativeTestPlayers.messages(p);})
-            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")!=2||rel.get().z<-38||NativeTestPlayers.messages(c[0]).stream().anyMatch(m->m.contains("still chained")),"they are over it"))
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")!=2||rel.get().z<-38||NativeTestPlayers.messages(c[0]).stream().anyMatch(m->m.contains("the fork ahead")),"they are over it"))
             .thenExecute(()->{if(road(f).getInt("J")==2&&rel.get().z<-38)f.at(c[0],P,-7.5,0,-52.5);}).thenIdle(10)
             .thenExecute(()->{var r=rel.get();h.assertTrue(road(f).getInt("J")==2&&r.z>-28&&r.z<0,"the road does not go on for whoever came over the gate: fork "+road(f).getInt("J")+", they are at "+r);
                 h.assertTrue(l.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)).getValue(LeftRightBlock.STAGE)==0,"and the gate is chained as it was");
@@ -173,6 +173,79 @@ public final class LeftRightTests {
             .thenSucceed();
     }
     @AfterBatch(batch="left_right_around") public static void aroundDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: a second night that she has ended is begun again as the second night, and the crate had counted its three flares by the night's number: whoever had used them all got no more. Without a flare on the divider nobody gets
+     * to the key of the chained gate, so a reader alone could never come to the end of the road. And the road log holds the turns of the night as it was done: those of the lost one stood before them, two rights one after the other.
+     */
+    @GameTest(template="empty",batch="left_right_flares_0854",timeoutTicks=4000)
+    public static void aNightBegunAgainHasItsThreeFlares(GameTestHelper h){
+        var f=fixture(h);var p=f.player("left_right_flares",P);var flare=LeftRightRegistry.FLARE.get();
+        h.startSequence().thenExecute(()->{hold(f);night(f,p,1);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2&&road(f).getInt("Expect")==1,"the second night"))
+            .thenExecute(()->{for(int i=0;i<4;i++)f.click(p,P,LeftRightRoad.CRATE);h.assertTrue(count(p,flare)==3,"three flares a night, and not a fourth: "+count(p,flare));p.getInventory().clearContent();take(f,p,1);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"right at the first fork")).thenExecute(()->{f.at(p,P,8.5,0,-40.5);p.setYRot(180);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC,"the wrong way at the second"))
+            .thenExecute(()->{p.setYRot(0);p.setXRot(0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getInt("Lunged205")==1,"turned away from her: the night is over")).thenIdle(5)
+            .thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(p),"they are out"))
+            .thenExecute(()->{f.arrive(p,P);h.assertTrue(road(f).getInt("RunVisit")==2&&f.own(p,P).getInt("Beat")==1,"back on the road it is the second night again: "+road(f));
+                for(int i=0;i<4;i++)f.click(p,P,LeftRightRoad.CRATE);h.assertTrue(count(p,flare)==3,"and the crate has its three flares for them: "+count(p,flare));take(f,p,1);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"right at the first fork again"))
+            .thenExecute(()->{h.assertTrue(f.own(p,P).getString("Turns205_2").equals("R"),"the road log has this night's turns: "+f.own(p,P).getString("Turns205_2"));
+                // The night done, a friend's second night is walked with them, and written in the friend's log.
+                var own=f.own(p,P);own.putInt("Beat",2);own.putString("Turns205_2","RLR");LiteraryVignettes.save(f.data(),p.getUUID(),P,own);var t=road(f);t.putInt("J",1);t.putInt("Expect",1);LiteraryVignettes.shared(f.data(),P,t);take(f,p,1);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"and once more"))
+            .thenExecute(()->h.assertTrue(f.own(p,P).getString("Turns205_2").equals("RLR"),"a night that is done stays in the log as it was: "+f.own(p,P).getString("Turns205_2")))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="left_right_flares_0854") public static void flaresDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: nothing took the key to the chained gate back. Whoever had quit with it, or was put out with it in their pack, went through the gate of the next second night with it, past the flare, the wrong branch and the telephone, and
+     * that night's own key hung on its hook still. Whoever only loses the connection for a moment is back in the same night, and keeps it.
+     */
+    @GameTest(template="empty",batch="left_right_old_key_0854",timeoutTicks=6000)
+    public static void theKeyOfANightThatIsGoneIsGoneWithIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] c={f.player("left_right_old_key",P)};var key=LeftRightRegistry.KEY.get();
+        // Off its hook before the road has looked where they stand.
+        Runnable take=()->{f.at(c[0],P,8.5,0,-43.5);f.click(c[0],P,LeftRightRoad.KEY_HOOK);h.assertTrue(count(c[0],key)==1,"the key off its hook");};
+        h.startSequence().thenExecute(()->{hold(f);night(f,c[0],1);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2&&road(f).getInt("Expect")==1,"the second night")).thenExecute(()->take(f,c[0],1))
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"the second fork"))
+            .thenExecute(()->{take.run();f.at(c[0],P,.5,0,-20.5);CameBackTests.quits(f,c[0]);c[0]=CameBackTests.back(f,c[0]);}).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(road(f).getInt("J")==2&&count(c[0],key)==1,"back in the same night they have its key: fork "+road(f).getInt("J")+", keys "+count(c[0],key));CameBackTests.quits(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(!road(f).getBoolean("Run"),"the road is empty, and set back"))
+            .thenExecute(()->c[0]=CameBackTests.back(f,c[0])).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(road(f).getInt("RunVisit")==2&&road(f).getInt("J")==1,"another second night: "+road(f));
+                h.assertTrue(count(c[0],key)==0,"whoever had quit with the key has it on the next night, and it opens that one's gate");take(f,c[0],1);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2,"the second fork again"))
+            .thenExecute(()->{take.run();f.at(c[0],P,8.5,0,-40.5);c[0].setYRot(180);})
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("Mode")==LeftRightGame.SAC,"the wrong way, and no flare"))
+            .thenExecute(()->{c[0].setYRot(0);c[0].setXRot(0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(c[0],P).getInt("Lunged205")==1,"she ends the night")).thenIdle(5)
+            .thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(c[0]),"they are out"))
+            .thenExecute(()->{f.arrive(c[0],P);h.assertTrue(road(f).getInt("J")==1,"a third");h.assertTrue(count(c[0],key)==0,"nor does whoever was put out with it bring it back in");close();h.succeed();});
+    }
+    @AfterBatch(batch="left_right_old_key_0854") public static void oldKeyDone(ServerLevel l){close();}
+    /**
+     * 0.4.854: and with the key gone off the road, in the pack of a friend who has quit or walked out, whoever was still there had an empty hook and a chained gate for the rest of that night. It hangs on its hook again, and only then.
+     */
+    @GameTest(template="empty",batch="left_right_lost_key_0854",timeoutTicks=4000)
+    public static void aKeyThatHasLeftTheRoadHangsOnItsHookAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] c={f.player("left_right_key_holder",P),null};var l=f.out;var b=f.base(P);var key=LeftRightRegistry.KEY.get();
+        java.util.function.IntSupplier hook=()->l.getBlockState(b.offset(LeftRightRoad.KEY_HOOK)).getValue(LeftRightBlock.STAGE);
+        h.startSequence().thenExecute(()->{hold(f);night(f,c[0],1);c[1]=f.player("left_right_key_friend",P);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&road(f).getInt("RunVisit")==2&&road(f).getInt("Expect")==1,"the second night")).thenExecute(()->take(f,c[0],1))
+            .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2&&hook.getAsInt()==0,"the second fork, the key on its hook"))
+            .thenExecute(()->{f.at(c[0],P,8.5,0,-43.5);f.click(c[0],P,LeftRightRoad.KEY_HOOK);h.assertTrue(count(c[0],key)==1&&hook.getAsInt()==1,"one of them takes it");f.at(c[0],P,.5,0,-20.5);}).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(hook.getAsInt()==1,"with the key in a pack on the road its hook is empty");hold(c[0],key);c[0].drop(true);h.assertTrue(count(c[0],key)==0,"laid on the road");}).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(hook.getAsInt()==1,"and with the key lying on the road");for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(b).inflate(60),e->e.getItem().is(key))){c[0].getInventory().add(e.getItem().copy());e.discard();}
+                h.assertTrue(count(c[0],key)==1,"picked up again");CameBackTests.quits(f,c[0]);}).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(road(f).getInt("J")==2&&hook.getAsInt()==0,"with its holder gone it hangs there again for the friend who is left: fork "+road(f).getInt("J")+", hook "+hook.getAsInt());
+                f.at(c[1],P,8.5,0,-43.5);f.click(c[1],P,LeftRightRoad.KEY_HOOK);hold(c[1],key);f.click(c[1],P,new BlockPos(-7,0,LeftRightRoad.GATE_Z));f.at(c[1],P,.5,0,-20.5);
+                h.assertTrue(l.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)).getValue(LeftRightBlock.STAGE)==1&&count(c[1],key)==0,"who opens the gate with it");}).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(hook.getAsInt()==1,"and no other key is wanted then");close();h.succeed();});
+    }
+    @AfterBatch(batch="left_right_lost_key_0854") public static void lostKeyDone(ServerLevel l){close();}
     /**
      * 0.4.854: while somebody is out on the salt the road does not look at its branches, and a friend who has come in by the door meanwhile may be well down the wrong one by the time it is only the road again. The road took them for
      * having chosen, for everybody: whoever had just backed out as they should was out there once more two ticks later.

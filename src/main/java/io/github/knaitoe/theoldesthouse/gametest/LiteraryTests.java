@@ -2173,4 +2173,13 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_elk_aboard") public static void elkAboardDone(ServerLevel l){close();}
+    /** 0.4.854: the ball in the child's room rolls on over a string and an arrow, and both lie there again behind it. It had stopped before the first of them. */
+    @GameTest(template="empty",batch="literary_child_ball",timeoutTicks=400)
+    public static void theBallRollsOnOverWhatReadersHaveLeft(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.CHILD_ROOM;var p=f.player("child_ball",place);var l=f.in;var ball=ChildRoom.TOY_HOMES.get(3);var from=f.base(place).offset(ball);
+        h.runAfterDelay(5,()->{h.assertTrue(NavigationAids.placeLine(l,from.north())&&NavigationAids.placeChalk(l,from.north(3),Direction.UP,Direction.EAST),"a string and an arrow on the floor before it");f.click(p,place,ball);});
+        h.runAfterDelay(30,()->{h.assertTrue(NurseryBlock.is(l.getBlockState(from.north(4)),NurseryBlock.Kind.BALL),"it rolls its four blocks: it lies "+(NurseryBlock.is(l.getBlockState(from),NurseryBlock.Kind.BALL)?"where it lay":"somewhere else"));
+            h.assertTrue(l.getBlockState(from.north()).is(HouseBlocks.TRAIL_LINE.get())&&l.getBlockState(from.north(3)).is(HouseBlocks.CHALK_MARK.get()),"and they lie behind it as they did: "+l.getBlockState(from.north())+" and "+l.getBlockState(from.north(3)));h.succeed();});
+    }
+    @AfterBatch(batch="literary_child_ball") public static void theBallRollsOnOverWhatReadersHaveLeftDone(ServerLevel l){close();}
 }

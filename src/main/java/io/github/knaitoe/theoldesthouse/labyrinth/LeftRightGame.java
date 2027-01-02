@@ -84,17 +84,24 @@ public final class LeftRightGame {
         own.putInt("Gaze205",0);own.putInt("GazeHeld205",0);
         if(!t.getBoolean("Run")||others.isEmpty()||t.getLong("Base")!=b.asLong())t=start(p.serverLevel(),b,own.getInt("Visit"));
         else cue(p,"The others are already out on the road. It is their night you are walking.");
-        road(p.server,t);
+        road(p.server,t);onto(p,t,own);
         HousePackets.send(p,new LeftRightFogPayload(fogFor(t)));FOG.put(p.getUUID(),fogFor(t));
         cb(p,LeftRightTexts.radio(t.getInt("RunVisit"),t.getInt("J"),t.getInt("Expect"),dressMode(t.getInt("Mode"))));
     }
     /** A night begins at the toll: the first fork, the side it starts on, the road dressed for it. */
     static CompoundTag start(ServerLevel l,BlockPos b,int visit){
         visit=Math.max(1,Math.min(4,visit));var t=new CompoundTag();
-        t.putBoolean("Run",true);t.putLong("Base",b.asLong());t.putInt("RunVisit",visit);t.putInt("J",1);t.putInt("Expect",LeftRightTexts.firstTurn(visit));t.putInt("Mode",ROAD);
+        t.putBoolean("Run",true);t.putLong("Base",b.asLong());t.putLong("Night",l.getGameTime());t.putInt("RunVisit",visit);t.putInt("J",1);t.putInt("Expect",LeftRightTexts.firstTurn(visit));t.putInt("Mode",ROAD);
         clearMarjorie(l,b,road(l.getServer()));LeftRightRoad.dress(l,b,visit,1,LeftRightRoad.JUNCTION);
         return t;
     }
+    /** 0.4.854: whoever comes onto a night they have not been on yet has no key to its gate. Nothing had taken the last one back, and it opened the next night's gate past the flare, the wrong branch and the telephone. */
+    private static void onto(ServerPlayer p,CompoundTag t,CompoundTag own){
+        if(own.getLong("Night205")==t.getLong("Night"))return;own.putLong("Night205",t.getLong("Night"));StoryThings.take(p,LeftRightGame::key);
+        // And the road log tells of a night as it was done, not of the tries before it.
+        int visit=t.getInt("RunVisit");if(own.getInt("Beat")<visit){own.remove("Turns205_"+visit);if(visit==2)own.remove("Key205");}
+    }
+    private static boolean key(ItemStack s){return s.is(LeftRightRegistry.KEY.get());}
     static int dressMode(int mode){return mode==CLOSED?LeftRightRoad.CLOSED:mode==END?LeftRightRoad.WAGON_END:LeftRightRoad.JUNCTION;}
     static int fogFor(CompoundTag t){return t.getInt("Mode")==SAC?2:t.getInt("RunVisit")==4?3:1;}
     /** The road empty: set back for whoever comes next. */
@@ -111,7 +118,8 @@ public final class LeftRightGame {
             case LOGBOOK->{int v=Math.max(1,own.getInt("Visit"));LiteraryVignettes.open(p,PLACE,own,"Log"+v,LeftRightTexts.log(v),b.offset(rel));return true;}
             case CRATE->{
                 if(visit<2){cue(p,"A crate of road flares, empty. SECOND NIGHT is chalked on the lid.");return true;}
-                if(own.getInt("FlareVisit205")!=visit){own.putInt("FlareVisit205",visit);own.putInt("FlaresTaken205",0);}
+                // 0.4.854: three for every night that is begun. A second night she has ended is begun again as the second: whoever had used all three had none on it, and nobody gets to the key of its gate without.
+                if(own.getInt("FlareVisit205")!=visit||own.getLong("FlareNight205")!=t.getLong("Night")){own.putInt("FlareVisit205",visit);own.putLong("FlareNight205",t.getLong("Night"));own.putInt("FlaresTaken205",0);}
                 if(own.getInt("FlaresTaken205")>=3){cue(p,"You have taken all the crate will give you tonight.");return true;}
                 own.putInt("FlaresTaken205",own.getInt("FlaresTaken205")+1);LiteraryVignettes.give(p,new ItemStack(LeftRightRegistry.FLARE.get()));
                 cue(p,"A road flare. Strike it on the ground.");return true;}
@@ -126,7 +134,7 @@ public final class LeftRightGame {
                 cue(p,"A brass key on a ring stamped CONDUIT.");return true;}
             case GATE->{
                 if(s.getValue(LeftRightBlock.STAGE)!=0)return true;
-                if(!p.getMainHandItem().is(LeftRightRegistry.KEY.get())){cue(p,"Chain-link, chained shut. A brass padlock.");return true;}
+                if(!key(p.getMainHandItem())){cue(p,"Chain-link, chained shut. A brass padlock.");return true;}
                 p.getMainHandItem().shrink(1);own.putBoolean("Gate205",true);
                 for(int x=LeftRightRoad.GATE_W;x<=LeftRightRoad.GATE_E;x++)for(int y=0;y<=1;y++){var at=b.offset(x,y,LeftRightRoad.GATE_Z);var g=l.getBlockState(at);if(LeftRightBlock.is(g,LeftRightBlock.Kind.GATE))l.setBlock(at,g.setValue(LeftRightBlock.STAGE,1),F);}
                 sound(l,Vec3.atCenterOf(b.offset(rel)),LeftRightRegistry.GATE_SOUND.get(),1F,1F);cue(p,"The padlock turns. The gate swings back.");return true;}
@@ -180,7 +188,7 @@ public final class LeftRightGame {
         for(var p:group){
             // 0.4.854: whoever she sends out stands on the salt for a few ticks more, and the road has been laid again by then: they are on their way out, and have not come back.
             if(LabyrinthDoors.isBusy(p))continue;
-            int f=fogFor(t);boolean back=!FOG.containsKey(p.getUUID());if(back||tick%40==0){HousePackets.send(p,new LeftRightFogPayload(f));FOG.put(p.getUUID(),f);}
+            int f=fogFor(t);boolean back=!FOG.containsKey(p.getUUID());if(back){var o=own(p);onto(p,t,o);save(p,o);}if(back||tick%40==0){HousePackets.send(p,new LeftRightFogPayload(f));FOG.put(p.getUUID(),f);}
             if(astray(l,b,t,p,back))toTheFork(l,b,p);}
         switch(t.getInt("Mode")){
             case ROAD->t=roadTick(s,l,b,t,group,tick);
@@ -238,6 +246,7 @@ public final class LeftRightGame {
             if(side==t.getInt("Expect")&&r.z<=LeftRightRoad.WRAP_Z){advance(s,l,b,t,group,side);return t;}
         }
         if(visit==2&&t.getInt("J")==2){
+            if(tick%40==0)keyBack(l,b);
             if(!t.getBoolean("Answered")&&tick%40==0)sound(l,Vec3.atCenterOf(b.offset(LeftRightRoad.PAYPHONE)),LeftRightRegistry.RING.get(),1F,1F);
             if(tick%100==0)for(var p:group){var r=rel(p,b);if(r.x>2.5&&r.z<=LeftRightRoad.COMMIT_Z){rise(l,b);break;}}
         }
@@ -246,10 +255,15 @@ public final class LeftRightGame {
         if(flare(l,b)&&tick%4==0)l.sendParticles(CRIMSON,b.getX()+.5,b.getY()+1.2,b.getZ()+LeftRightRoad.FORK_Z+.5,4,.6,.3,.6,0);
         return t;
     }
+    /** 0.4.854: whoever had the key and quit, or walked out with it, left the others an empty hook and a chained gate for the rest of the night. While the gate is shut and the key is nowhere on the road, it hangs on its hook. */
+    private static void keyBack(ServerLevel l,BlockPos b){
+        var at=b.offset(LeftRightRoad.KEY_HOOK);if(!Chunks.here(l,at)||!LeftRightRoad.gateShut(l,b))return;var s=l.getBlockState(at);
+        if(LeftRightBlock.is(s,LeftRightBlock.Kind.KEY_HOOK)&&s.getValue(LeftRightBlock.STAGE)!=0&&!StoryThings.there(l,IndianLakeRooms.bounds(b,PLACE),LeftRightGame::key))l.setBlock(at,s.setValue(LeftRightBlock.STAGE,0),F);
+    }
     /** The right way taken: the turn written down, the road carrying everyone on the branches back onto the approach, the next fork dressed. */
     static void advance(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,int side){
         int visit=t.getInt("RunVisit");
-        for(var p:group){var o=own(p);o.putString("Turns205_"+visit,o.getString("Turns205_"+visit)+(side==0?"L":"R"));save(p,o);}
+        for(var p:group){var o=own(p);if(o.getInt("Beat")<visit)o.putString("Turns205_"+visit,o.getString("Turns205_"+visit)+(side==0?"L":"R"));save(p,o);}
         for(var p:group){var r=rel(p,b);if(r.z>LeftRightRoad.DIVIDER_END+.5)continue;
             double x=Math.max(-4.3,Math.min(4.3,r.x+(r.x<0?7:-7))),z=Math.max(-26.5,Math.min(-14.5,r.z+36));teleport(p,b,x,Math.max(0,r.y),z,p.getYRot(),p.getXRot());}
         int j=t.getInt("J")+1;t.putInt("J",j);t.putInt("Expect",1-t.getInt("Expect"));

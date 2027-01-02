@@ -393,7 +393,7 @@ public final class LastCrossingNightTwo {
         var at=LastCrossing.world(r.base,to);p.teleportTo(l,at.x,at.y,at.z,p.getYRot(),p.getXRot());
         l.sendParticles(ParticleTypes.SPLASH,at.x,at.y+.2,at.z,20,.4,.1,.4,.1);LastCrossing.sound(l,BlockPos.containing(at),SoundEvents.PLAYER_SPLASH_HIGH_SPEED,.6F,.9F);
         var cell=r.base.offset(printsAt);
-        if(l.getBlockState(cell).isAir()||CrossingBlock.is(l.getBlockState(cell),Kind.PRINTS)){l.setBlock(cell,LastCrossingSite.fit(Kind.PRINTS,p.getDirection(),0),Block.UPDATE_CLIENTS);if(!n.prints.contains(printsAt))n.prints.add(printsAt);}
+        if(NavigationAids.isClear(l.getBlockState(cell))||CrossingBlock.is(l.getBlockState(cell),Kind.PRINTS)){l.setBlock(cell,LastCrossingSite.fit(Kind.PRINTS,p.getDirection(),0),Block.UPDATE_CLIENTS);if(!n.prints.contains(printsAt))n.prints.add(printsAt);}
         LastCrossing.mark(p,"CameUp");
         for(var w:LastCrossing.readers(l,r.base))if(w!=p&&!w.isSpectator()&&LastCrossing.sees(w,p.getEyePosition(),16,.3))LastCrossing.addName(w,"SawComeUp",LastCrossing.name(p));
     }

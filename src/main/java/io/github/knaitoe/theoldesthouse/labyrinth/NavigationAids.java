@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -71,6 +72,24 @@ public final class NavigationAids {
         for(Direction side:Direction.values()) {
             BlockPos at=gone.relative(side);BlockState is=level.getBlockState(at);
             if(is.is(HouseBlocks.CHALK_MARK.get())?is.getValue(ChalkMarkBlock.FACE)!=side:side!=Direction.UP||!is.is(HouseBlocks.TRAIL_LINE.get()))continue;
+            level.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);
+            for(Direction direction:Direction.Plane.HORIZONTAL)connections(level,at.relative(direction));
+        }
+    }
+    /** 0.4.854: what somebody means whose look ends here: what a string lies on or a mark is drawn on, and anything else itself. */
+    static BlockPos meant(net.minecraft.world.level.BlockGetter level,BlockPos at) {
+        BlockState is=level.getBlockState(at);if(!isLeft(is))return at;
+        return at.relative(is.is(HouseBlocks.CHALK_MARK.get())?is.getValue(ChalkMarkBlock.FACE).getOpposite():Direction.DOWN);
+    }
+    /**
+     * 0.4.854: a bed is pushed aside, a hatch is cut, boards are taken up again, and what readers had drawn on them or strung over them is left in the air, where nobody else can take it away. Near a reader neither hangs there longer than a
+     * second, and what has been hanging there from before comes down the same way. In a reader's own world both can be knocked off.
+     */
+    private static void hanging(ServerPlayer player) {
+        ServerLevel level=player.serverLevel();BlockPos here=player.blockPosition();if(HouseDimensions.ownWorld(level))return;
+        for(BlockPos at:Leftovers.where(level,BoundingBox.fromCorners(here.offset(-32,-16,-32),here.offset(32,16,32)),NavigationAids::isLeft)) {
+            BlockPos on=meant(level,at);if(!Chunks.here(level,on))continue;
+            BlockState behind=level.getBlockState(on);if(!isClear(behind)&&!behind.is(Blocks.LIGHT))continue;
             level.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);
             for(Direction direction:Direction.Plane.HORIZONTAL)connections(level,at.relative(direction));
         }
@@ -144,7 +163,7 @@ public final class NavigationAids {
         var base=LabyrinthPlaces.base(origin,place);if(base==null)return false;
         var at=wall.relative(face);var r=at.subtract(base);
         var plan=LabyrinthMaze.layout(p.server,place);
-        if(r.getY()!=1||LabyrinthMaze.nearFold(plan,r)||!plan.floor().contains(r.below())||!l.isEmptyBlock(at))return false;
+        if(r.getY()!=1||LabyrinthMaze.nearFold(plan,r)||!plan.floor().contains(r.below())||!isClear(l.getBlockState(at)))return false;
         var marker=new net.minecraft.world.entity.decoration.ItemFrame(l,at,face);
         if(!marker.survives())return false;
         marker.setItem(p.getOffhandItem().copyWithCount(1),false);
@@ -221,6 +240,7 @@ public final class NavigationAids {
         String dimension=player.serverLevel().dimension().location().toString();
         if(!dimension.equals(player.getPersistentData().getString(DIM))){player.getPersistentData().remove(LAST);player.getPersistentData().putString(DIM,dimension);}
         if(player.getPersistentData().getBoolean(ACTIVE)&&player.onGround())layTrail(player);
+        if((player.serverLevel().getGameTime()/5+player.getId())%4==0)hanging(player);
         if(player.serverLevel().getGameTime()%400==0)maybeAlter(player);
     }
     private static void layTrail(ServerPlayer player) {

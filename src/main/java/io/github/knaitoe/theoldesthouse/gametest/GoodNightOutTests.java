@@ -1517,4 +1517,18 @@ public final class GoodNightOutTests {
             stand(p[0],10.5,-6.5);h.assertTrue(hand(p[0],ClubSite.CRATES[0]),"a hand on a crate");h.assertTrue(at(f,ClubSite.CRATES[0]).isAir(),"it is dragged aside: "+at(f,ClubSite.CRATES[0]));ClubSite.put(l,b);}));
     }
     @AfterBatch(batch="good_night_left") public static void aCrateIsDraggedOverAStringDone(ServerLevel l){close();}
+    /** 0.4.854: an arrow on a crate goes when the crate is dragged aside, and one on a wall when he has come through it. They had stayed in the air before the service door and in the breach. */
+    @GameTest(template="empty",batch="good_night_drawn",timeoutTicks=2400)
+    public static void noArrowHangsWhereACrateOrAWallWas(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_draws",P);p[1]=f.player("good_night_drags",P);}).thenIdle(10).thenExecute(()->{var l=f.level(P);var b=f.base(P);var q=p[0];q.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(LabyrinthRegistry.CHALK.get()));
+            record Arrow(double x,double z,BlockPos on,Direction side){BlockPos at(){return on.relative(side);}}var wrong=new ArrayList<BlockPos>();var high=ClubSite.CRATES[0].above();
+            var drawn=List.of(new Arrow(10.5,-6.5,high,Direction.WEST),new Arrow(10.5,-8.5,high,Direction.NORTH),new Arrow(3.5,-7.5,new BlockPos(5,1,-8),Direction.WEST),new Arrow(10.5,-19.5,new BlockPos(13,1,-20),Direction.WEST),new Arrow(2.5,-8.1,ClubSite.TABLE,Direction.UP));
+            for(var a:drawn){stand(q,a.x,a.z);Hand.on(h,q,b.offset(a.on),look->true,hit->hit.getDirection()==a.side,"to draw on "+a.on);h.assertTrue(at(f,a.at()).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get()),"an arrow on "+a.on);}
+            stand(q,.5,-4.5);stand(p[1],10.5,-6.5);Hand.on(h,p[1],b.offset(drawn.get(0).at()),"somebody else's arrow on the crates");h.assertTrue(at(f,high).isAir()&&at(f,ClubSite.CRATES[0]).isAir(),"the crates are dragged aside: "+at(f,high));
+            for(var broken:List.of(drawn.get(2),drawn.get(3)))ClubSite.breakGroup(l,b,ClubSite.group(broken.on));ClubSite.overturn(l,b,ClubSite.TABLE_GROUP,Direction.SOUTH);
+            for(var a:drawn)if(at(f,a.at()).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.CHALK_MARK.get()))wrong.add(a.at());
+            for(var a:drawn)l.setBlock(b.offset(a.at()),Blocks.AIR.defaultBlockState(),3);ClubSite.put(l,b);h.assertTrue(wrong.isEmpty(),"left in the air, at "+wrong);}));
+    }
+    @AfterBatch(batch="good_night_drawn") public static void noArrowHangsWhereACrateOrAWallWasDone(ServerLevel l){close();}
 }

@@ -175,4 +175,19 @@ public final class WinchesterTests {
             .thenWaitUntil(()->h.assertTrue(built(f,next),"the carpenters have done their part: "+next));
     }
     @AfterBatch(batch="winchester_way_up") public static void wayUpDone(ServerLevel l){close();}
+    /** 0.4.854: the carpenters take the boards over the court up again behind whoever has gone across, and the string that reader had laid on them stayed in the air, seven blocks over the court, where nobody can take it down. */
+    @GameTest(template="empty",batch="winchester_string",timeoutTicks=2400)
+    public static void noStringHangsOverTheCourtOnceTheBoardsAreGone(GameTestHelper h){
+        var f=fixture(h);var p=f.player("winchester_string",P);var b=f.base(P);var l=f.in;
+        java.util.function.IntSupplier strung=()->{int n=0;for(var at:BlockPos.betweenClosed(b.offset(22,7,-58),b.offset(23,7,-28)))if(l.getBlockState(at).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.TRAIL_LINE.get()))n++;return n;};
+        h.startSequence()
+            .thenExecute(()->{rings(f,p);for(var s:List.of(WinchesterHouse.Stage.BOARDS1,WinchesterHouse.Stage.BOARDS2,WinchesterHouse.Stage.BOARDS3))WinchesterHouse.build(l,b,s);
+                p.getInventory().add(new net.minecraft.world.item.ItemStack(LabyrinthRegistry.TRAIL_SPOOL.get()));away(f,p,22.5,7,-41.5,180);NavigationAids.toggle(p);})
+            .thenExecuteFor(90,()->Leap.keys(p,180,p.getZ()>b.getZ()-57.5,false))
+            .thenExecute(()->{h.assertTrue(strung.getAsInt()>=14&&built(f,WinchesterHouse.Stage.BOARDS3),"their string lies along the boards: "+strung.getAsInt());NavigationAids.toggle(p);away(f,p,22.5,7,-63.5,180);})
+            .thenWaitUntil(()->{Leap.keys(p,180,false,false);h.assertTrue(!built(f,WinchesterHouse.Stage.BOARDS2)&&!built(f,WinchesterHouse.Stage.BOARDS3),"behind them the boards are taken up again");})
+            .thenExecuteFor(25,()->Leap.keys(p,180,false,false))
+            .thenExecute(()->h.assertTrue(strung.getAsInt()==0,"pieces of string in the air over the court: "+strung.getAsInt())).thenSucceed();
+    }
+    @AfterBatch(batch="winchester_string") public static void noStringHangsOverTheCourtOnceTheBoardsAreGoneDone(ServerLevel l){close();}
 }

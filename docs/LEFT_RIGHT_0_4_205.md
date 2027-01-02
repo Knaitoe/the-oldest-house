@@ -41,16 +41,16 @@ left, right for the four nights). Taking the right branch past the line where th
 down and brings up the next fork. Taking the wrong branch leaves the reader on the salt once they are past the divider's end.
 
 **Marjorie.** On the salt she stands by the cars nine blocks ahead, in a wet coat with her hair over the top of her face and
-her jaw hanging. She is still while anyone holds her in sight (within about 27 degrees of their look). While nobody quite
-does, she comes a step at a time. The moment someone turns away (past about 75 degrees), or she reaches arm's length, she
-lunges. Backing out across the salt's edge while she is held in sight makes it the road again, at the same fork.
+her jaw hanging. She is still while anyone out there holds her in sight (within about 27 degrees of their look). While nobody
+quite does, she comes a step at a time. The moment someone out there turns away (past about 75 degrees), or she reaches arm's
+length, she lunges. Backing out across the salt's edge while she is held in sight makes it the road again, at the same fork.
 
 The lunge on the first night is a lesson. Apollo explains it over the CB and the reader is back at the fork. After that, a
 lunge ends the night: the reader is put back out into the House, and the night starts again from the toll. She is two block
 halves that step a block at a time and turn to face the nearest reader. She leaves condensation where she stood.
 
-**Flares.** From the second night the crate gives three flares a night. A flare struck on the divider at the fork burns for
-twelve seconds. While it burns, the wrong branch is only a road. Its end, or the line where the road carries the reader on,
+**Flares.** From the second night the crate gives three flares a night, and three more for a night that is begun again. A flare
+struck on the divider at the fork burns for twelve seconds. While it burns, the wrong branch is only a road. Its end, or the line where the road carries the reader on,
 still takes them to the salt.
 
 ## The four nights
@@ -58,9 +58,9 @@ still takes them to the salt.
 1. **The toll.** Four forks: left, right, left, right. Then barriers go out across both branches and the night is done.
 2. **The Bluejay cut.** Three forks, starting right. At the second fork the left branch is chained shut, and the brass
    conduit key hangs in a glass phone box down the right, which is the wrong way. With a flare on the divider the reader walks
-   the right branch, takes the key and walks back. The key opens the gate, and the reader takes the left. The phone rings.
-   Answered, Bonnie speaks in three lines, her words backwards in the action bar as they come up in the condensation, while the
-   box floods a step at a time.
+   the right branch, takes the key and walks back. The key opens the gate, and the reader takes the left. If whoever has the
+   key quits or leaves the road with it, it hangs in the box again. The phone rings. Answered, Bonnie speaks in three lines,
+   her words backwards in the action bar as they come up in the condensation, while the box floods a step at a time.
 3. **Jubilation.** Four forks among pastel houses with no front doors and no lower windows, only dormers. The dormers light
    and darken, and someone moves behind the curtains of the dark ones. A lit window within about 20 degrees of the reader's
    look, while they are not looking down, slows them: ten percent a step, down to ninety percent. Pitching down past 35
@@ -77,9 +77,10 @@ There are three hands:
 - **Apollo** writes the teletype roll with the rule (the source), speaks over the CB at every fork, and keeps a convoy log
   with one entry a night, read at the booth.
 - **Bonnie** speaks on the payphone, backwards.
-- **The reader** keeps their own road log in Apollo's way. It holds the turns of each night, the flare and the key, Bonnie's
-  words the right way round, how many times the lit windows held them, the salt (how many times, how many backed out, the
-  lunges) and the wagon, with Apollo's last line folded in. Read at the booth, it resolves the road (survival).
+- **The reader** keeps their own road log in Apollo's way. It holds the turns of each night as it was done, the flare and the
+  key, Bonnie's words the right way around, how many times the lit windows held them, the salt (how many times, how many
+  backed out, the lunges) and the wagon, with Apollo's last line folded in. Read at the booth, it resolves the road
+  (survival).
 
 **Apollo's last flare** is owner-bound. Struck on any floor in the House, it burns red for twelve seconds and can be lit
 again after three minutes. It is a light the House does not take back.

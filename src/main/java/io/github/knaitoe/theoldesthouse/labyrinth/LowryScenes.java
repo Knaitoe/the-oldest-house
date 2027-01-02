@@ -486,7 +486,7 @@ public final class LowryScenes {
      */
     public static void blood(ServerLevel l,BlockPos b,BlockPos at){
         var r=UntilEvening.run(b);var c=b.offset(at);if(r==null||!Chunks.here(l,c))return;
-        var s=l.getBlockState(c);if(!s.isAir()&&!LowryBlock.is(s,LowryBlock.Kind.BLOOD))return;
+        var s=l.getBlockState(c);if(!NavigationAids.isClear(s)&&!LowryBlock.is(s,LowryBlock.Kind.BLOOD))return;
         if(!l.getBlockState(c.below()).isFaceSturdy(l,c.below(),Direction.UP))return;
         // Each pool turned its own way, by its cell, so that two side by side are not the same.
         var facing=Direction.from2DDataValue(Math.floorMod(at.getX()*31+at.getZ()*17,4));

@@ -324,9 +324,11 @@ public final class ClubSite {
             case BREACH->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,1,var(c)):AIR);}
             case DOOR->{set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.DOOR,Direction.EAST,2,0));set(l,b,gr.at().above(),ClubBlock.of(ClubBlock.Kind.DOOR,Direction.EAST,2,1));set(l,b,gr.at().above(2),AIR);}
         }
+        // 0.4.854: what readers had drawn on it is not left standing where it was whole.
+        for(var c:gr.cells())NavigationAids.wipe(l,b.offset(c));if(holdsPass(gr))NavigationAids.wipe(l,b.offset(PASS));
     }
     /** A table turned over on its side as cover, its top toward the given side. */
-    public static void overturn(ServerLevel l,BlockPos b,int g,Direction toward){set(l,b,GROUPS.get(g).at(),ClubBlock.of(ClubBlock.Kind.TABLE,toward,1,var(GROUPS.get(g).at())));}
+    public static void overturn(ServerLevel l,BlockPos b,int g,Direction toward){set(l,b,GROUPS.get(g).at(),ClubBlock.of(ClubBlock.Kind.TABLE,toward,1,var(GROUPS.get(g).at())));NavigationAids.wipe(l,b.offset(GROUPS.get(g).at()));}
 
     // ------------------------------------------------------------------------------------------------ the ways across the room
     /** The points people walk between: the open floor, the bar's gap, the doors, the kitchen, the back lot. */

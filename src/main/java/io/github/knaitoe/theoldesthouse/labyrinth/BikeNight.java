@@ -461,7 +461,7 @@ public final class BikeNight {
     /** The mark: a line dug across the way the jumper was going, where there is bare sand to dig it in. */
     static void mark(ServerLevel l,Night n,BlockPos at,Direction forward){
         var here=l.getBlockState(at);
-        if(!(here.isAir()||here.is(BikeNightRegistry.LITTER.get()))||!l.getBlockState(at.below()).is(Blocks.SAND))return;
+        if(!(NavigationAids.isClear(here)||here.is(BikeNightRegistry.LITTER.get()))||!l.getBlockState(at.below()).is(Blocks.SAND))return;
         l.setBlock(at,BikeNightRegistry.MARK.get().defaultBlockState().setValue(CalderLitterBlock.FACING,forward),3);n.mark=at.immutable();
     }
     /** The playground's sand is soft. */

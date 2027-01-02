@@ -190,7 +190,7 @@ public final class FallowRuin {
         int best=NO_SHADOW;double near=Double.MAX_VALUE;
         for(int x:WALL){
             var at=b.offset(x,0,STORE_N-1);
-            if(!Chunks.here(l,at)||!l.getBlockState(at).isAir())continue;
+            if(!Chunks.here(l,at)||!NavigationAids.isClear(l.getBlockState(at)))continue;
             double d=Math.abs(x+.5-r.x);if(d<near){near=d;best=x;}
         }
         if(best==NO_SHADOW)return NO_SHADOW;
@@ -212,7 +212,7 @@ public final class FallowRuin {
         int best=NO_SHADOW;double near=Double.MAX_VALUE;
         for(int x:WALL){
             var at=b.offset(x,0,STORE_N-1);
-            if(!Chunks.here(l,at)||!l.getBlockState(at).isAir())continue;
+            if(!Chunks.here(l,at)||!NavigationAids.isClear(l.getBlockState(at)))continue;
             double d=Math.abs(x+.5-r.x);if(d<near){near=d;best=x;}
         }
         if(best==NO_SHADOW)return NO_SHADOW;

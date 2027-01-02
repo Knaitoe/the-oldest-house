@@ -55,7 +55,7 @@ public final class HouseReadShelter {
     public static void ensure(ServerPlayer p,BlockPos b,CompoundTag t){
         // 0.4.842: the jukebox is as tall as the reader's chest now, its arch in the block over it. One from before that is given its arch.
         var juke=b.offset(HouseReadRemainingRooms.JUKEBOX_AT);var low=p.serverLevel().getBlockState(juke);
-        if(low.is(HouseReadRegistry.FITTING.get())&&low.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.JUKEBOX&&p.serverLevel().getBlockState(juke.above()).isAir())
+        if(low.is(HouseReadRegistry.FITTING.get())&&low.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.JUKEBOX&&NavigationAids.isClear(p.serverLevel().getBlockState(juke.above())))
             p.serverLevel().setBlock(juke.above(),low.setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.JUKEBOX_TOP).setValue(HouseReadPropBlock.WRITING,false),Block.UPDATE_CLIENTS);
         if(!t.contains("CastAge"))t.putInt("CastAge",age(p));
         if(!t.contains("LooksUp"))t.putString("LooksUp",p.getRandom().nextBoolean()?"Man":"Woman");

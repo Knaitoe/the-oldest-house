@@ -106,7 +106,7 @@ public final class UncannyRooms {
         box(l,b,-3,0,-30,3,4,-30,Blocks.DIRT);
     }
     /** The parlor's wall had a hole at its foot under the boarded window, with bare earth behind it, until 0.4.849. A house that has stood since then gets the missing board. */
-    static void footOfTheWall(ServerLevel l,BlockPos b){var at=b.offset(8,0,-11);if(Chunks.here(l,at)&&l.getBlockState(at).isAir())BuildBlocks.set(l,at,material("dark_wood").defaultBlockState(),FLAGS);}
+    static void footOfTheWall(ServerLevel l,BlockPos b){var at=b.offset(8,0,-11);if(Chunks.here(l,at)&&NavigationAids.isClear(l.getBlockState(at)))BuildBlocks.set(l,at,material("dark_wood").defaultBlockState(),FLAGS);}
     private static Block material(String name){return UncannyRegistry.material(name);}
     private static void furnishing(ServerLevel l,BlockPos b,int x,int y,int z,UncannyFurnitureBlock.Kind kind,Direction facing){state(l,b,new BlockPos(x,y,z),UncannyFurnitureBlock.of(kind,facing));}
     private static void furnishing(ServerLevel l,BlockPos b,int x,int y,int z,UncannyFurnitureBlock.Kind kind){furnishing(l,b,x,y,z,kind,Direction.NORTH);}
